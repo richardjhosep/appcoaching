@@ -236,6 +236,25 @@ const sesionesPorAgendar = computed(() =>
   cicloActual.value ? Math.max(0, cicloActual.value.sesionesRestantes - proximasSesiones.value.length) : 0,
 )
 
+// Cada sesión dura 60 min (SESION_DURACION_MINUTOS en el backend), así que 1 sesión = 1 h.
+const horasAgendadas = computed(() =>
+  cicloActual.value ? Math.min(proximasSesiones.value.length, cicloActual.value.sesionesRestantes) : 0,
+)
+const indicadoresHoras = computed(() => {
+  const c = cicloActual.value
+  if (!c) return []
+  return [
+    { etiqueta: 'Contratadas', valor: c.totalSesiones, destacar: false },
+    { etiqueta: 'Realizadas', valor: c.sesionesRealizadas, destacar: false },
+    { etiqueta: 'Agendadas', valor: horasAgendadas.value, destacar: false },
+    { etiqueta: 'Libres para agendar', valor: sesionesPorAgendar.value, destacar: sesionesPorAgendar.value > 0 },
+  ]
+})
+const porcentajeRealizadas = computed(() => {
+  const c = cicloActual.value
+  return c && c.totalSesiones > 0 ? Math.min(100, Math.round((c.sesionesRealizadas / c.totalSesiones) * 100)) : 0
+})
+
 const MAX_PROXIMAS = 3
 const verTodasProximas = ref(false)
 const proximasVisibles = computed(() =>
@@ -376,12 +395,44 @@ async function guardarMisCompromisos(sesion: Sesion) {
           <h2 class="text-sm font-semibold">
             Próximas sesiones
           </h2>
-          <p
-            v-if="cicloActual"
-            class="text-xs text-[var(--color-muted)]"
+        </div>
+        <div
+          v-if="cicloActual"
+          class="mb-3"
+          data-testid="horas-ciclo"
+        >
+          <dl class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div
+              v-for="ind in indicadoresHoras"
+              :key="ind.etiqueta"
+              class="rounded-xl bg-[var(--color-parchment)] px-3 py-2"
+            >
+              <dt class="text-xs text-[var(--color-muted)]">
+                {{ ind.etiqueta }}
+              </dt>
+              <dd
+                class="font-[family-name:var(--font-heading)] text-xl font-semibold"
+                :class="ind.destacar ? 'text-[var(--color-bronze)]' : ''"
+              >
+                {{ ind.valor }} h
+              </dd>
+            </div>
+          </dl>
+          <div
+            class="mt-3 h-2 overflow-hidden rounded-full bg-[var(--color-parchment)]"
+            role="progressbar"
+            :aria-valuenow="cicloActual.sesionesRealizadas"
+            :aria-valuemin="0"
+            :aria-valuemax="cicloActual.totalSesiones"
+            aria-label="Horas realizadas del proceso"
           >
-            Te quedan <strong class="text-[var(--color-ink)]">{{ cicloActual.sesionesRestantes }}</strong>
-            de {{ cicloActual.totalSesiones }} sesiones del proceso<span v-if="sesionesPorAgendar > 0"> · {{ sesionesPorAgendar }} aún sin fecha</span>
+            <div
+              class="h-full rounded-full bg-[var(--color-sage)]"
+              :style="{ width: porcentajeRealizadas + '%' }"
+            />
+          </div>
+          <p class="mt-1 text-xs text-[var(--color-muted)]">
+            {{ cicloActual.sesionesRealizadas }} realizadas de {{ cicloActual.totalSesiones }}. Las libres son las que aún no tienen fecha.
           </p>
         </div>
         <ul

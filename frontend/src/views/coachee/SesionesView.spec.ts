@@ -267,14 +267,22 @@ describe('SesionesView', () => {
       confirmada: m === '2999-01',
     }))
     vi.mocked(getMisSesiones).mockResolvedValue([sesionPasadaPublicada, ...futuras])
-    vi.mocked(getMiCicloActual).mockResolvedValueOnce({ totalSesiones: 8, sesionesRestantes: 5 } as never)
+    vi.mocked(getMiCicloActual).mockResolvedValueOnce({ totalSesiones: 8, sesionesRealizadas: 3, sesionesRestantes: 5 } as never)
 
     const wrapper = mount(SesionesView)
     await flushPromises()
 
     const resumen = wrapper.find('section[aria-label="Próximas sesiones"]')
-    expect(resumen.text()).toContain('Te quedan 5 de 8 sesiones del proceso')
-    expect(resumen.text()).toContain('1 aún sin fecha')
+    const horas = Object.fromEntries(
+      resumen.findAll('[data-testid="horas-ciclo"] dl > div').map((d) => [d.find('dt').text(), d.find('dd').text()]),
+    )
+    expect(horas).toEqual({
+      Contratadas: '8 h',
+      Realizadas: '3 h',
+      Agendadas: '4 h',
+      'Libres para agendar': '1 h',
+    })
+    expect(resumen.find('[role="progressbar"]').attributes('aria-valuenow')).toBe('3')
     const filas = resumen.findAll('li').map((li) => li.text())
     expect(filas).toHaveLength(3)
     expect(filas[0]).toContain('ene')
