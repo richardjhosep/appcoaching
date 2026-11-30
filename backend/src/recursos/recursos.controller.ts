@@ -48,6 +48,7 @@ export class RecursosController {
   @Post()
   @UseInterceptors(
     FileInterceptor('archivo', {
+      defParamCharset: 'utf8',
       storage: almacenamientoSeguro(UPLOADS_DIR),
       limits: { fileSize: 20 * 1024 * 1024 },
       fileFilter: soloPermitir(MIMETYPES_RECURSO),

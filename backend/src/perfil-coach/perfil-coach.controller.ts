@@ -64,6 +64,7 @@ export class PerfilCoachController {
   @Post('me/foto')
   @UseInterceptors(
     FileInterceptor('archivo', {
+      defParamCharset: 'utf8',
       storage: storageDe('foto'),
       limits: { fileSize: 5 * 1024 * 1024 },
       fileFilter: soloPermitir(MIMETYPES_IMAGEN),
@@ -80,6 +81,7 @@ export class PerfilCoachController {
   @Post('me/cv')
   @UseInterceptors(
     FileInterceptor('archivo', {
+      defParamCharset: 'utf8',
       storage: storageDe('cv'),
       limits: { fileSize: 20 * 1024 * 1024 },
       fileFilter: soloPermitir(MIMETYPES_PDF),
@@ -96,6 +98,7 @@ export class PerfilCoachController {
   @Post('me/certificaciones')
   @UseInterceptors(
     FileInterceptor('archivo', {
+      defParamCharset: 'utf8',
       storage: storageDe('certificacion'),
       limits: { fileSize: 20 * 1024 * 1024 },
       fileFilter: soloPermitir(MIMETYPES_PDF_O_IMAGEN),
@@ -116,6 +119,7 @@ export class PerfilCoachController {
   @Patch('me/certificaciones/:id')
   @UseInterceptors(
     FileInterceptor('archivo', {
+      defParamCharset: 'utf8',
       storage: storageDe('certificacion'),
       limits: { fileSize: 20 * 1024 * 1024 },
       fileFilter: soloPermitir(MIMETYPES_PDF_O_IMAGEN),
@@ -143,6 +147,7 @@ export class PerfilCoachController {
   @Post('me/experiencias')
   @UseInterceptors(
     FileInterceptor('logo', {
+      defParamCharset: 'utf8',
       storage: storageDe('logo-experiencia'),
       limits: { fileSize: 5 * 1024 * 1024 },
       fileFilter: soloPermitir(MIMETYPES_IMAGEN),
@@ -161,6 +166,7 @@ export class PerfilCoachController {
   @Patch('me/experiencias/:id')
   @UseInterceptors(
     FileInterceptor('logo', {
+      defParamCharset: 'utf8',
       storage: storageDe('logo-experiencia'),
       limits: { fileSize: 5 * 1024 * 1024 },
       fileFilter: soloPermitir(MIMETYPES_IMAGEN),

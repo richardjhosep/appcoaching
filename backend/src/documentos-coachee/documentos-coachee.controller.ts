@@ -31,6 +31,7 @@ import { Role } from '../auth/enums/role.enum';
 import type { AuthenticatedUser } from '../auth/auth.types';
 
 const subidaDocumento = FileInterceptor('archivo', {
+  defParamCharset: 'utf8',
   storage: almacenamientoSeguro(UPLOADS_DIR, 'documento-coachee-'),
   limits: { fileSize: 20 * 1024 * 1024 },
   fileFilter: soloPermitir(MIMETYPES_DOCUMENTO_COACHEE),

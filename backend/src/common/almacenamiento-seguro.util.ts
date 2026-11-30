@@ -102,6 +102,10 @@ export async function contenidoCoincideConTipo(
  * Reemplaza a multer.diskStorage en todas las subidas: el servidor decide el nombre y la
  * extensión (por el tipo permitido, no por el nombre del cliente) y, una vez escrito el archivo,
  * comprueba que sus primeros bytes correspondan al tipo declarado. Si no, lo borra y rechaza.
+ *
+ * Cada FileInterceptor que la usa debe pasar también `defParamCharset: 'utf8'`: los navegadores
+ * mandan el nombre original en UTF-8 y multer lo lee como latin1 por defecto ("Piénsalo" quedaba
+ * guardado como "PiÃ©nsalo").
  */
 export function almacenamientoSeguro(
   destino: string,

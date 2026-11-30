@@ -135,6 +135,7 @@ export class CoacheesController {
   @Post('me/foto')
   @UseInterceptors(
     FileInterceptor('archivo', {
+      defParamCharset: 'utf8',
       storage: storageDe('foto-coachee'),
       limits: { fileSize: 5 * 1024 * 1024 },
       fileFilter: soloPermitir(MIMETYPES_IMAGEN),

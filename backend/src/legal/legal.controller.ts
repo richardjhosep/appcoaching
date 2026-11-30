@@ -32,6 +32,7 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../auth/auth.types';
 
 const ARCHIVO_INTERCEPTOR = FileInterceptor('archivo', {
+  defParamCharset: 'utf8',
   storage: almacenamientoSeguro(UPLOADS_DIR),
   limits: { fileSize: 20 * 1024 * 1024 },
   fileFilter: soloPermitir(MIMETYPES_PDF),
