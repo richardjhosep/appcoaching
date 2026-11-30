@@ -502,7 +502,7 @@ const tabsAtencion = computed(() => [
   { key: 'empresas' as Tab, label: 'Empresas', badge: empresasLegalPendientes.value.length },
   { key: 'solicitudes' as Tab, label: 'Solicitudes comerciales', badge: solicitudesPendientes.value.length },
   { key: 'sesiones' as Tab, label: 'Solicitudes de sesión', badge: solicitudesSesion.value.length },
-  { key: 'prospectos' as Tab, label: 'Prospectos por seguir', badge: prospectosPorSeguir.value.length },
+  { key: 'prospectos' as Tab, label: 'Prospectos', badge: prospectosPorSeguir.value.length },
 ])
 
 // --- Primeros pasos: empresa → coachee → ciclo → plan → sesión, calculado con datos reales.
@@ -1062,10 +1062,11 @@ const mostrarPrimerosPasos = computed(
 
         <!-- Coachees que necesitan atención (operativo día a día — nivel distinto al resto) -->
         <div class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
-          <div class="mb-3 overflow-x-auto">
+          <div class="mb-3">
             <TabBar
               v-model="tab"
               :tabs="tabsAtencion"
+              scroll
             />
           </div>
 

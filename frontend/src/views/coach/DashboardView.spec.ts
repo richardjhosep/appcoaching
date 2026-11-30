@@ -715,7 +715,7 @@ describe('DashboardView', () => {
       const wrapper = mount(DashboardView, { global: { plugins: [router] } })
       await flushPromises()
 
-      const prospectosTab = wrapper.findAll('button').find((b) => b.text().includes('Prospectos por seguir'))!
+      const prospectosTab = wrapper.findAll('button').find((b) => b.text().startsWith('Prospectos'))!
       await prospectosTab.trigger('click')
 
       expect(wrapper.text()).toContain('Minera Andes')
@@ -748,7 +748,7 @@ describe('DashboardView', () => {
       const wrapper = mount(DashboardView, { global: { plugins: [router] } })
       await flushPromises()
 
-      const prospectosTab = wrapper.findAll('button').find((b) => b.text().includes('Prospectos por seguir'))!
+      const prospectosTab = wrapper.findAll('button').find((b) => b.text().startsWith('Prospectos'))!
       await prospectosTab.trigger('click')
 
       expect(wrapper.text()).toContain('Ningún prospecto necesita seguimiento ahora mismo.')
