@@ -84,67 +84,49 @@ async function rawDownload(path: string, token: string | null): Promise<Blob> {
   return handleBlobResponse(res)
 }
 
+// Ejecuta una petición con el access token; ante un 401 renueva la sesión una vez y reintenta.
+// Si no se puede renovar, la sesión venció en pleno uso (p. ej. con un modal abierto): se cierra y
+// se lleva al login con aviso, en vez de dejar la pantalla fallando sin explicación. Si había sesión
+// se mira ANTES de renovar, porque una renovación fallida ya la borra. En "Ver como", logout vuelve
+// a la sesión propia del superadmin, así que no se redirige. El router se importa acá para evitar
+// el ciclo router → store → client.
+async function conSesion<T>(intento: (token: string | null) => Promise<T>): Promise<T> {
+  const auth = useAuthStore()
+  try {
+    return await intento(auth.accessToken)
+  } catch (err) {
+    if (!(err instanceof ApiError) || err.status !== 401) {
+      throw err
+    }
+    const avisar = auth.isAuthenticated && !auth.verComoOriginal
+    if (auth.refreshToken && (await auth.refresh())) {
+      return intento(auth.accessToken)
+    }
+    await auth.logout()
+    if (avisar) {
+      const { router } = await import('../router')
+      await router.push({ name: 'login', query: { expirada: '1' } })
+    }
+    throw err
+  }
+}
+
 export function publicRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   return rawFetch<T>(path, options, null)
 }
 
-export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const auth = useAuthStore()
-
-  try {
-    return await rawFetch<T>(path, options, auth.accessToken)
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 401 && auth.refreshToken) {
-      const refreshed = await auth.refresh()
-      if (refreshed) {
-        return rawFetch<T>(path, options, auth.accessToken)
-      }
-    }
-    if (err instanceof ApiError && err.status === 401) {
-      await auth.logout()
-    }
-    throw err
-  }
+export function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  return conSesion((token) => rawFetch<T>(path, options, token))
 }
 
-export async function apiUpload<T>(
+export function apiUpload<T>(
   path: string,
   formData: FormData,
   method: 'POST' | 'PUT' | 'PATCH' = 'POST',
 ): Promise<T> {
-  const auth = useAuthStore()
-
-  try {
-    return await rawUpload<T>(path, formData, auth.accessToken, method)
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 401 && auth.refreshToken) {
-      const refreshed = await auth.refresh()
-      if (refreshed) {
-        return rawUpload<T>(path, formData, auth.accessToken, method)
-      }
-    }
-    if (err instanceof ApiError && err.status === 401) {
-      await auth.logout()
-    }
-    throw err
-  }
+  return conSesion((token) => rawUpload<T>(path, formData, token, method))
 }
 
-export async function apiDownload(path: string): Promise<Blob> {
-  const auth = useAuthStore()
-
-  try {
-    return await rawDownload(path, auth.accessToken)
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 401 && auth.refreshToken) {
-      const refreshed = await auth.refresh()
-      if (refreshed) {
-        return rawDownload(path, auth.accessToken)
-      }
-    }
-    if (err instanceof ApiError && err.status === 401) {
-      await auth.logout()
-    }
-    throw err
-  }
+export function apiDownload(path: string): Promise<Blob> {
+  return conSesion((token) => rawDownload(path, token))
 }

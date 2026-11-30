@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { ApiError } from '../api/client'
 import AppLogo from '../components/AppLogo.vue'
@@ -8,6 +8,8 @@ import PasswordField from '../components/PasswordField.vue'
 
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
+const sesionExpirada = route.query.expirada === '1'
 
 const email = ref('')
 const password = ref('')
@@ -89,6 +91,14 @@ async function handleSubmit() {
             </RouterLink>
           </div>
         </div>
+
+        <p
+          v-if="sesionExpirada && !error"
+          role="status"
+          class="mb-4 rounded-lg bg-[var(--color-bronze)]/10 px-3 py-2 text-sm text-[var(--color-bronze)]"
+        >
+          Tu sesión expiró. Vuelve a ingresar para continuar.
+        </p>
 
         <p
           v-if="error"

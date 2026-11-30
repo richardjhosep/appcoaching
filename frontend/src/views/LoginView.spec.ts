@@ -71,4 +71,16 @@ describe('LoginView', () => {
 
     expect(wrapper.text()).toContain('Credenciales inválidas.')
   })
+
+  it('avisa que la sesión expiró cuando llega desde un 401', async () => {
+    await router.push({ name: 'login', query: { expirada: '1' } })
+    const wrapper = await mountView()
+    expect(wrapper.text()).toContain('Tu sesión expiró')
+  })
+
+  it('no muestra el aviso en un ingreso normal', async () => {
+    await router.push({ name: 'login' })
+    const wrapper = await mountView()
+    expect(wrapper.text()).not.toContain('Tu sesión expiró')
+  })
 })
