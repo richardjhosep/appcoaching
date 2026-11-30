@@ -8,6 +8,7 @@ import { SeguimientoController } from './seguimiento.controller';
 import { CoacheesModule } from '../coachees/coachees.module';
 import { SesionesModule } from '../sesiones/sesiones.module';
 import { CompetenciasModule } from '../competencias/competencias.module';
+import { AuditModule } from '../audit/audit.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { CompetenciasModule } from '../competencias/competencias.module';
     CoacheesModule,
     SesionesModule,
     CompetenciasModule,
+    AuditModule,
   ],
   providers: [SeguimientoService],
   controllers: [SeguimientoController],

@@ -41,8 +41,18 @@ export class TestEstiloController {
 
   @Roles(Role.COACHEE)
   @Get('mis-intentos')
-  misIntentos(@CurrentUser() actor: AuthenticatedUser) {
-    return this.testEstilo.misIntentos(actor.id);
+  async misIntentos(@CurrentUser() actor: AuthenticatedUser) {
+    const intentos = await this.testEstilo.misIntentos(actor.id);
+    // En "Ver como" quien lee los resultados no es el titular (Ley 21.719).
+    if (actor.impersonadoPor && intentos.length > 0) {
+      await this.audit.record('DATOS_SENSIBLES_CONSULTADOS', {
+        userId: actor.impersonadoPor,
+        targetType: 'User',
+        targetId: actor.id,
+        metadata: { dato: 'tests_estilo', via: 'ver_como' },
+      });
+    }
+    return intentos;
   }
 
   @Roles(Role.COACHEE)
@@ -135,9 +145,26 @@ export class TestEstiloController {
     return this.testEstilo.removePregunta(preguntaId);
   }
 
+  // Resultados psicométricos de los coachees: datos sensibles, queda registro de cada consulta.
   @Roles(Role.COACH)
   @Get(':id/intentos')
-  intentosDeTest(@Param('id') id: string) {
-    return this.testEstilo.intentosDeTest(id);
+  async intentosDeTest(
+    @Param('id') id: string,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    const intentos = await this.testEstilo.intentosDeTest(id);
+    if (intentos.length > 0) {
+      await this.audit.record('DATOS_SENSIBLES_CONSULTADOS', {
+        userId: actor.id,
+        targetType: 'TestEstilo',
+        targetId: id,
+        metadata: {
+          dato: 'tests_estilo',
+          via: 'coach',
+          coachees: new Set(intentos.map((i) => i.coacheeId)).size,
+        },
+      });
+    }
+    return intentos;
   }
 }

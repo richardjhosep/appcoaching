@@ -9,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { SeguimientoService } from './seguimiento.service';
 import { CoacheesService } from '../coachees/coachees.service';
+import { AuditService } from '../audit/audit.service';
 import { CreateLogroDto } from './dto/create-logro.dto';
 import { CreateEntradaDiarioDto } from './dto/create-entrada-diario.dto';
 import { CreateAutoevaluacionDto } from './dto/create-autoevaluacion.dto';
@@ -25,6 +26,7 @@ export class SeguimientoController {
   constructor(
     private readonly seguimiento: SeguimientoService,
     private readonly coachees: CoacheesService,
+    private readonly audit: AuditService,
   ) {}
 
   @Roles(Role.COACHEE)
@@ -63,8 +65,18 @@ export class SeguimientoController {
 
   @Roles(Role.COACHEE)
   @Get('diario/me')
-  listMyDiario(@CurrentUser() actor: AuthenticatedUser) {
-    return this.seguimiento.listEntradasDiarioOwn(actor.id);
+  async listMyDiario(@CurrentUser() actor: AuthenticatedUser) {
+    const entradas = await this.seguimiento.listEntradasDiarioOwn(actor.id);
+    // En "Ver como" quien lee el diario no es el titular (Ley 21.719).
+    if (actor.impersonadoPor && entradas.length > 0) {
+      await this.audit.record('DATOS_SENSIBLES_CONSULTADOS', {
+        userId: actor.impersonadoPor,
+        targetType: 'User',
+        targetId: actor.id,
+        metadata: { dato: 'diario', via: 'ver_como' },
+      });
+    }
+    return entradas;
   }
 
   @Roles(Role.COACHEE)

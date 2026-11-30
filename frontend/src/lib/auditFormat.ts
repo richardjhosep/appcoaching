@@ -12,6 +12,12 @@ const ROLE_LABEL: Record<string, string> = {
   empresa: 'empresa',
 }
 
+const DATO_SENSIBLE_LABEL: Record<string, string> = {
+  diario: 'el diario',
+  tests_estilo: 'los resultados de tests de estilo',
+  autoconocimiento: 'el perfil de autoconocimiento',
+}
+
 /**
  * Arma la frase en pasado que describe una entrada de auditoría, sin repetir
  * el actor (se muestra aparte, ej. "10 jul 2026 · 09:12 — Coach (x@x.com) — {verbo}").
@@ -75,6 +81,15 @@ export function verboAuditoria(log: AuditLog): string {
       return via === 'titular'
         ? 'Descargó una copia de sus datos personales.'
         : `Descargó los datos personales de ${target ?? 'un coachee'}.`
+    }
+    case 'DATOS_SENSIBLES_CONSULTADOS': {
+      const dato = DATO_SENSIBLE_LABEL[metadata.dato as string] ?? 'datos sensibles'
+      const quien = metadata.via === 'ver_como' ? ' (Ver como)' : ''
+      if (log.targetType === 'TestEstilo') {
+        const n = metadata.coachees as number | undefined
+        return `Consultó los resultados de un test de estilo${n ? ` (${n} ${n === 1 ? 'coachee' : 'coachees'})` : ''}.`
+      }
+      return `Consultó ${dato} de ${target ?? 'un coachee'}${quien}.`
     }
     case 'DOCUMENTO_LEGAL_ACTUALIZADO': {
       const tipo = metadata.tipo as string | undefined

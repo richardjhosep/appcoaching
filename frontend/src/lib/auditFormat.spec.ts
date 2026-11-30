@@ -210,6 +210,38 @@ describe('verboAuditoria', () => {
     ).toBe('Envió una solicitud de consentimiento informado a Rodrigo Peña.')
   })
 
+  it('formats DATOS_SENSIBLES_CONSULTADOS por dato y vía', () => {
+    expect(
+      verboAuditoria(
+        log({
+          action: 'DATOS_SENSIBLES_CONSULTADOS',
+          targetType: 'Coachee',
+          targetLabel: 'Rodrigo Peña',
+          metadata: { dato: 'autoconocimiento', via: 'coach' },
+        }),
+      ),
+    ).toBe('Consultó el perfil de autoconocimiento de Rodrigo Peña.')
+    expect(
+      verboAuditoria(
+        log({
+          action: 'DATOS_SENSIBLES_CONSULTADOS',
+          targetType: 'User',
+          targetLabel: 'rodrigo@test.com',
+          metadata: { dato: 'diario', via: 'ver_como' },
+        }),
+      ),
+    ).toBe('Consultó el diario de rodrigo@test.com (Ver como).')
+    expect(
+      verboAuditoria(
+        log({
+          action: 'DATOS_SENSIBLES_CONSULTADOS',
+          targetType: 'TestEstilo',
+          metadata: { dato: 'tests_estilo', via: 'coach', coachees: 3 },
+        }),
+      ),
+    ).toBe('Consultó los resultados de un test de estilo (3 coachees).')
+  })
+
   it('falls back to the raw action string for unmapped actions, never throwing', () => {
     expect(verboAuditoria(log({ action: 'ALGO_NUEVO_NO_MAPEADO' }))).toBe(
       'ALGO_NUEVO_NO_MAPEADO',
