@@ -23,6 +23,9 @@ function leerOriginal(): TokensGuardados | null {
   }
 }
 
+// Renovación en curso, compartida entre todas las peticiones que la necesiten a la vez.
+let renovando: Promise<boolean> | null = null
+
 interface AuthState {
   accessToken: string | null
   refreshToken: string | null
@@ -111,18 +114,31 @@ export const useAuthStore = defineStore('auth', {
       }
     },
 
-    async refresh(): Promise<boolean> {
+    // El refresh token es de un solo uso: si varias peticiones reciben 401 a la vez (p. ej. una
+    // pantalla que carga varias listas con el access token vencido), todas comparten UNA renovación.
+    // Si cada una renovara por su cuenta, la segunda fallaría, borraría la sesión y el usuario
+    // vería "Unauthorized".
+    refresh(): Promise<boolean> {
       if (!this.refreshToken) {
-        return false
+        return Promise.resolve(false)
       }
-      try {
-        const tokens = await refreshTokens(this.refreshToken)
-        this.setTokens(tokens.accessToken, tokens.refreshToken)
-        return true
-      } catch {
-        this.clear()
-        return false
+      if (renovando) {
+        return renovando
       }
+      const token = this.refreshToken
+      renovando = (async () => {
+        try {
+          const tokens = await refreshTokens(token)
+          this.setTokens(tokens.accessToken, tokens.refreshToken)
+          return true
+        } catch {
+          this.clear()
+          return false
+        }
+      })().finally(() => {
+        renovando = null
+      })
+      return renovando
     },
 
     async logout() {

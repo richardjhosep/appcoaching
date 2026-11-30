@@ -51,6 +51,18 @@ describe('useAuthStore', () => {
     expect(localStorage.getItem('coaching.accessToken')).toBeNull()
   })
 
+  it('comparte una sola renovación entre peticiones simultáneas (el refresh token es de un solo uso)', async () => {
+    const store = useAuthStore()
+    store.setTokens('old-access', 'old-refresh')
+    vi.mocked(authApi.refreshTokens).mockResolvedValue({ accessToken: 'new-access', refreshToken: 'new-refresh' })
+
+    const resultados = await Promise.all([store.refresh(), store.refresh(), store.refresh()])
+
+    expect(resultados).toEqual([true, true, true])
+    expect(authApi.refreshTokens).toHaveBeenCalledTimes(1)
+    expect(store.accessToken).toBe('new-access')
+  })
+
   it('clears local state on logout even if the API call fails', async () => {
     const store = useAuthStore()
     store.setTokens('access-1', 'refresh-1')
