@@ -22,8 +22,12 @@ services:
     # exige auth; sólo importa de verdad si redis alguna vez queda expuesto fuera de la
     # red interna de docker (hoy sólo se expone vía docker-compose.override.yml, marcado
     # como "nunca en producción").
+    # Las sesiones (refresh tokens) viven acá: sin volumen, recrear el contenedor cerraba la
+    # sesión de todos. appendonly guarda cada escritura, así que tampoco se pierden si se cae.
     command: >
-      sh -c 'if [ -n "$$REDIS_PASSWORD" ]; then exec redis-server --requirepass "$$REDIS_PASSWORD"; else exec redis-server; fi'
+      sh -c 'if [ -n "$$REDIS_PASSWORD" ]; then exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"; else exec redis-server --appendonly yes; fi'
+    volumes:
+      - redis_data:/data
     healthcheck:
       test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping || redis-cli ping"]
       interval: 5s
@@ -75,3 +79,4 @@ volumes:
   postgres_data:
   postgres_backups:
   resource_uploads:
+  redis_data:
