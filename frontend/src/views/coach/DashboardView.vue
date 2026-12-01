@@ -291,7 +291,6 @@ async function guardarGestion(nota: string, proximoSeguimiento: string | undefin
 const nadaUrgente = computed(
   () =>
     !!atencion.value &&
-    atencion.value.sesionesSinConfirmar.length === 0 &&
     atencion.value.contratosUrgentes.length === 0 &&
     atencion.value.pagosPendientes.length === 0,
 )
@@ -745,31 +744,6 @@ const mostrarPrimerosPasos = computed(
             v-else-if="atencion"
             class="space-y-4"
           >
-            <div v-if="atencion.sesionesSinConfirmar.length > 0">
-              <p class="mb-1 text-xs font-medium uppercase tracking-wide text-[var(--color-muted)]">
-                Sesiones sin confirmar (hoy/mañana)
-              </p>
-              <ul class="divide-y divide-[var(--color-line)] text-sm">
-                <li
-                  v-for="s in atencion.sesionesSinConfirmar"
-                  :key="s.sesionId"
-                  class="flex flex-wrap items-center justify-between gap-2 py-2 first:pt-0 last:pb-0"
-                >
-                  <span>
-                    {{ s.nombre }}
-                    <span class="text-[var(--color-muted)]">— {{ formatoHora(s.fechaHora) }}</span>
-                  </span>
-                  <AppButton
-                    variant="secondary"
-                    size="sm"
-                    @click="verPerfil(s.coacheeId)"
-                  >
-                    Ver coachee
-                  </AppButton>
-                </li>
-              </ul>
-            </div>
-
             <div v-if="atencion.contratosUrgentes.length > 0">
               <p class="mb-1 text-xs font-medium uppercase tracking-wide text-[var(--color-muted)]">
                 Contratos por vencer sin gestión

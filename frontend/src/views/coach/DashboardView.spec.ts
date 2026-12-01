@@ -645,7 +645,7 @@ describe('DashboardView', () => {
       expect(wrapper.text()).toContain('Nada urgente ahora mismo')
     })
 
-    it('lists sesiones sin confirmar, contratos urgentes and pagos pendientes, each with its action', async () => {
+    it('lists contratos urgentes and pagos pendientes, but no longer the sesiones sin confirmar (ya están en Esta semana)', async () => {
       vi.mocked(getAtencionInmediata).mockResolvedValue({
         sesionesSinConfirmar: [{ sesionId: 's1', coacheeId: 'c1', nombre: 'Rodrigo Peña', fechaHora: '2026-09-07T13:00:00.000Z' }],
         contratosUrgentes: [{ empresaId: 'e1', nombre: 'Andes Minerals', diasParaVencer: 5, ultimaGestion: null }],
@@ -655,18 +655,25 @@ describe('DashboardView', () => {
       const wrapper = mount(DashboardView, { global: { plugins: [router] } })
       await flushPromises()
 
-      expect(wrapper.text()).toContain('Sesiones sin confirmar')
-      expect(wrapper.text()).toContain('Rodrigo Peña')
+      expect(wrapper.text()).not.toContain('Sesiones sin confirmar')
+      expect(wrapper.text()).not.toContain('Rodrigo Peña')
       expect(wrapper.text()).toContain('Contratos por vencer sin gestión')
       expect(wrapper.text()).toContain('vence en 5 días')
       expect(wrapper.text()).toContain('Pagos pendientes')
       expect(wrapper.text()).toContain('$30.000')
+    })
 
-      const verCoacheeBtn = wrapper.findAll('button').find((b) => b.text() === 'Ver coachee')!
-      await verCoacheeBtn.trigger('click')
+    it('says nothing is urgent when the only item is a sesión sin confirmar', async () => {
+      vi.mocked(getAtencionInmediata).mockResolvedValue({
+        sesionesSinConfirmar: [{ sesionId: 's1', coacheeId: 'c1', nombre: 'Rodrigo Peña', fechaHora: '2026-09-07T13:00:00.000Z' }],
+        contratosUrgentes: [],
+        pagosPendientes: [],
+      })
+
+      const wrapper = mount(DashboardView, { global: { plugins: [router] } })
       await flushPromises()
-      expect(router.currentRoute.value.name).toBe('coach-coachee-detail')
-      expect(router.currentRoute.value.params.coacheeId).toBe('c1')
+
+      expect(wrapper.text()).toContain('Nada urgente ahora mismo.')
     })
   })
 
