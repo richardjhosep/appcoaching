@@ -107,6 +107,8 @@ const proyeccionMensual: ProyeccionMes[] = [
     mes: '2026-08',
     etiqueta: "Ago '26",
     total: 500000,
+    porConfirmar: 0,
+    empresasSinPagar: [],
     porEmpresa: [{ nombre: 'Orbiflex', monto: 500000 }],
     porCoachee: [{ nombre: 'Felipe Cortes', monto: 500000 }],
   },

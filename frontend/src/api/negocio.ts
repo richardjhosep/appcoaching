@@ -143,6 +143,9 @@ export interface ProyeccionMes {
   mes: string
   etiqueta: string
   total: number
+  /** Ingreso de empresas aún no marcadas como pagadas: no entra en `total`. */
+  porConfirmar: number
+  empresasSinPagar: ContribuyenteMes[]
   porEmpresa: ContribuyenteMes[]
   porCoachee: ContribuyenteMes[]
 }

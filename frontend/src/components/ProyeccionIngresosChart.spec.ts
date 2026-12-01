@@ -9,6 +9,8 @@ const meses: ProyeccionMes[] = [
     mes: '2026-08',
     etiqueta: "Ago '26",
     total: 500000,
+    porConfirmar: 0,
+    empresasSinPagar: [],
     porEmpresa: [{ nombre: 'Orbiflex', monto: 500000 }],
     porCoachee: [{ nombre: 'Felipe Cortes', monto: 500000 }],
   },
@@ -16,6 +18,8 @@ const meses: ProyeccionMes[] = [
     mes: '2026-09',
     etiqueta: "Sep '26",
     total: 0,
+    porConfirmar: 0,
+    empresasSinPagar: [],
     porEmpresa: [],
     porCoachee: [],
   },
@@ -26,6 +30,8 @@ const meses: ProyeccionMes[] = [
     mes: '2027-01',
     etiqueta: "Ene '27",
     total: 35000,
+    porConfirmar: 0,
+    empresasSinPagar: [],
     porEmpresa: [],
     porCoachee: [{ nombre: 'Tomás Reyes', monto: 35000 }],
   },
@@ -87,5 +93,33 @@ describe('ProyeccionIngresosChart', () => {
     // En vista "empresa" esa misma barra debe caer a 0 — no hay empresas ese mes.
     const optionEmpresa = wrapper.findComponent(VChart).props('option') as { series: { data: number[] }[] }
     expect(optionEmpresa.series[0].data[2]).toBe(0)
+  })
+
+  it('shows a "por confirmar" notice naming the unpaid empresa, outside the confirmed total', async () => {
+    const conPendiente: ProyeccionMes[] = [
+      {
+        mes: '2026-12',
+        etiqueta: "Dic '26",
+        total: 0,
+        porConfirmar: 960000,
+        empresasSinPagar: [{ nombre: 'Ferronor SA', monto: 960000 }],
+        porEmpresa: [],
+        porCoachee: [],
+      },
+    ]
+    const wrapper = mount(ProyeccionIngresosChart, { props: { meses: conPendiente } })
+
+    const aviso = wrapper.find('[data-testid="por-confirmar"]')
+    expect(aviso.exists()).toBe(true)
+    expect(aviso.text()).toContain('$960.000')
+    expect(aviso.text()).toContain('Ferronor SA aún no está marcada como pagada')
+    expect(aviso.text()).toContain('No se suma al total')
+    const option = wrapper.findComponent(VChart).props('option') as { series: { data: number[] }[] }
+    expect(option.series.map((s) => s.data)).toEqual([[0], [960000]])
+  })
+
+  it('shows no notice when every empresa is paid', () => {
+    const wrapper = mount(ProyeccionIngresosChart, { props: { meses } })
+    expect(wrapper.find('[data-testid="por-confirmar"]').exists()).toBe(false)
   })
 })

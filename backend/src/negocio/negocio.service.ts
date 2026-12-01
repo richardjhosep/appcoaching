@@ -150,6 +150,11 @@ export interface ProyeccionMes {
   mes: string;
   etiqueta: string;
   total: number;
+  // Lo que generan las sesiones de empresas que el coach aún no marcó como pagadas. No se
+  // suma a `total` (que es ingreso confirmado), pero se informa aparte para que no
+  // desaparezca de la proyección.
+  porConfirmar: number;
+  empresasSinPagar: ContribuyenteMes[];
   porEmpresa: ContribuyenteMes[];
   porCoachee: ContribuyenteMes[];
 }
@@ -948,6 +953,28 @@ export class NegocioService {
   }
 
   /**
+   * Ingreso de empresas no marcadas como pagadas (realizado + agendado, sin el gate de
+   * `pagada`): queda fuera del total confirmado, pero se muestra aparte como "por confirmar".
+   */
+  private porConfirmarDelMes(cobros: ResumenCobros): {
+    porConfirmar: number;
+    empresasSinPagar: ContribuyenteMes[];
+  } {
+    const empresasSinPagar = cobros.porEmpresa
+      .filter((e) => !e.pagada)
+      .map((e) => ({
+        nombre: e.nombre,
+        monto: e.gastoBrutoDelPeriodo + e.gastoBrutoProyectado,
+      }))
+      .filter((e) => e.monto > 0)
+      .sort((a, b) => b.monto - a.monto);
+    return {
+      porConfirmar: empresasSinPagar.reduce((suma, e) => suma + e.monto, 0),
+      empresasSinPagar,
+    };
+  }
+
+  /**
    * Proyección rodante de 12 meses calendario, empezando en el mes actual — todas las
    * empresas/coachees, para el panel del coach.
    */
@@ -956,6 +983,7 @@ export class NegocioService {
     return datos.map(({ rango, cobros }) => ({
       ...this.etiquetaMes(rango.inicio),
       total: cobros.ingresoDelPeriodoTotal + cobros.ingresoProyectadoTotal,
+      ...this.porConfirmarDelMes(cobros),
       porEmpresa: cobros.porEmpresa
         .map((e) => ({
           nombre: e.nombre,

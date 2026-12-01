@@ -664,6 +664,53 @@ describe('NegocioService', () => {
       ]);
       expect(proyeccion[1].porEmpresa).toEqual([]);
     });
+
+    it('keeps the sessions of an unpaid empresa out of total but reports them as porConfirmar', async () => {
+      jest.useFakeTimers().setSystemTime(new Date(2026, 7, 15));
+
+      const empresa = {
+        id: 'e1',
+        nombre: 'Ferronor SA',
+        tarifaHora: 30000,
+        pagada: false,
+      };
+      const coachee = {
+        id: 'c1',
+        nombre: 'Ana',
+        empresaId: 'e1',
+        tarifaPropia: null,
+        empresa,
+      };
+      coacheesRepo.find.mockResolvedValue([coachee]);
+      empresasRepo.find.mockResolvedValue([empresa]);
+
+      let mesLlamado = -1;
+      sesionesRepo.find.mockImplementation(() => {
+        mesLlamado += 1;
+        if (mesLlamado === 1) {
+          // Sep 2026: dos sesiones agendadas a futuro de una empresa sin pagar.
+          return Promise.resolve([
+            { coacheeId: 'c1', fechaHora: new Date(2026, 8, 5) },
+            { coacheeId: 'c1', fechaHora: new Date(2026, 8, 12) },
+          ]);
+        }
+        return Promise.resolve([]);
+      });
+
+      const proyeccion = await service.proyeccionMensual();
+
+      expect(proyeccion[1]).toMatchObject({
+        mes: '2026-09',
+        total: 0,
+        porConfirmar: 60000,
+        empresasSinPagar: [{ nombre: 'Ferronor SA', monto: 60000 }],
+      });
+      expect(proyeccion[0]).toMatchObject({
+        total: 0,
+        porConfirmar: 0,
+        empresasSinPagar: [],
+      });
+    });
   });
 
   describe('resumenParaEmpresa', () => {
