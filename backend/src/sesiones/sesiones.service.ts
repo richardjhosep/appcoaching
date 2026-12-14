@@ -6,6 +6,10 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, IsNull, MoreThan, Repository } from 'typeorm';
 import { Sesion } from './entities/sesion.entity';
+import {
+  MovimientoSesion,
+  TipoMovimientoSesion,
+} from './entities/movimiento-sesion.entity';
 import { CicloCoaching } from '../ciclos/entities/ciclo-coaching.entity';
 import { CreateSesionDto } from './dto/create-sesion.dto';
 import { CreateSerieSesionesDto } from './dto/create-serie-sesiones.dto';
@@ -14,6 +18,7 @@ import { randomUUID } from 'crypto';
 import { CoacheesService } from '../coachees/coachees.service';
 import { SESION_DURACION_MINUTOS } from './sesiones.constants';
 import { fechasDeSerie } from './serie-fechas.util';
+import { inicioDelDiaChileAUtc } from '../common/chile-time.util';
 import { FrecuenciaSerie } from './enums/frecuencia-serie.enum';
 
 export type SesionSinNotasPrivadas = Omit<Sesion, 'notasPrivadas'>;
@@ -25,6 +30,8 @@ export class SesionesService {
     @InjectRepository(CicloCoaching)
     private readonly ciclos: Repository<CicloCoaching>,
     private readonly coachees: CoacheesService,
+    @InjectRepository(MovimientoSesion)
+    private readonly movimientos: Repository<MovimientoSesion>,
   ) {}
 
   private stripPrivateNotes(sesion: Sesion): SesionSinNotasPrivadas {
@@ -237,8 +244,67 @@ export class SesionesService {
     return proxima ? this.stripPrivateNotes(proxima) : null;
   }
 
-  async update(id: string, dto: UpdateSesionDto): Promise<Sesion> {
+  private async registrarMovimiento(
+    sesion: Sesion,
+    datos: {
+      tipo: TipoMovimientoSesion;
+      fechaNueva: Date | null;
+      motivo?: string | null;
+      origen: 'coach' | 'coachee';
+      actorUserId?: string | null;
+    },
+  ): Promise<void> {
+    await this.movimientos.save(
+      this.movimientos.create({
+        sesionId: sesion.id,
+        coacheeId: sesion.coacheeId,
+        tipo: datos.tipo,
+        fechaAnterior: sesion.fechaHora,
+        fechaNueva: datos.fechaNueva,
+        motivo: datos.motivo?.trim() || null,
+        origen: datos.origen,
+        actorUserId: datos.actorUserId ?? null,
+      }),
+    );
+  }
+
+  /** Movimientos de fecha (reagendadas y canceladas), del más reciente al más antiguo. `mes` = "YYYY-MM". */
+  async movimientosDelMes(
+    mes?: string,
+    coacheeId?: string,
+  ): Promise<(MovimientoSesion & { coacheeNombre: string })[]> {
+    const where: Record<string, unknown> = {};
+    if (coacheeId) where.coacheeId = coacheeId;
+    if (mes) {
+      const [anio, m] = mes.split('-').map(Number);
+      const siguiente =
+        m === 12
+          ? `${anio + 1}-01`
+          : `${anio}-${String(m + 1).padStart(2, '0')}`;
+      where.createdAt = Between(
+        inicioDelDiaChileAUtc(`${mes}-01`),
+        new Date(inicioDelDiaChileAUtc(`${siguiente}-01`).getTime() - 1),
+      );
+    }
+    const filas = await this.movimientos.find({
+      where,
+      relations: { coachee: true },
+      order: { createdAt: 'DESC' },
+    });
+    return filas.map((f) => ({ ...f, coacheeNombre: f.coachee?.nombre ?? '' }));
+  }
+
+  async update(
+    id: string,
+    dto: UpdateSesionDto,
+    contexto: {
+      actorUserId?: string;
+      origen?: 'coach' | 'coachee';
+      motivo?: string | null;
+    } = {},
+  ): Promise<Sesion> {
     const sesion = await this.findOneFull(id);
+    const fechaAnterior = sesion.fechaHora;
     let deltaMs: number | null = null;
     if (dto.fechaHora !== undefined) {
       const fechaHora = new Date(dto.fechaHora);
@@ -250,6 +316,7 @@ export class SesionesService {
       deltaMs = fechaHora.getTime() - sesion.fechaHora.getTime();
       sesion.fechaHora = fechaHora;
     }
+    const movida = deltaMs !== null && deltaMs !== 0;
     if (dto.linkVideollamada !== undefined) {
       sesion.linkVideollamada = dto.linkVideollamada;
     }
@@ -273,11 +340,25 @@ export class SesionesService {
     }
     const guardada = await this.sesiones.save(sesion);
 
+    const datosMovimiento = {
+      tipo: TipoMovimientoSesion.REAGENDADA,
+      motivo: dto.motivo ?? contexto.motivo,
+      origen: contexto.origen ?? 'coach',
+      actorUserId: contexto.actorUserId,
+    } as const;
+    if (movida) {
+      await this.registrarMovimiento(
+        { ...sesion, fechaHora: fechaAnterior },
+        { ...datosMovimiento, fechaNueva: sesion.fechaHora },
+      );
+    }
+
     if (dto.aplicarASerie && deltaMs !== null && sesion.recurrenciaId) {
       await this.aplicarDeltaAFuturasDeLaSerie(
         sesion.recurrenciaId,
         id,
         deltaMs,
+        datosMovimiento,
       );
     }
     return guardada;
@@ -294,6 +375,12 @@ export class SesionesService {
     recurrenciaId: string,
     exceptoId: string,
     deltaMs: number,
+    movimiento: {
+      tipo: TipoMovimientoSesion;
+      motivo?: string | null;
+      origen: 'coach' | 'coachee';
+      actorUserId?: string;
+    },
   ): Promise<void> {
     const futuras = await this.sesiones.find({
       where: { recurrenciaId, fechaHora: MoreThan(new Date()) },
@@ -302,6 +389,12 @@ export class SesionesService {
       if (otra.id === exceptoId) continue;
       const nuevaFecha = new Date(otra.fechaHora.getTime() + deltaMs);
       if (await this.hayConflictoDeHorario(nuevaFecha, otra.id)) continue;
+      if (deltaMs !== 0) {
+        await this.registrarMovimiento(otra, {
+          ...movimiento,
+          fechaNueva: nuevaFecha,
+        });
+      }
       otra.fechaHora = nuevaFecha;
       await this.sesiones.save(otra);
     }
@@ -310,8 +403,33 @@ export class SesionesService {
   async remove(
     id: string,
     aplicarASerie = false,
+    actorUserId?: string,
   ): Promise<{ eliminadas: number }> {
     const sesion = await this.findOneFull(id);
+    const ahora = new Date();
+    // Solo cuenta como "cancelada" una sesión que todavía no ocurría; borrar una pasada es limpieza.
+    const aCancelar =
+      aplicarASerie && sesion.recurrenciaId
+        ? await this.sesiones.find({
+            where: [
+              {
+                recurrenciaId: sesion.recurrenciaId,
+                fechaHora: MoreThan(ahora),
+              },
+              { id },
+            ],
+          })
+        : [sesion];
+    for (const s of aCancelar) {
+      if (s.fechaHora.getTime() > ahora.getTime()) {
+        await this.registrarMovimiento(s, {
+          tipo: TipoMovimientoSesion.CANCELADA,
+          fechaNueva: null,
+          origen: 'coach',
+          actorUserId,
+        });
+      }
+    }
     if (aplicarASerie && sesion.recurrenciaId) {
       // Siempre incluye `id` (aunque por algún motivo ya no fuera futura) además de
       // cualquier otra futura de la misma serie — las pasadas/ya realizadas no se tocan.

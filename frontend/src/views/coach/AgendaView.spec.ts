@@ -106,7 +106,7 @@ describe('AgendaView', () => {
     await modal.find('form').trigger('submit')
     await flushPromises()
 
-    expect(reagendarSesion).toHaveBeenCalledWith('sesion-1', expect.any(String), undefined, undefined)
+    expect(reagendarSesion).toHaveBeenCalledWith('sesion-1', expect.any(String), undefined, undefined, undefined)
     expect(document.body.textContent).not.toContain('Reagendar sesión')
   })
 

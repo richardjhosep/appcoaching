@@ -10,6 +10,7 @@ const emit = defineEmits<{ close: []; reagendada: [Sesion] }>()
 
 const nuevaFecha = ref(aDatetimeLocal(new Date(props.sesion.fechaHora)))
 const link = ref(props.sesion.linkVideollamada ?? '')
+const motivo = ref('')
 const guardando = ref(false)
 const error = ref<string | null>(null)
 
@@ -28,6 +29,7 @@ async function guardar() {
       new Date(nuevaFecha.value).toISOString(),
       link.value || undefined,
       esDeSerie ? aplicarASerie.value : undefined,
+      motivo.value.trim() || undefined,
     )
     emit('reagendada', actualizada)
   } catch (err) {
@@ -75,6 +77,16 @@ async function guardar() {
           v-model="link"
           type="url"
           placeholder="https://…"
+          class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
+        >
+      </label>
+      <label class="block text-sm">
+        Motivo (opcional)
+        <input
+          v-model="motivo"
+          type="text"
+          maxlength="200"
+          placeholder="Ej.: el coachee viajaba"
           class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
         >
       </label>

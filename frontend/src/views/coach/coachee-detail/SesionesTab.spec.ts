@@ -6,7 +6,7 @@ import type { SolicitudReagendamiento } from '../../../api/solicitudes-reagendam
 
 vi.mock('../../../api/sesiones', async () => {
   const actual = await vi.importActual<typeof import('../../../api/sesiones')>('../../../api/sesiones')
-  return { ...actual, getSesionesDeCoachee: vi.fn(), reagendarSesion: vi.fn(), agendarSesion: vi.fn() }
+  return { ...actual, getSesionesDeCoachee: vi.fn(), reagendarSesion: vi.fn(), agendarSesion: vi.fn(), getMovimientosSesion: vi.fn().mockResolvedValue([]) }
 })
 vi.mock('../../../api/seguimiento', async () => {
   const actual = await vi.importActual<typeof import('../../../api/seguimiento')>('../../../api/seguimiento')
@@ -183,7 +183,7 @@ describe('SesionesTab — reagendar directamente desde el calendario', () => {
     await modal.find('form').trigger('submit')
     await flushPromises()
 
-    expect(reagendarSesion).toHaveBeenCalledWith('sesion-hoy', expect.any(String), undefined, undefined)
+    expect(reagendarSesion).toHaveBeenCalledWith('sesion-hoy', expect.any(String), undefined, undefined, undefined)
     // El modal se cierra y el calendario refleja la nueva fecha de la sesión actualizada.
     expect(document.body.textContent).not.toContain('Reagendar sesión')
   })

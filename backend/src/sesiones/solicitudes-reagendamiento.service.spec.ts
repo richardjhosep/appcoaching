@@ -201,9 +201,11 @@ describe('SolicitudesReagendamientoService', () => {
         nuevaFechaHora: '2026-08-05T15:00:00.000Z',
       });
 
-      expect(sesiones.update).toHaveBeenCalledWith('s1', {
-        fechaHora: '2026-08-05T15:00:00.000Z',
-      });
+      expect(sesiones.update).toHaveBeenCalledWith(
+        's1',
+        { fechaHora: '2026-08-05T15:00:00.000Z' },
+        expect.objectContaining({ origen: 'coachee' }),
+      );
     });
 
     it('marks the request as resolved and stores the coach response', async () => {

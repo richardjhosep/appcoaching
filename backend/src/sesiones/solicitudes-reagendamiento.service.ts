@@ -118,9 +118,11 @@ export class SolicitudesReagendamientoService {
     const fechaOriginal = solicitud.sesion?.fechaHora.toISOString();
 
     if (dto.nuevaFechaHora) {
-      await this.sesiones.update(solicitud.sesionId, {
-        fechaHora: dto.nuevaFechaHora,
-      });
+      await this.sesiones.update(
+        solicitud.sesionId,
+        { fechaHora: dto.nuevaFechaHora },
+        { origen: 'coachee', motivo: solicitud.motivo },
+      );
     }
     if (dto.respuestaCoach !== undefined) {
       solicitud.respuestaCoach = dto.respuestaCoach;

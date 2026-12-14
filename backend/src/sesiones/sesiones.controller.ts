@@ -147,6 +147,16 @@ export class SesionesController {
     return this.sesiones.findTodasConCoachee();
   }
 
+  // Bitácora de reagendamientos y cancelaciones; solo el coach la ve. Antes de ':id'.
+  @Roles(Role.COACH)
+  @Get('movimientos')
+  movimientos(
+    @Query('mes') mes?: string,
+    @Query('coacheeId') coacheeId?: string,
+  ) {
+    return this.sesiones.movimientosDelMes(mes, coacheeId);
+  }
+
   // Declarada antes de ':id' por el mismo criterio — bloque "Esta semana" del dashboard.
   @Roles(Role.COACH)
   @Get('semana')
@@ -177,16 +187,21 @@ export class SesionesController {
 
   @Roles(Role.COACH)
   @Patch(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateSesionDto) {
-    return this.sesiones.update(id, dto);
+  update(
+    @Param('id') id: string,
+    @Body() dto: UpdateSesionDto,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    return this.sesiones.update(id, dto, { actorUserId: actor.id });
   }
 
   @Roles(Role.COACH)
   @Delete(':id')
   remove(
     @Param('id') id: string,
+    @CurrentUser() actor: AuthenticatedUser,
     @Query('aplicarASerie') aplicarASerie?: string,
   ) {
-    return this.sesiones.remove(id, aplicarASerie === 'true');
+    return this.sesiones.remove(id, aplicarASerie === 'true', actor.id);
   }
 }

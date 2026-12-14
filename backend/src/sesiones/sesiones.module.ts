@@ -5,6 +5,7 @@ import { PostSesion } from './entities/post-sesion.entity';
 import { SolicitudReagendamiento } from './entities/solicitud-reagendamiento.entity';
 import { DisponibilidadCoach } from './entities/disponibilidad-coach.entity';
 import { SolicitudSesion } from './entities/solicitud-sesion.entity';
+import { MovimientoSesion } from './entities/movimiento-sesion.entity';
 import { CicloCoaching } from '../ciclos/entities/ciclo-coaching.entity';
 import { SesionesService } from './sesiones.service';
 import { PostSesionesService } from './post-sesiones.service';
@@ -28,6 +29,7 @@ import { EmailModule } from '../email/email.module';
       SolicitudReagendamiento,
       DisponibilidadCoach,
       SolicitudSesion,
+      MovimientoSesion,
       CicloCoaching,
     ]),
     CoacheesModule,

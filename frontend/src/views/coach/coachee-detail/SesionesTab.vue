@@ -4,6 +4,7 @@ import ProgresoCamino from '../../../components/ProgresoCamino.vue'
 import WeekCalendar from '../../../components/WeekCalendar.vue'
 import AppModal from '../../../components/AppModal.vue'
 import ReagendarSesionModal from '../../../components/ReagendarSesionModal.vue'
+import MovimientosSesionPanel from '../../../components/MovimientosSesionPanel.vue'
 import SkeletonBlock from '../../../components/SkeletonBlock.vue'
 import {
   actualizarAsistencia,
@@ -610,6 +611,12 @@ async function onSesionEliminada() {
         </div>
       </form>
     </AppModal>
+
+    <MovimientosSesionPanel
+      class="mt-6"
+      :coachee-id="coacheeId"
+      titulo="Historial de cambios de fecha"
+    />
 
     <ReagendarSesionModal
       v-if="sesionAReagendar"

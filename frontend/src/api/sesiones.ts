@@ -119,11 +119,34 @@ export function reagendarSesion(
   fechaHora: string,
   linkVideollamada?: string,
   aplicarASerie?: boolean,
+  motivo?: string,
 ): Promise<Sesion> {
   return apiRequest<Sesion>(`/sesiones/${sesionId}`, {
     method: 'PATCH',
-    body: { fechaHora, linkVideollamada: linkVideollamada || undefined, aplicarASerie },
+    body: { fechaHora, linkVideollamada: linkVideollamada || undefined, aplicarASerie, motivo: motivo || undefined },
   })
+}
+
+export interface MovimientoSesion {
+  id: string
+  sesionId: string | null
+  coacheeId: string
+  coacheeNombre: string
+  tipo: 'reagendada' | 'cancelada'
+  fechaAnterior: string
+  fechaNueva: string | null
+  motivo: string | null
+  origen: 'coach' | 'coachee'
+  createdAt: string
+}
+
+/** Bitácora de cambios de fecha (solo coach). `mes` = "YYYY-MM"; `coacheeId` acota a una persona. */
+export function getMovimientosSesion(mes?: string, coacheeId?: string): Promise<MovimientoSesion[]> {
+  const params = new URLSearchParams()
+  if (mes) params.set('mes', mes)
+  if (coacheeId) params.set('coacheeId', coacheeId)
+  const qs = params.toString()
+  return apiRequest<MovimientoSesion[]>(`/sesiones/movimientos${qs ? `?${qs}` : ''}`)
 }
 
 /** "Esta" (aplicarASerie=false) o "esta y las futuras" de la misma serie. */
