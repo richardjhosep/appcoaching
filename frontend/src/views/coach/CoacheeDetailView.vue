@@ -8,6 +8,7 @@ import NavIcon from '../../components/NavIcon.vue'
 import SkeletonBlock from '../../components/SkeletonBlock.vue'
 import TabBar from '../../components/TabBar.vue'
 import PerfilTab from './coachee-detail/PerfilTab.vue'
+import DescriptorCargoEditor from '../../components/DescriptorCargoEditor.vue'
 import PlanTab from './coachee-detail/PlanTab.vue'
 import SesionesTab from './coachee-detail/SesionesTab.vue'
 import CicloTab from './coachee-detail/CicloTab.vue'
@@ -45,10 +46,11 @@ const cicloActual = ref<Ciclo | null>(null)
 const plan = ref<PlanDesarrollo | null>(null)
 const loading = ref(true)
 
-type TabKey = 'perfil' | 'plan' | 'sesiones' | 'ciclo'
+type TabKey = 'perfil' | 'plan' | 'cargo' | 'sesiones' | 'ciclo'
 const tabs: Array<{ key: TabKey; label: string; icon: string }> = [
   { key: 'perfil', label: 'Perfil', icon: 'contacto' },
   { key: 'plan', label: 'Plan', icon: 'planes' },
+  { key: 'cargo', label: 'Descriptor de cargo', icon: 'objetivo' },
   { key: 'sesiones', label: 'Sesiones', icon: 'sesiones' },
   { key: 'ciclo', label: 'Ciclo e informes', icon: 'habito' },
 ]
@@ -220,6 +222,10 @@ const planEstadoClase: Record<EstadoPlan, string> = {
         v-else-if="activeTab === 'plan'"
         :coachee-id="props.coacheeId"
         @plan-changed="plan = $event"
+      />
+      <DescriptorCargoEditor
+        v-else-if="activeTab === 'cargo'"
+        :coachee-id="props.coacheeId"
       />
       <SesionesTab
         v-else-if="activeTab === 'sesiones'"

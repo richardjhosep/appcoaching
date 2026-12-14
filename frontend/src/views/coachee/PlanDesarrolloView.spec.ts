@@ -47,7 +47,7 @@ describe('PlanDesarrolloView (coachee)', () => {
 
     expect(wrapper.find('[role="tablist"]').exists()).toBe(true)
     const tabs = wrapper.findAll('[role="tab"]')
-    expect(tabs.map((t) => t.text())).toEqual(['Definición', 'Hábito y ejecución', 'Formación'])
+    expect(tabs.map((t) => t.text())).toEqual(['Definición', 'Hábito y ejecución', 'Formación', 'Mi cargo'])
     expect(tabs[0].attributes('aria-selected')).toBe('true')
     expect(wrapper.find('[data-test="definicion"]').exists()).toBe(true)
 

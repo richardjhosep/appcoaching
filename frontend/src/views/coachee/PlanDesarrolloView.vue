@@ -4,6 +4,7 @@ import AppShell from '../../components/AppShell.vue'
 import CicloStepper from '../../components/CicloStepper.vue'
 import DefinicionTab from '../../components/plan-desarrollo/DefinicionTab.vue'
 import HabitoEjecucionTab from '../../components/plan-desarrollo/HabitoEjecucionTab.vue'
+import MiCargoTab from '../../components/plan-desarrollo/MiCargoTab.vue'
 import FormacionTab from '../../components/plan-desarrollo/FormacionTab.vue'
 import SkeletonBlock from '../../components/SkeletonBlock.vue'
 import ErrorState from '../../components/ErrorState.vue'
@@ -19,12 +20,13 @@ const plan = ref<PlanDesarrollo | null>(null)
 const competencias = ref<Competencia[]>([])
 const competenciasPrioritarias = ref<EmpresaCompetencia[]>([])
 const cicloActual = ref<Ciclo | null>(null)
-const tab = ref<'definicion' | 'habito' | 'formacion'>('definicion')
+const tab = ref<'definicion' | 'habito' | 'formacion' | 'cargo'>('definicion')
 
-const tabs: Array<{ key: 'definicion' | 'habito' | 'formacion'; label: string }> = [
+const tabs: Array<{ key: 'definicion' | 'habito' | 'formacion' | 'cargo'; label: string }> = [
   { key: 'definicion', label: 'Definición' },
   { key: 'habito', label: 'Hábito y ejecución' },
   { key: 'formacion', label: 'Formación' },
+  { key: 'cargo', label: 'Mi cargo' },
 ]
 
 const { loading, error, recargar } = useCarga(async () => {
@@ -102,9 +104,10 @@ function handleUpdated(updated: PlanDesarrollo) {
         @updated="handleUpdated"
       />
       <FormacionTab
-        v-else
+        v-else-if="tab === 'formacion'"
         :plan="plan"
       />
+      <MiCargoTab v-else />
     </div>
   </AppShell>
 </template>

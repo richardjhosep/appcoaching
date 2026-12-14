@@ -117,6 +117,8 @@ export function verboAuditoria(log: AuditLog): string {
     }
     case 'SOLICITUD_CONSENTIMIENTO_ENVIADA':
       return `Envió una solicitud de consentimiento informado a ${target ?? 'un coachee'}.`
+    case 'DESCRIPTOR_CARGO_ACTUALIZADO':
+      return `Actualizó el descriptor de cargo de ${target ?? 'un coachee'}.`
     case 'INVITACION_COACHEE_ENVIADA':
       return `Envió la invitación de acceso a ${target ?? 'un coachee'}.`
     default:

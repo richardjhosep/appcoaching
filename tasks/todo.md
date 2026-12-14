@@ -2751,3 +2751,16 @@ Backend 687 tests, frontend 767, vue-tsc, eslint y build en verde. Migración `1
 - [x] Listado: etiqueta "Invitación pendiente" + botón "Enviar invitación"
 
 Revisión: backend 701 tests, frontend 780, `vue-tsc -p tsconfig.app.json`. Verificado por API en el clon (crear sin invitar → login 401 → invitar → 400 si ya ingresó) y en pantalla. Desplegado en Docker con pg_dump previo (`../appCoaching-backups/coaching-pre-invitacion-*.sql`).
+
+---
+
+# Descriptor de cargo con autoevaluación (2026-12-13, transcripción Gemini de la reunión con Fernando)
+
+- [x] Backend `descriptor-cargo`: descriptor por coachee (puesto, código, versión, misión) + responsabilidades (acción / resultado esperado / tareas) + autoevaluaciones 1-5 con historial (migración `1788990000000`)
+- [x] Coach: pestaña "Descriptor de cargo" en la ficha del coachee — editor de filas y "Pegar desde Excel" (sin librería: se copian las celdas y se parsea el TSV)
+- [x] Coachee: pestaña "Mi cargo" en Plan — autoevaluación 1-5 por responsabilidad con comentario; cada guardado agrega un registro
+- [x] La empresa NO tiene rutas: la autoevaluación es del coachee (decisión conservadora, falta confirmar si Fernando quiere compartirla)
+- Escala genérica (1 Aún no lo hago … 5 Lo hago y puedo enseñarlo); Fernando no dio nombres de niveles: `backend/src/descriptor-cargo/niveles.ts`
+- Los PDFs de Ferronor son escaneos: no hay extracción automática (sería IA, fase 3)
+
+Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Verificado por API en el clon (roles, validación 1-5, historial se conserva al reeditar) y en pantalla.
