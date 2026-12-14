@@ -94,7 +94,7 @@ const coacheeNavGroups: NavGroup[] = [
       // Quiz/Flashcards/Mapas/Ejercicios/Test de Estilo eran 5 ítems propios acá — ahora
       // conviven en /coachee/playground como pestañas (ver PlaygroundView.vue). Biblioteca
       // queda aparte: es material compartido por el coach, no una herramienta de práctica.
-      { to: '/coachee/playground', label: 'Playground', icon: 'playground' },
+      { to: '/coachee/playground', label: 'Entrenamiento', icon: 'playground' },
     ],
   },
   // Perfil y cuenta (documentos, inversión, contraseña) no son parte del "proceso" de

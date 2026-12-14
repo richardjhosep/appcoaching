@@ -74,7 +74,7 @@ const pasos: Paso[] = [
   {
     numero: 7,
     id: 'playground',
-    titulo: 'Playground',
+    titulo: 'Entrenamiento',
     descripcion:
       'Tu espacio para practicar lo que trabajas en sesión: quiz, flashcards, mapas mentales, ejercicios y tu test de estilo. Tu coach publica el contenido y tú lo trabajas a tu ritmo, cuando quieras.',
     bullets: [

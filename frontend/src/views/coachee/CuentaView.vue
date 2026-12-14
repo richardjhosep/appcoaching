@@ -263,7 +263,7 @@ const formatoCLP = new Intl.NumberFormat('es-CL', { style: 'currency', currency:
         icon="legal"
       >
         <p class="mb-3 text-xs text-[var(--color-muted)]">
-          CV, evaluaciones de desempeño, descriptor de cargo… Lo que subas aquí lo ven tu coach y
+          Evaluaciones de desempeño, descriptor de cargo… Lo que subas aquí lo ven tu coach y
           tu empresa, y lo que ellos suban lo ves tú — así nadie tiene que volver a cargarlo.
         </p>
         <DocumentosCoacheePanel />

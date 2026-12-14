@@ -185,7 +185,7 @@ describe('MiAprendizajeView', () => {
     expect(push).toHaveBeenCalledWith({ name: 'coachee-plan', query: undefined })
   })
 
-  it('orders the page: progreso, próxima sesión, tareas pendientes', async () => {
+  it('orders the page: salto de crecimiento, próxima sesión, tareas pendientes', async () => {
     mockEmptySources()
     vi.mocked(listQuizzesDisponibles).mockResolvedValue([{ id: 'q1', mejorPuntaje: 2 } as never])
 
@@ -193,8 +193,8 @@ describe('MiAprendizajeView', () => {
     await flushPromises()
 
     const titulos = wrapper.findAll('h2').map((h) => h.text())
-    expect(titulos.filter((t) => ['Mi progreso', 'Próxima sesión', 'Tareas pendientes'].includes(t))).toEqual([
-      'Mi progreso',
+    expect(titulos.filter((t) => ['Mi salto de crecimiento', 'Próxima sesión', 'Tareas pendientes'].includes(t))).toEqual([
+      'Mi salto de crecimiento',
       'Próxima sesión',
       'Tareas pendientes',
     ])
@@ -277,6 +277,38 @@ describe('MiAprendizajeView', () => {
 
     await wrapper.findAll('button').find((b) => b.text() === 'Ocultar esta lista')!.trigger('click')
     expect(wrapper.text()).not.toContain('Primeros pasos')
+  })
+
+  it('puts "Primeros pasos" after the tareas pendientes, at the bottom of the page', async () => {
+    mockEmptySources()
+    vi.mocked(getMyCoachee).mockResolvedValue({ consentimientoInformado: false, telefono: null, bio: null, fotoPath: null } as never)
+    vi.mocked(getOwnPlan).mockResolvedValue({ estado: 'sin_enviar', objetivoGeneral: null, actividades: [] } as never)
+    vi.mocked(listQuizzesDisponibles).mockResolvedValue([{ id: 'q1', mejorPuntaje: 2 } as never])
+
+    const wrapper = mount(MiAprendizajeView, { global: { plugins: [router] } })
+    await flushPromises()
+
+    const titulos = wrapper.findAll('h2').map((h) => h.text())
+    expect(titulos.indexOf('Primeros pasos')).toBeGreaterThan(titulos.indexOf('Tareas pendientes'))
+  })
+
+  it('offers the videollamada link and a shortcut to request another session next to the upcoming one', async () => {
+    mockEmptySources()
+    vi.mocked(listQuizzesDisponibles).mockResolvedValue([{ id: 'q1', mejorPuntaje: 2 } as never])
+    vi.mocked(getMisSesiones).mockResolvedValue([
+      { id: 's1', fechaHora: '2999-01-01T00:00:00.000Z', linkVideollamada: 'https://meet.example.com/abc' } as never,
+    ])
+
+    const wrapper = mount(MiAprendizajeView, { global: { plugins: [router] } })
+    await flushPromises()
+
+    const enlace = wrapper.find('a[href="https://meet.example.com/abc"]')
+    expect(enlace.exists()).toBe(true)
+    expect(enlace.text()).toContain('Ir a la videollamada')
+    const pushSpy = vi.spyOn(router, 'push')
+    await wrapper.findAll('button').find((b) => b.text() === 'Solicitar otra sesión')!.trigger('click')
+    expect(pushSpy).toHaveBeenCalledWith({ name: 'coachee-sesiones', query: { tab: 'solicitar' } })
+    pushSpy.mockRestore()
   })
 
   it('does not show "Primeros pasos" when nothing is pending', async () => {

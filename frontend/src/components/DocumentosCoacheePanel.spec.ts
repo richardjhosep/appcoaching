@@ -42,17 +42,37 @@ describe('DocumentosCoacheePanel', () => {
   })
 
   it('shows which básicos are already uploaded (by anyone) and which are missing', async () => {
-    vi.mocked(listarDocumentosCoachee).mockResolvedValue([cvDeLaEmpresa])
+    const evaluacion: DocumentoCoachee = { ...cvDeLaEmpresa, id: 'd9', tipo: 'evaluacion_desempeno' }
+    vi.mocked(listarDocumentosCoachee).mockResolvedValue([evaluacion])
     const wrapper = mount(DocumentosCoacheePanel)
     await flushPromises()
 
     const checklist = wrapper.find('ul[aria-label="Documentos básicos del proceso"]').text()
-    expect(checklist).toContain('✓ Currículum vitae')
-    expect(checklist).toContain('Evaluación de desempeño — falta')
+    expect(checklist).toContain('✓ Evaluación de desempeño')
     expect(checklist).toContain('Descriptor de cargo — falta')
     expect(wrapper.text()).toContain('Subido por la empresa')
     // El coachee no puede borrar lo que subió la empresa.
     expect(wrapper.findAll('button').some((b) => b.text() === 'Eliminar')).toBe(false)
+  })
+
+  it('hides the CV from the coachee own view (checklist, list and type selector) without deleting it', async () => {
+    vi.mocked(listarDocumentosCoachee).mockResolvedValue([cvDeLaEmpresa])
+    const wrapper = mount(DocumentosCoacheePanel)
+    await flushPromises()
+
+    expect(wrapper.find('ul[aria-label="Documentos básicos del proceso"]').text()).not.toContain('Currículum')
+    expect(wrapper.text()).not.toContain('Subido por la empresa')
+    expect(wrapper.find('select').text()).not.toContain('Currículum')
+  })
+
+  it('still shows the CV to the coach, who can see and upload it', async () => {
+    useAuthStore().user = { id: 'u-coach', email: 'k@x.cl', role: 'coach', empresaId: null, nombre: 'K', mustChangePassword: false }
+    vi.mocked(listarDocumentosCoachee).mockResolvedValue([cvDeLaEmpresa])
+    const wrapper = mount(DocumentosCoacheePanel, { props: { coacheeId: 'c1' } })
+    await flushPromises()
+
+    expect(wrapper.find('ul[aria-label="Documentos básicos del proceso"]').text()).toContain('✓ Currículum vitae')
+    expect(wrapper.find('select').text()).toContain('Currículum')
   })
 
   it('uploads for the own coachee (no coacheeId) and adds it to the list', async () => {

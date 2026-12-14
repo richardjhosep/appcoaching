@@ -22,13 +22,19 @@ const auth = useAuthStore()
 const documentos = ref<DocumentoCoachee[]>([])
 const cargando = ref(true)
 const subiendo = ref(false)
-const form = reactive({ tipo: 'cv' as TipoDocumentoCoachee, descripcion: '', archivo: null as File | null })
+const esCoachee = computed(() => auth.user?.role === 'coachee')
+const tiposVisibles = computed(() =>
+  TIPOS_DOCUMENTO_COACHEE.filter((t) => !(esCoachee.value && t.ocultoAlCoachee)),
+)
+const form = reactive({ tipo: (esCoachee.value ? 'evaluacion_desempeno' : 'cv') as TipoDocumentoCoachee, descripcion: '', archivo: null as File | null })
 const inputArchivo = ref<HTMLInputElement | null>(null)
 
 async function cargar() {
   cargando.value = true
   try {
-    documentos.value = await listarDocumentosCoachee(props.coacheeId)
+    const todos = await listarDocumentosCoachee(props.coacheeId)
+    const ocultos = new Set(TIPOS_DOCUMENTO_COACHEE.filter((t) => t.ocultoAlCoachee).map((t) => t.valor))
+    documentos.value = esCoachee.value ? todos.filter((d) => !ocultos.has(d.tipo)) : todos
   } catch {
     documentos.value = []
   } finally {
@@ -43,7 +49,7 @@ const labelTipo = (tipo: TipoDocumentoCoachee) => TIPOS_DOCUMENTO_COACHEE.find((
 // Checklist de los básicos: de un vistazo se ve qué falta, para no pedir dos veces lo que ya
 // subió otro.
 const basicos = computed(() =>
-  TIPOS_DOCUMENTO_COACHEE.filter((t) => t.basico).map((t) => ({
+  tiposVisibles.value.filter((t) => t.basico).map((t) => ({
     ...t,
     cargado: documentos.value.some((d) => d.tipo === t.valor),
   })),
@@ -205,7 +211,7 @@ async function descargar(doc: DocumentoCoachee) {
           class="mt-0.5 w-full rounded-lg border border-[var(--color-line)] px-2 py-1.5 text-sm"
         >
           <option
-            v-for="t in TIPOS_DOCUMENTO_COACHEE"
+            v-for="t in tiposVisibles"
             :key="t.valor"
             :value="t.valor"
           >

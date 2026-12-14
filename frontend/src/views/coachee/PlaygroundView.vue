@@ -87,7 +87,7 @@ const tabsConConteo = computed(() => tabs.map((t) => ({ ...t, badge: conteos.val
 <template>
   <AppShell>
     <h1 class="mb-1 font-[family-name:var(--font-heading)] text-xl font-semibold">
-      Playground
+      Entrenamiento
     </h1>
     <p class="mb-4 text-sm text-[var(--color-muted)]">
       Tu espacio para practicar — quiz, flashcards, mapas mentales, conversaciones difíciles y tu test de estilo.

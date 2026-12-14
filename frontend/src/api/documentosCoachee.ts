@@ -4,8 +4,10 @@ import type { Role } from './auth'
 
 export type TipoDocumentoCoachee = 'cv' | 'evaluacion_desempeno' | 'descriptor_cargo' | 'otro'
 
-export const TIPOS_DOCUMENTO_COACHEE: { valor: TipoDocumentoCoachee; label: string; basico: boolean }[] = [
-  { valor: 'cv', label: 'Currículum vitae', basico: true },
+// `ocultoAlCoachee`: el tipo sigue existiendo (y el coach y la empresa lo ven y lo suben), pero no se
+// muestra ni se ofrece en la cuenta del propio coachee. Se oculta, no se elimina.
+export const TIPOS_DOCUMENTO_COACHEE: { valor: TipoDocumentoCoachee; label: string; basico: boolean; ocultoAlCoachee?: boolean }[] = [
+  { valor: 'cv', label: 'Currículum vitae', basico: true, ocultoAlCoachee: true },
   { valor: 'evaluacion_desempeno', label: 'Evaluación de desempeño', basico: true },
   { valor: 'descriptor_cargo', label: 'Descriptor de cargo', basico: true },
   { valor: 'otro', label: 'Otro documento', basico: false },
