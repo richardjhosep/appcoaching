@@ -26,6 +26,18 @@ export class NegocioController {
   }
 
   @Roles(Role.EMPRESA)
+  @Get('empresa/calendarizacion')
+  calendarizacionEmpresa(
+    @CurrentUser() actor: AuthenticatedUser,
+    @Query() query: FacturacionQueryDto,
+  ) {
+    return this.negocio.calendarizacionEmpresa(
+      actor.empresaId ?? '',
+      query.mes,
+    );
+  }
+
+  @Roles(Role.EMPRESA)
   @Get('empresa/proyeccion')
   proyeccionEmpresa(@CurrentUser() actor: AuthenticatedUser) {
     return this.negocio.proyeccionParaEmpresa(actor.empresaId ?? '');

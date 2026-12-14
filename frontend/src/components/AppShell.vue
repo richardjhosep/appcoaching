@@ -154,6 +154,7 @@ const empresaNavGroups: NavGroup[] = [
     items: [
       { to: '/empresa/dashboard', label: 'Resumen', icon: 'dashboard' },
       { to: '/empresa/coachees', label: 'Coachees', icon: 'coachees' },
+      { to: '/empresa/calendario', label: 'Calendario', icon: 'sesiones' },
       { to: '/empresa/finanzas', label: 'Finanzas', icon: 'negocio' },
       { to: '/empresa/informe', label: 'Informe', icon: 'certificado' },
       { to: '/empresa/satisfaccion', label: 'Satisfacción', icon: 'satisfaccion' },

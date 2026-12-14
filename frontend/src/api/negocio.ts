@@ -119,6 +119,27 @@ export function getFacturacionMensual(mes: string): Promise<FacturacionMensual> 
   return apiRequest<FacturacionMensual>(`/negocio/facturacion?mes=${mes}`)
 }
 
+export type EstadoSesionCalendario = 'realizada' | 'no_asistio' | 'confirmada' | 'por_confirmar'
+
+export interface SesionCalendarioEmpresa {
+  sesionId: string
+  fechaHora: string
+  coacheeId: string
+  coacheeNombre: string
+  estado: EstadoSesionCalendario
+}
+
+export interface CalendarizacionEmpresa {
+  mes: string
+  sesiones: SesionCalendarioEmpresa[]
+  totales: Record<EstadoSesionCalendario, number> & { total: number }
+}
+
+/** Sesiones del mes de la empresa logueada (solo fecha, coachee y estado). `mes` es "YYYY-MM". */
+export function getCalendarizacionEmpresa(mes: string): Promise<CalendarizacionEmpresa> {
+  return apiRequest<CalendarizacionEmpresa>(`/negocio/empresa/calendarizacion?mes=${mes}`)
+}
+
 export interface MiInversion {
   periodo: PeriodoComercial
   horasRealizadas: number

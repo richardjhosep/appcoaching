@@ -268,6 +268,12 @@ const routes: RouteRecordRaw[] = [
     meta: { roles: ['empresa'] },
   },
   {
+    path: '/empresa/calendario',
+    name: 'empresa-calendario',
+    component: () => import('../views/empresa/CalendarioView.vue'),
+    meta: { roles: ['empresa'] },
+  },
+  {
     path: '/empresa/informe',
     name: 'empresa-informe',
     component: () => import('../views/empresa/InformeEjecutivoView.vue'),

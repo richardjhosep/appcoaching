@@ -351,6 +351,71 @@ describe('NegocioService', () => {
     });
   });
 
+  describe('calendarizacionEmpresa', () => {
+    it('classifies the month sessions of the empresa and totals them, without exposing content', async () => {
+      sesionesRepo.find.mockResolvedValue([
+        {
+          id: 's1',
+          coacheeId: 'c1',
+          coachee: { nombre: 'Ana' },
+          fechaHora: hace1h,
+          asistio: null,
+          confirmada: true,
+          resumenCompartido: 'privado',
+        },
+        {
+          id: 's2',
+          coacheeId: 'c1',
+          coachee: { nombre: 'Ana' },
+          fechaHora: hace1h,
+          asistio: false,
+          confirmada: false,
+        },
+        {
+          id: 's3',
+          coacheeId: 'c2',
+          coachee: { nombre: 'Beto' },
+          fechaHora: en1h,
+          asistio: null,
+          confirmada: true,
+        },
+        {
+          id: 's4',
+          coacheeId: 'c2',
+          coachee: { nombre: 'Beto' },
+          fechaHora: en1h,
+          asistio: null,
+          confirmada: false,
+        },
+      ]);
+
+      const result = await service.calendarizacionEmpresa('e1', '2026-11');
+
+      expect(sesionesRepo.find).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            coachee: { empresaId: 'e1' },
+          }) as unknown,
+        }),
+      );
+      expect(result.mes).toBe('2026-11');
+      expect(result.sesiones.map((s) => s.estado)).toEqual([
+        'realizada',
+        'no_asistio',
+        'confirmada',
+        'por_confirmar',
+      ]);
+      expect(result.totales).toEqual({
+        realizada: 1,
+        no_asistio: 1,
+        confirmada: 1,
+        por_confirmar: 1,
+        total: 4,
+      });
+      expect(JSON.stringify(result)).not.toContain('privado');
+    });
+  });
+
   describe('facturacionMensual', () => {
     const ana = {
       id: 'c1',

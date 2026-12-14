@@ -122,6 +122,25 @@ export interface FacturacionCoachee {
   montoPorRealizar: number;
 }
 
+export type EstadoSesionCalendario =
+  'realizada' | 'no_asistio' | 'confirmada' | 'por_confirmar';
+
+// Una fila del calendario mensual que ve la empresa: quién, cuándo y en qué estado — nunca el
+// contenido de la sesión (eso es del coachee y del coach).
+export interface SesionCalendarioEmpresa {
+  sesionId: string;
+  fechaHora: string;
+  coacheeId: string;
+  coacheeNombre: string;
+  estado: EstadoSesionCalendario;
+}
+
+export interface CalendarizacionEmpresa {
+  mes: string;
+  sesiones: SesionCalendarioEmpresa[];
+  totales: Record<EstadoSesionCalendario, number> & { total: number };
+}
+
 export interface FacturacionMensual {
   mes: string;
   // Valor con que se convirtieron las tarifas en UF (el de hoy, no el de cada sesión).
@@ -622,6 +641,58 @@ export class NegocioService {
       reagendamientosSolicitados: reagendamientos,
       porCoachee: cobros.porCoachee,
     };
+  }
+
+  /**
+   * Calendarización mensual de las sesiones de una empresa, para presentarla a su gerencia.
+   * Pasada = realizada (salvo que el coach haya marcado que no asistió), igual que la
+   * facturación; futura = confirmada o por confirmar.
+   */
+  async calendarizacionEmpresa(
+    empresaId: string,
+    mes: string = fechaSimpleHoyChile().slice(0, 7),
+  ): Promise<CalendarizacionEmpresa> {
+    const [anio, m] = mes.split('-').map(Number);
+    const mesSiguiente =
+      m === 12 ? `${anio + 1}-01` : `${anio}-${String(m + 1).padStart(2, '0')}`;
+    const desde = inicioDelDiaChileAUtc(`${mes}-01`);
+    const hasta = new Date(
+      inicioDelDiaChileAUtc(`${mesSiguiente}-01`).getTime() - 1,
+    );
+    const ahora = new Date();
+
+    const filas = await this.sesiones.find({
+      where: { fechaHora: Between(desde, hasta), coachee: { empresaId } },
+      relations: { coachee: true },
+      order: { fechaHora: 'ASC' },
+    });
+
+    const sesiones = filas.map((s): SesionCalendarioEmpresa => {
+      const pasada = s.fechaHora.getTime() <= ahora.getTime();
+      const estado: EstadoSesionCalendario = pasada
+        ? s.asistio === false
+          ? 'no_asistio'
+          : 'realizada'
+        : s.confirmada
+          ? 'confirmada'
+          : 'por_confirmar';
+      return {
+        sesionId: s.id,
+        fechaHora: s.fechaHora.toISOString(),
+        coacheeId: s.coacheeId,
+        coacheeNombre: s.coachee?.nombre ?? '',
+        estado,
+      };
+    });
+    const totales = {
+      realizada: 0,
+      no_asistio: 0,
+      confirmada: 0,
+      por_confirmar: 0,
+      total: sesiones.length,
+    };
+    for (const s of sesiones) totales[s.estado] += 1;
+    return { mes, sesiones, totales };
   }
 
   /** `mes` es "YYYY-MM"; el mes se corta en hora de Chile (una sesión del 31 a las 21:00 es del 31). */
