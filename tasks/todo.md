@@ -2740,3 +2740,14 @@ Backend 687 tests, frontend 767, vue-tsc, eslint y build en verde. Migración `1
 - El coach solo recibe secciones compartidas y con texto; empresa 403. La copia de datos que descarga el coach y "Ver como" tampoco entregan lo no compartido.
 - No exige el consentimiento de datos sensibles (el docx pide "nada bloquea nada"): decisión pendiente.
 - No verificado: vista móvil, "Ver como" en la pantalla (solo test) y la cuenta real del coach.
+
+---
+
+# Invitación diferida del coachee (2026-12-13, pedido en la reunión con Fernando)
+
+- [x] Casilla "Enviar invitación ahora" al crear (por defecto marcada); sin ella la cuenta queda sin correo ni contraseña conocida
+- [x] `coachees.invitacion_enviada_en` (migración `1788970000000`; los existentes quedan como invitados)
+- [x] `POST /coachees/:id/invitacion`: contraseña temporal nueva al enviar, solo mientras no haya ingresado; auditado
+- [x] Listado: etiqueta "Invitación pendiente" + botón "Enviar invitación"
+
+Revisión: backend 701 tests, frontend 780, `vue-tsc -p tsconfig.app.json`. Verificado por API en el clon (crear sin invitar → login 401 → invitar → 400 si ya ingresó) y en pantalla. Desplegado en Docker con pg_dump previo (`../appCoaching-backups/coaching-pre-invitacion-*.sql`).

@@ -8,7 +8,7 @@ import type { Empresa } from '../../api/empresas'
 
 vi.mock('../../api/coachees', async () => {
   const actual = await vi.importActual<typeof import('../../api/coachees')>('../../api/coachees')
-  return { ...actual, listCoachees: vi.fn(), createCoachee: vi.fn(), updateCoachee: vi.fn(), setCoacheeActivo: vi.fn() }
+  return { ...actual, listCoachees: vi.fn(), createCoachee: vi.fn(), enviarInvitacionCoachee: vi.fn(), updateCoachee: vi.fn(), setCoacheeActivo: vi.fn() }
 })
 vi.mock('../../api/empresas', async () => {
   const actual = await vi.importActual<typeof import('../../api/empresas')>('../../api/empresas')
@@ -28,7 +28,7 @@ vi.mock('../../api/indicadores', () => ({
   getUfHoy: vi.fn().mockResolvedValue({ valorUf: 39000, fecha: '2026-09-12', fuente: 'cmf', desactualizado: false }),
 }))
 
-import { listCoachees, createCoachee, updateCoachee, setCoacheeActivo } from '../../api/coachees'
+import { listCoachees, createCoachee, enviarInvitacionCoachee, updateCoachee, setCoacheeActivo } from '../../api/coachees'
 import { listEmpresas } from '../../api/empresas'
 import { abrirCiclo, actualizarTotalSesiones, getCicloActualDeCoachee } from '../../api/ciclos'
 import { confirmDialog, notifySuccess } from '../../lib/notify'
@@ -214,6 +214,55 @@ describe('CoacheesView', () => {
       expect.stringContaining('carla@example.com') as string,
     )
     expect(wrapper.text()).not.toContain('temp-pass')
+  })
+
+  it('sends the invitation by default and lets the coach hold it back with the checkbox', async () => {
+    vi.mocked(createCoachee).mockResolvedValue({ coachee: coachees[0], temporaryPassword: null })
+    wrapper = mount(CoacheesView, { global: { plugins: [router] } })
+    await flushPromises()
+
+    const nuevoBtn = wrapper.findAll('button').find((b) => b.text() === '+ Nuevo Coachee')
+    await nuevoBtn!.trigger('click')
+    await flushPromises()
+    const modal = new DOMWrapper(document.body)
+    const casilla = modal.find('input[type="checkbox"]')
+    expect((casilla.element as HTMLInputElement).checked).toBe(true)
+
+    await modal.find('input[type="text"]').setValue('Carla Nueva')
+    await modal.find('input[type="email"]').setValue('carla@example.com')
+    await casilla.setValue(false)
+    await modal.find('form').trigger('submit')
+    await flushPromises()
+
+    expect(createCoachee).toHaveBeenCalledWith(expect.objectContaining({ enviarInvitacion: false }))
+    expect(notifySuccess).toHaveBeenCalledWith(
+      'Coachee creado',
+      expect.stringContaining('Enviar invitación') as string,
+    )
+  })
+
+  it('offers "Enviar invitación" only for coachees not yet invited and sends it after confirming', async () => {
+    const pendiente = { ...coachees[0], invitacionEnviadaEn: null }
+    vi.mocked(listCoachees).mockResolvedValue([pendiente])
+    vi.mocked(enviarInvitacionCoachee).mockResolvedValue({ invitacionEnviadaEn: hoyIso })
+    wrapper = mount(CoacheesView, { global: { plugins: [router] } })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Invitación pendiente')
+    await wrapper.find('button[title="Enviar invitación"]').trigger('click')
+    await flushPromises()
+
+    expect(confirmDialog).toHaveBeenCalled()
+    expect(enviarInvitacionCoachee).toHaveBeenCalledWith(pendiente.id)
+  })
+
+  it('does not show the invitation action for coachees already invited', async () => {
+    vi.mocked(listCoachees).mockResolvedValue([{ ...coachees[0], invitacionEnviadaEn: hoyIso }])
+    wrapper = mount(CoacheesView, { global: { plugins: [router] } })
+    await flushPromises()
+
+    expect(wrapper.text()).not.toContain('Invitación pendiente')
+    expect(wrapper.find('button[title="Enviar invitación"]').exists()).toBe(false)
   })
 
   it('toggles estado after confirmation', async () => {

@@ -202,6 +202,12 @@ describe('verboAuditoria', () => {
     ).toBe('Rechazó el consentimiento informado (por correo).')
   })
 
+  it('formats INVITACION_COACHEE_ENVIADA', () => {
+    expect(
+      verboAuditoria(log({ action: 'INVITACION_COACHEE_ENVIADA', targetLabel: 'Rodrigo Peña' })),
+    ).toBe('Envió la invitación de acceso a Rodrigo Peña.')
+  })
+
   it('formats SOLICITUD_CONSENTIMIENTO_ENVIADA', () => {
     expect(
       verboAuditoria(

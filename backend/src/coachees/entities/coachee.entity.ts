@@ -99,6 +99,15 @@ export class Coachee {
   })
   compartirPerfilConCoach: boolean;
 
+  // Cuándo se le envió el correo con sus credenciales de acceso. Null = la cuenta existe pero
+  // todavía no se invitó (el coach decidió esperar a cargar materiales antes de avisarle).
+  @Column({
+    name: 'invitacion_enviada_en',
+    type: 'timestamptz',
+    nullable: true,
+  })
+  invitacionEnviadaEn: Date | null;
+
   @Column({ name: 'consentimiento_informado', type: 'boolean', default: false })
   consentimientoInformado: boolean;
 

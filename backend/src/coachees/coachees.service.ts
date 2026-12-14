@@ -55,11 +55,12 @@ export class CoacheesService {
     dto: CreateCoacheeDto,
   ): Promise<{ coachee: Coachee; temporaryPassword: string | null }> {
     await this.assertEmpresaExists(dto.empresaId);
+    const enviarInvitacion = dto.enviarInvitacion ?? true;
 
     const { user, temporaryPassword } = await this.users.createUser(
       dto.email,
       Role.COACHEE,
-      { nombre: dto.nombre },
+      { nombre: dto.nombre, enviarCorreo: enviarInvitacion },
     );
 
     const coachee = await this.coachees.save(
@@ -73,10 +74,37 @@ export class CoacheesService {
         tarifaPropiaMoneda: dto.tarifaPropiaMoneda ?? Moneda.CLP,
         areaGerencia: dto.areaGerencia ?? null,
         cargo: dto.cargo ?? null,
+        invitacionEnviadaEn: enviarInvitacion ? new Date() : null,
       }),
     );
 
     return { coachee, temporaryPassword };
+  }
+
+  /**
+   * Envía (o reenvía) el correo con las credenciales de acceso. Genera una contraseña temporal
+   * nueva en este momento —no se guarda ninguna de antemano—. Solo mientras el coachee no haya
+   * ingresado: después de eso un reenvío le cambiaría la contraseña que ya eligió.
+   */
+  async enviarInvitacion(id: string): Promise<Coachee> {
+    const coachee = await this.coachees.findOne({
+      where: { id },
+      relations: { user: true },
+    });
+    if (!coachee?.user) {
+      throw new NotFoundException('Coachee no encontrado.');
+    }
+    if (!coachee.user.mustChangePassword) {
+      throw new BadRequestException(
+        'Este coachee ya ingresó a la plataforma; si olvidó su contraseña, restablécela desde Usuarios.',
+      );
+    }
+    await this.users.resetPassword(coachee.user.id, {
+      nombre: coachee.nombre,
+      incluirGuia: true,
+    });
+    coachee.invitacionEnviadaEn = new Date();
+    return this.coachees.save(coachee);
   }
 
   findAllForActor(actor: AuthenticatedUser): Promise<Coachee[]> {

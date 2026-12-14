@@ -1,4 +1,5 @@
 import {
+  IsBoolean,
   IsEmail,
   IsEnum,
   IsNumber,
@@ -47,4 +48,10 @@ export class CreateCoacheeDto {
   @IsOptional()
   @IsString()
   cargo?: string;
+
+  // Por defecto se envía el correo de acceso al crear. `false` deja la cuenta creada sin avisar
+  // al coachee, para que el coach cargue materiales y lo invite después.
+  @IsOptional()
+  @IsBoolean()
+  enviarInvitacion?: boolean;
 }

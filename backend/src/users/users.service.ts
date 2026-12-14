@@ -128,6 +128,8 @@ export class UsersService {
       mustChangePassword?: boolean;
       empresaId?: string | null;
       nombre?: string | null;
+      // false = crear la cuenta sin enviar el correo (se invita después con resetPassword).
+      enviarCorreo?: boolean;
     } = {},
   ): Promise<{ user: User; temporaryPassword: string | null }> {
     const existing = await this.findByEmail(email);
@@ -150,6 +152,7 @@ export class UsersService {
       empresaId = options.empresaId;
     }
 
+    const enviarCorreo = options.enviarCorreo ?? true;
     const isTemporary = !options.password;
     const temporaryPassword = options.password ?? this.generateTempPassword();
     const passwordHash = await this.hash(temporaryPassword);
@@ -161,11 +164,13 @@ export class UsersService {
         passwordHash,
         empresaId,
         mustChangePassword: options.mustChangePassword ?? isTemporary,
-        tempPasswordExpiresAt: isTemporary ? this.tempPasswordExpiry() : null,
+        // Sin correo no hay quien conozca la clave: el plazo corre desde que se invita.
+        tempPasswordExpiresAt:
+          isTemporary && enviarCorreo ? this.tempPasswordExpiry() : null,
       }),
     );
 
-    if (isTemporary) {
+    if (isTemporary && enviarCorreo) {
       this.notifyTemporaryPassword(
         email,
         temporaryPassword,
@@ -176,7 +181,7 @@ export class UsersService {
 
     return {
       user,
-      temporaryPassword: isTemporary ? temporaryPassword : null,
+      temporaryPassword: isTemporary && enviarCorreo ? temporaryPassword : null,
     };
   }
 
@@ -222,7 +227,10 @@ export class UsersService {
     await this.applyNewPassword(user, newPassword);
   }
 
-  async resetPassword(userId: string): Promise<string> {
+  async resetPassword(
+    userId: string,
+    invitacion?: { nombre?: string | null; incluirGuia?: boolean },
+  ): Promise<string> {
     const user = await this.findById(userId);
     if (!user) {
       throw new NotFoundException('Usuario no encontrado.');
@@ -233,7 +241,12 @@ export class UsersService {
     user.tempPasswordExpiresAt = this.tempPasswordExpiry();
     await this.users.save(user);
     await this.sessions.revokeAll(user.id);
-    this.notifyTemporaryPassword(user.email, temporaryPassword);
+    this.notifyTemporaryPassword(
+      user.email,
+      temporaryPassword,
+      invitacion?.nombre,
+      invitacion?.incluirGuia,
+    );
     return temporaryPassword;
   }
 

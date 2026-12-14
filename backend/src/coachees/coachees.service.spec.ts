@@ -40,6 +40,7 @@ describe('CoacheesService', () => {
   };
   let users: {
     createUser: jest.Mock;
+    resetPassword: jest.Mock;
     setActivo: jest.Mock;
     removeById: jest.Mock;
   };
@@ -82,6 +83,7 @@ describe('CoacheesService', () => {
         user: { id: 'user-1' },
         temporaryPassword: 'temp-pass',
       }),
+      resetPassword: jest.fn().mockResolvedValue('nueva-temp'),
       setActivo: jest.fn(),
       removeById: jest.fn().mockResolvedValue(undefined),
     };
@@ -109,11 +111,33 @@ describe('CoacheesService', () => {
       expect(users.createUser).toHaveBeenCalledWith(
         'ignacio@example.com',
         Role.COACHEE,
-        { nombre: 'Ignacio Prieto' },
+        { nombre: 'Ignacio Prieto', enviarCorreo: true },
       );
       expect(coachee.userId).toBe('user-1');
+      expect(coachee.invitacionEnviadaEn).toBeInstanceOf(Date);
       expect(coachee.empresaId).toBeNull();
       expect(temporaryPassword).toBe('temp-pass');
+    });
+
+    it('creates the account without emailing when enviarInvitacion is false', async () => {
+      users.createUser.mockResolvedValue({
+        user: { id: 'user-1' },
+        temporaryPassword: null,
+      });
+
+      const { coachee, temporaryPassword } = await service.create({
+        nombre: 'Sin Aviso',
+        email: 'sin-aviso@example.com',
+        enviarInvitacion: false,
+      });
+
+      expect(users.createUser).toHaveBeenCalledWith(
+        'sin-aviso@example.com',
+        Role.COACHEE,
+        { nombre: 'Sin Aviso', enviarCorreo: false },
+      );
+      expect(coachee.invitacionEnviadaEn).toBeNull();
+      expect(temporaryPassword).toBeNull();
     });
 
     it('creates a coachee linked to an existing empresa', async () => {
@@ -377,6 +401,46 @@ describe('CoacheesService', () => {
       repo.findOne.mockResolvedValue(null);
 
       await expect(service.remove('missing')).rejects.toThrow(
+        NotFoundException,
+      );
+    });
+  });
+
+  describe('enviarInvitacion', () => {
+    it('generates a fresh temporary password, emails it and records the date', async () => {
+      repo.findOne.mockResolvedValue({
+        id: 'c1',
+        nombre: 'Rodrigo Peña',
+        invitacionEnviadaEn: null,
+        user: { id: 'u1', mustChangePassword: true },
+      } as unknown as PartialCoachee);
+
+      const coachee = await service.enviarInvitacion('c1');
+
+      expect(users.resetPassword).toHaveBeenCalledWith('u1', {
+        nombre: 'Rodrigo Peña',
+        incluirGuia: true,
+      });
+      expect(coachee.invitacionEnviadaEn).toBeInstanceOf(Date);
+    });
+
+    it('refuses once the coachee has already logged in and chosen a password', async () => {
+      repo.findOne.mockResolvedValue({
+        id: 'c1',
+        nombre: 'Rodrigo Peña',
+        user: { id: 'u1', mustChangePassword: false },
+      } as unknown as PartialCoachee);
+
+      await expect(service.enviarInvitacion('c1')).rejects.toThrow(
+        BadRequestException,
+      );
+      expect(users.resetPassword).not.toHaveBeenCalled();
+    });
+
+    it('throws NotFoundException when the coachee does not exist', async () => {
+      repo.findOne.mockResolvedValue(null);
+
+      await expect(service.enviarInvitacion('missing')).rejects.toThrow(
         NotFoundException,
       );
     });

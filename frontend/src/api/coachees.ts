@@ -17,6 +17,8 @@ export interface CoacheeListItem {
   activo?: boolean
   consentimientoInformado: boolean
   consentimientoFecha: string | null
+  // Null = la cuenta existe pero el coach todavía no le envió el correo de acceso.
+  invitacionEnviadaEn?: string | null
   createdAt?: string
 }
 
@@ -30,6 +32,8 @@ export interface CreateCoacheeInput {
   tarifaPropiaMoneda?: Moneda
   areaGerencia?: string
   cargo?: string
+  // Por defecto true: se envía el correo de acceso al crear.
+  enviarInvitacion?: boolean
 }
 
 export interface UpdateCoacheeInput {
@@ -81,6 +85,10 @@ export function listCoachees(): Promise<CoacheeListItem[]> {
 
 export function createCoachee(input: CreateCoacheeInput): Promise<CreateCoacheeResult> {
   return apiRequest<CreateCoacheeResult>('/coachees', { method: 'POST', body: input })
+}
+
+export function enviarInvitacionCoachee(id: string): Promise<{ invitacionEnviadaEn: string }> {
+  return apiRequest<{ invitacionEnviadaEn: string }>(`/coachees/${id}/invitacion`, { method: 'POST' })
 }
 
 export function updateCoachee(id: string, input: UpdateCoacheeInput): Promise<CoacheeListItem> {

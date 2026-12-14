@@ -182,6 +182,21 @@ describe('UsersService', () => {
       );
     });
 
+    it('creates the account silently when enviarCorreo is false: no email, no password handed out', async () => {
+      repo.findOne.mockResolvedValue(null);
+
+      const { user, temporaryPassword } = await service.createUser(
+        'later@example.com',
+        Role.COACHEE,
+        { enviarCorreo: false },
+      );
+
+      expect(temporaryPassword).toBeNull();
+      expect(user.mustChangePassword).toBe(true);
+      expect(user.tempPasswordExpiresAt).toBeNull();
+      expect(email.sendTemporaryPassword).not.toHaveBeenCalled();
+    });
+
     it('does not set an expiry or send an email when an explicit password is given', async () => {
       repo.findOne.mockResolvedValue(null);
 
@@ -356,6 +371,28 @@ describe('UsersService', () => {
         expect.objectContaining({
           to: 'user1@example.com',
           temporaryPassword,
+        }),
+      );
+    });
+  });
+
+  describe('resetPassword (invitación)', () => {
+    it('includes the name and the coachee guide when invited as a coachee', async () => {
+      repo.findOne.mockResolvedValue({
+        id: 'user-1',
+        email: 'user1@example.com',
+        passwordHash: 'old-hash',
+      });
+
+      await service.resetPassword('user-1', {
+        nombre: 'Rodrigo Peña',
+        incluirGuia: true,
+      });
+
+      expect(email.sendTemporaryPassword).toHaveBeenCalledWith(
+        expect.objectContaining({
+          nombre: 'Rodrigo Peña',
+          guideUrl: expect.stringContaining('/guia-coachee') as string,
         }),
       );
     });

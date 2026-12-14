@@ -6,13 +6,14 @@ import AppModal from '../../components/AppModal.vue'
 import Pagination from '../../components/Pagination.vue'
 import StatusToggle from '../../components/StatusToggle.vue'
 import IconButton from '../../components/IconButton.vue'
+import StatusBadge from '../../components/StatusBadge.vue'
 import SkeletonBlock from '../../components/SkeletonBlock.vue'
 import ErrorState from '../../components/ErrorState.vue'
 import EmptyState from '../../components/EmptyState.vue'
 import AppButton from '../../components/AppButton.vue'
 import FormField from '../../components/FormField.vue'
 import SortableTh from '../../components/SortableTh.vue'
-import { createCoachee, deleteCoachee, listCoachees, setCoacheeActivo, updateCoachee, type CoacheeListItem } from '../../api/coachees'
+import { createCoachee, deleteCoachee, enviarInvitacionCoachee, listCoachees, setCoacheeActivo, updateCoachee, type CoacheeListItem } from '../../api/coachees'
 import { listEmpresas, type Empresa } from '../../api/empresas'
 import { abrirCiclo, actualizarTotalSesiones, getCicloActualDeCoachee, type Ciclo } from '../../api/ciclos'
 import { ApiError } from '../../api/client'
@@ -166,6 +167,9 @@ const form = reactive({
   // tiene uno abierto, edita su total. Antes solo se podía desde la pestaña Ciclo de la ficha y
   // el coach no lo encontraba.
   totalSesiones: null as number | null,
+  // Al crear: avisar de inmediato al coachee (correo con su acceso) o dejarlo para después, cuando
+  // ya haya materiales cargados.
+  enviarInvitacion: true,
 })
 const cicloAbierto = ref<Ciclo | null>(null)
 const errors = reactive<{ nombre?: string; email?: string; tarifaPropia?: string; totalSesiones?: string }>({})
@@ -183,6 +187,7 @@ function abrirCrear() {
   form.areaGerencia = ''
   form.cargo = ''
   form.totalSesiones = null
+  form.enviarInvitacion = true
   cicloAbierto.value = null
   errors.nombre = undefined
   errors.email = undefined
@@ -275,11 +280,14 @@ async function guardar() {
         tarifaPropiaMoneda: form.tarifaPropiaMoneda,
         areaGerencia: form.areaGerencia || undefined,
         cargo: form.cargo || undefined,
+        enviarInvitacion: form.enviarInvitacion,
       })
       await guardarSesionesDelProceso(resultado.coachee.id)
       modalOpen.value = false
       await recargar()
-      if (resultado.temporaryPassword) {
+      if (!form.enviarInvitacion) {
+        await notifySuccess('Coachee creado', `${form.nombre} quedó creado sin aviso. Cuando esté listo, usa "Enviar invitación" en el listado.`)
+      } else if (resultado.temporaryPassword) {
         await notifySuccess('Coachee creado', `Se envió un correo a ${form.email} con las instrucciones de acceso.`)
       } else {
         await notifySuccess('Coachee creado', `${form.nombre} ya está disponible en el sistema.`)
@@ -291,6 +299,22 @@ async function guardar() {
     await notifyError('No se pudo guardar', err instanceof ApiError ? err.message : 'Ocurrió un error inesperado.')
   } finally {
     guardando.value = false
+  }
+}
+
+async function enviarInvitacion(coachee: CoacheeListItem) {
+  const confirmado = await confirmDialog({
+    title: '¿Enviar la invitación?',
+    text: `${coachee.nombre} recibirá un correo en ${coachee.user?.email ?? 'su email'} con su acceso a la plataforma.`,
+    confirmText: 'Enviar invitación',
+  })
+  if (!confirmado) return
+  try {
+    await enviarInvitacionCoachee(coachee.id)
+    await recargar()
+    await notifySuccess('Invitación enviada', `Se envió el correo de acceso a ${coachee.nombre}.`)
+  } catch (err) {
+    await notifyError('No se pudo enviar la invitación', err instanceof ApiError ? err.message : 'Ocurrió un error inesperado.')
   }
 }
 
@@ -524,6 +548,13 @@ async function eliminar(coachee: CoacheeListItem) {
               </td>
               <td class="text-[var(--color-muted)]">
                 {{ c.user?.email ?? '—' }}
+                <StatusBadge
+                  v-if="c.invitacionEnviadaEn === null"
+                  tone="bronze"
+                  class="mt-1 block w-fit"
+                >
+                  Invitación pendiente
+                </StatusBadge>
               </td>
               <td class="text-[var(--color-muted)]">
                 {{ c.empresa?.nombre ?? 'Independiente' }}
@@ -549,6 +580,12 @@ async function eliminar(coachee: CoacheeListItem) {
                     icon="ver"
                     title="Ver coachee"
                     :to="`/coach/coachees/${c.id}`"
+                  />
+                  <IconButton
+                    v-if="c.invitacionEnviadaEn === null"
+                    icon="enviar"
+                    title="Enviar invitación"
+                    @click="enviarInvitacion(c)"
                   />
                   <IconButton
                     icon="editar"
@@ -614,6 +651,24 @@ async function eliminar(coachee: CoacheeListItem) {
             :aria-invalid="invalid"
           >
         </FormField>
+
+        <label
+          v-if="!editando"
+          class="flex items-start gap-3 rounded-lg border border-[var(--color-line)] p-3 text-sm"
+        >
+          <input
+            v-model="form.enviarInvitacion"
+            type="checkbox"
+            class="mt-0.5"
+          >
+          <span>
+            <span class="block font-medium">Enviar invitación ahora</span>
+            <span class="block text-xs text-[var(--color-muted)]">
+              Le llega un correo con su acceso. Desmárcalo si primero quieres cargar sus materiales;
+              podrás enviarla después desde el listado.
+            </span>
+          </span>
+        </label>
 
         <FormField
           v-slot="{ id }"

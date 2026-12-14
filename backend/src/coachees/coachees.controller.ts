@@ -59,6 +59,22 @@ export class CoacheesController {
     return this.coachees.create(dto);
   }
 
+  @Roles(Role.COACH)
+  @Post(':id/invitacion')
+  async enviarInvitacion(
+    @Param('id') id: string,
+    @CurrentUser() actor: AuthenticatedUser,
+  ) {
+    const coachee = await this.coachees.enviarInvitacion(id);
+    await this.audit.record('INVITACION_COACHEE_ENVIADA', {
+      userId: actor.id,
+      targetType: 'Coachee',
+      targetId: id,
+      targetLabel: coachee.nombre,
+    });
+    return { invitacionEnviadaEn: coachee.invitacionEnviadaEn };
+  }
+
   @Roles(Role.COACH, Role.EMPRESA)
   @Get()
   async findAll(@CurrentUser() actor: AuthenticatedUser) {
