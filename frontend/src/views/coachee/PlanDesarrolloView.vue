@@ -13,12 +13,9 @@ import { useCarga } from '../../lib/useCarga'
 import { getOwnPlan, type PlanDesarrollo } from '../../api/planesDesarrollo'
 import { listCompetenciasParaMiPlan, type Competencia } from '../../api/competencias'
 import { getMiCicloActual, type Ciclo } from '../../api/ciclos'
-import { getMisCompetenciasEmpresa } from '../../api/coachees'
-import type { EmpresaCompetencia } from '../../api/empresas'
 
 const plan = ref<PlanDesarrollo | null>(null)
 const competencias = ref<Competencia[]>([])
-const competenciasPrioritarias = ref<EmpresaCompetencia[]>([])
 const cicloActual = ref<Ciclo | null>(null)
 const tab = ref<'definicion' | 'habito' | 'formacion' | 'cargo'>('definicion')
 
@@ -30,11 +27,10 @@ const tabs: Array<{ key: 'definicion' | 'habito' | 'formacion' | 'cargo'; label:
 ]
 
 const { loading, error, recargar } = useCarga(async () => {
-  const [p, c, ciclo, cp] = await Promise.all([
+  const [p, c, ciclo] = await Promise.all([
     getOwnPlan(),
     listCompetenciasParaMiPlan(),
     getMiCicloActual(),
-    getMisCompetenciasEmpresa(),
   ])
   plan.value = p
   // La competencia ya elegida se mantiene visible aunque haya salido de la lista de su empresa
@@ -43,7 +39,6 @@ const { loading, error, recargar } = useCarga(async () => {
     ? [...c, { id: p.competencia.id, nombre: p.competencia.nombre, definicion: '', niveles: [], empresaId: null }]
     : c
   cicloActual.value = ciclo
-  competenciasPrioritarias.value = cp
 })
 
 onMounted(recargar)
@@ -95,7 +90,6 @@ function handleUpdated(updated: PlanDesarrollo) {
         v-if="tab === 'definicion'"
         :plan="plan"
         :competencias="competencias"
-        :competencias-prioritarias="competenciasPrioritarias"
         @updated="handleUpdated"
       />
       <HabitoEjecucionTab

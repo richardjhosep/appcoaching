@@ -10,7 +10,6 @@ import {
   type PlanDesarrollo,
 } from '../../api/planesDesarrollo'
 import type { Competencia } from '../../api/competencias'
-import type { EmpresaCompetencia } from '../../api/empresas'
 import {
   addAutoevaluacion,
   getMisAutoevaluaciones,
@@ -20,14 +19,10 @@ import { ApiError } from '../../api/client'
 import { notifyError, notifySuccess } from '../../lib/notify'
 import SectionCard from '../SectionCard.vue'
 
-const props = withDefaults(
-  defineProps<{
-    plan: PlanDesarrollo
-    competencias: Competencia[]
-    competenciasPrioritarias?: EmpresaCompetencia[]
-  }>(),
-  { competenciasPrioritarias: () => [] },
-)
+const props = defineProps<{
+  plan: PlanDesarrollo
+  competencias: Competencia[]
+}>()
 const emit = defineEmits<{ updated: [PlanDesarrollo] }>()
 
 const form = reactive({
@@ -221,20 +216,6 @@ async function enviar() {
           class="text-sm sm:col-span-2"
         >
           Competencia asociada al objetivo
-          <div
-            v-if="competenciasPrioritarias.length"
-            class="mb-1.5 mt-1 flex flex-wrap items-center gap-1.5"
-          >
-            <span class="text-xs text-[var(--color-muted)]">Tu empresa prioriza:</span>
-            <span
-              v-for="c in competenciasPrioritarias"
-              :key="c.id"
-              class="rounded-full px-2.5 py-0.5 text-xs"
-              :class="c.competenciaId === form.competenciaId
-                ? 'bg-[var(--color-sage)]/15 text-[var(--color-sage)]'
-                : 'bg-[var(--color-bronze)]/15 text-[var(--color-bronze)]'"
-            >{{ c.competencia?.nombre }}</span>
-          </div>
           <select
             v-model="form.competenciaId"
             class="mt-1 w-full rounded-lg border px-3 py-2 text-sm disabled:bg-[var(--color-parchment)]/50"

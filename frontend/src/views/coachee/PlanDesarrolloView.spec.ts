@@ -15,15 +15,10 @@ vi.mock('../../api/ciclos', async () => {
   const actual = await vi.importActual<typeof import('../../api/ciclos')>('../../api/ciclos')
   return { ...actual, getMiCicloActual: vi.fn() }
 })
-vi.mock('../../api/coachees', async () => {
-  const actual = await vi.importActual<typeof import('../../api/coachees')>('../../api/coachees')
-  return { ...actual, getMisCompetenciasEmpresa: vi.fn() }
-})
 
 import { getOwnPlan } from '../../api/planesDesarrollo'
 import { listCompetenciasParaMiPlan } from '../../api/competencias'
 import { getMiCicloActual } from '../../api/ciclos'
-import { getMisCompetenciasEmpresa } from '../../api/coachees'
 
 const stubs = {
   CicloStepper: true,
@@ -38,7 +33,6 @@ describe('PlanDesarrolloView (coachee)', () => {
     vi.mocked(getOwnPlan).mockResolvedValue({ id: 'p1', estado: 'sin_enviar', updatedAt: '2026-01-01T00:00:00.000Z', competencia: null } as never)
     vi.mocked(listCompetenciasParaMiPlan).mockResolvedValue([])
     vi.mocked(getMiCicloActual).mockResolvedValue(null)
-    vi.mocked(getMisCompetenciasEmpresa).mockResolvedValue([])
   })
 
   it('renders the sections as an accessible tablist and switches between them', async () => {
