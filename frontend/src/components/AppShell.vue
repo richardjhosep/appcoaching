@@ -164,6 +164,15 @@ const empresaNavGroups: NavGroup[] = [
   },
 ]
 
+// Barra inferior solo para el coachee en móvil: lo que más usa queda al alcance del pulgar y
+// "Más" abre el menú completo.
+const coacheeTabsMovil: NavItem[] = [
+  { to: '/coachee/mi-aprendizaje', label: 'Inicio', icon: 'dashboard' },
+  { to: '/coachee/sesiones', label: 'Sesiones', icon: 'sesiones' },
+  { to: '/coachee/plan', label: 'Plan', icon: 'planes' },
+  { to: '/coachee/progreso', label: 'Progreso', icon: 'progreso' },
+]
+
 const navGroups = computed<NavGroup[]>(() => {
   if (auth.user?.role === 'coachee') return coacheeNavGroups
   if (auth.user?.role === 'coach') return coachNavGroups
@@ -322,7 +331,7 @@ async function guardarPassword() {
 
     <main
       class="print:pl-0!"
-      :class="{ 'sm:pl-64': sidebarOpen }"
+      :class="{ 'sm:pl-64': sidebarOpen, 'pb-20 sm:pb-0': auth.user?.role === 'coachee' }"
     >
       <!-- Franja fija mientras el superadmin mira la plataforma como otro usuario: deja claro
            que es solo lectura y da la salida a un clic. -->
@@ -462,10 +471,41 @@ async function guardarPassword() {
           </div>
         </template>
       </header>
-      <div class="max-w-[1600px] px-4 py-6 sm:px-8 sm:py-8">
+      <div class="entrada max-w-[1600px] px-4 py-6 sm:px-8 sm:py-8">
         <slot />
       </div>
     </main>
+
+    <nav
+      v-if="auth.user?.role === 'coachee'"
+      aria-label="Navegación rápida"
+      class="fixed inset-x-0 bottom-0 z-20 flex border-t border-[var(--color-line)] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden print:hidden"
+    >
+      <RouterLink
+        v-for="item in coacheeTabsMovil"
+        :key="item.to"
+        :to="item.to"
+        class="flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] text-[var(--color-muted)] transition-colors"
+        active-class="font-semibold text-[var(--color-sage)]"
+      >
+        <NavIcon
+          :name="item.icon"
+          :size="20"
+        />
+        {{ item.label }}
+      </RouterLink>
+      <button
+        type="button"
+        class="flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] text-[var(--color-muted)]"
+        @click="sidebarOpen = true"
+      >
+        <NavIcon
+          name="lista"
+          :size="20"
+        />
+        Más
+      </button>
+    </nav>
 
     <AppModal
       v-if="changePasswordModalOpen"
