@@ -9,6 +9,9 @@ import EmptyState from '../../components/EmptyState.vue'
 import SkeletonBlock from '../../components/SkeletonBlock.vue'
 import CoachSaludo from '../../components/CoachSaludo.vue'
 import ProgresoCamino from '../../components/ProgresoCamino.vue'
+import PortadaHero from '../../components/PortadaHero.vue'
+import HitosCoachee from '../../components/HitosCoachee.vue'
+import { hitosCoachee, type Hito } from '../../lib/hitos'
 import { getMisSesiones } from '../../api/sesiones'
 import { getMisRecursos, listMisAprendizajes } from '../../api/recursos'
 import { listQuizzesDisponibles } from '../../api/quiz'
@@ -29,6 +32,8 @@ const resumen = ref<ResumenAprendizaje | null>(null)
 const puntos = ref<PuntoProgreso[]>([])
 const coachee = ref<Coachee | null>(null)
 const pasos = ref<PrimerPaso[]>([])
+const hitos = ref<Hito[]>([])
+const sesionesRealizadas = ref(0)
 
 const CLAVE_PASOS_DESCARTADOS = 'coachee-primeros-pasos-descartados'
 const pasosDescartados = ref(false)
@@ -91,6 +96,16 @@ const { loading, error, fallos, recargar, tolerar } = useCarga(async () => {
   })
   puntos.value = p ?? []
   coachee.value = co ?? null
+  const ahora = Date.now()
+  sesionesRealizadas.value = sesiones.filter(
+    (x) => new Date(x.fechaHora).getTime() < ahora && x.asistio !== false,
+  ).length
+  hitos.value = hitosCoachee({
+    sesionesRealizadas: sesionesRealizadas.value,
+    planEstado: plan.estado,
+    apuntes: (aprendizajes ?? []).length + (diario ?? []).length,
+    quizzesRespondidos: (quizzes ?? []).filter((q) => q.mejorPuntaje !== null).length,
+  })
   pasos.value = primerosPasos({ coachee: coachee.value, plan, totalSesiones: sesiones.length })
 })
 
@@ -112,6 +127,13 @@ function irATarea(tipo: TipoTarea) {
   return ir('coachee-playground', { tab: tabDeTarea[tipo]! })
 }
 
+function alVerDesdePortada(destino: 'sesiones' | 'solicitar' | 'tareas' | 'flashcards') {
+  if (destino === 'sesiones') return ir('coachee-sesiones')
+  if (destino === 'solicitar') return ir('coachee-sesiones', { tab: 'solicitar' })
+  if (destino === 'flashcards') return ir('coachee-playground', { tab: 'flashcards' })
+  document.getElementById('tareas-pendientes')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
 function formatFecha(fecha: string): string {
   return new Date(fecha).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' })
 }
@@ -119,24 +141,14 @@ function formatFecha(fecha: string): string {
 
 <template>
   <AppShell>
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <p class="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--color-muted)]">
-          Mi Aprendizaje
-        </p>
-        <h1 class="font-[family-name:var(--font-display)] text-2xl font-medium">
-          {{ saludo }}
-        </h1>
-      </div>
-      <div class="flex flex-wrap items-center gap-3">
-        <CoachSaludo />
-        <RouterLink
-          to="/coachee/resumen"
-          class="rounded-full border border-[var(--color-line)] px-3 py-1.5 text-xs hover:bg-[var(--color-parchment)]/60"
-        >
-          Imprimir resumen
-        </RouterLink>
-      </div>
+    <div class="mb-3 flex flex-wrap items-center justify-end gap-3">
+      <CoachSaludo />
+      <RouterLink
+        to="/coachee/resumen"
+        class="rounded-full border border-[var(--color-line)] px-3 py-1.5 text-xs hover:bg-[var(--color-parchment)]/60"
+      >
+        Imprimir resumen
+      </RouterLink>
     </div>
 
     <SkeletonBlock v-if="loading" />
@@ -148,6 +160,16 @@ function formatFecha(fecha: string): string {
     />
 
     <template v-else>
+      <PortadaHero
+        class="mb-4"
+        :saludo="saludo"
+        :proxima-sesion="resumen!.proximaSesion"
+        :tareas-pendientes="resumen!.tareasPendientes.length"
+        :flashcards-para-hoy="resumen!.flashcards.paraHoy"
+        :sesiones-realizadas="sesionesRealizadas"
+        @ver="alVerDesdePortada"
+      />
+
       <p
         v-if="fallos > 0"
         role="status"
@@ -222,49 +244,14 @@ function formatFecha(fecha: string): string {
         </SectionCard>
 
         <SectionCard
-          title="Próxima sesión"
-          icon="sesiones"
+          title="Tus logros"
+          icon="trofeo"
         >
-          <p
-            v-if="resumen!.proximaSesion"
-            class="text-sm"
-          >
-            {{ new Date(resumen!.proximaSesion.fechaHora).toLocaleString('es-CL', { dateStyle: 'medium', timeStyle: 'short' }) }}
-          </p>
-          <p
-            v-else
-            class="text-sm text-[var(--color-muted)]"
-          >
-            Aún no tienes una sesión agendada. Pide una hora entre las que tu coach dejó disponibles.
-          </p>
-          <div class="mt-3 flex flex-wrap gap-2">
-            <a
-              v-if="resumen!.proximaSesion?.linkVideollamada"
-              :href="resumen!.proximaSesion.linkVideollamada"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-sm font-medium text-white hover:opacity-90"
-            >
-              Ir a la videollamada
-            </a>
-            <AppButton
-              variant="secondary"
-              size="sm"
-              @click="ir('coachee-sesiones')"
-            >
-              Ver sesiones
-            </AppButton>
-            <AppButton
-              variant="secondary"
-              size="sm"
-              @click="ir('coachee-sesiones', { tab: 'solicitar' })"
-            >
-              {{ resumen!.proximaSesion ? 'Solicitar otra sesión' : 'Pedir una sesión' }}
-            </AppButton>
-          </div>
+          <HitosCoachee :hitos="hitos" />
         </SectionCard>
 
         <SectionCard
+          id="tareas-pendientes"
           title="Tareas pendientes"
           icon="lista"
         >

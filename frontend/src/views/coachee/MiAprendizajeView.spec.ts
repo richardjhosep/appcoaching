@@ -185,7 +185,7 @@ describe('MiAprendizajeView', () => {
     expect(push).toHaveBeenCalledWith({ name: 'coachee-plan', query: undefined })
   })
 
-  it('orders the page: salto de crecimiento, próxima sesión, tareas pendientes', async () => {
+  it('orders the page: salto de crecimiento, logros, tareas pendientes', async () => {
     mockEmptySources()
     vi.mocked(listQuizzesDisponibles).mockResolvedValue([{ id: 'q1', mejorPuntaje: 2 } as never])
 
@@ -193,9 +193,9 @@ describe('MiAprendizajeView', () => {
     await flushPromises()
 
     const titulos = wrapper.findAll('h2').map((h) => h.text())
-    expect(titulos.filter((t) => ['Mi salto de crecimiento', 'Próxima sesión', 'Tareas pendientes'].includes(t))).toEqual([
+    expect(titulos.filter((t) => ['Mi salto de crecimiento', 'Tus logros', 'Tareas pendientes'].includes(t))).toEqual([
       'Mi salto de crecimiento',
-      'Próxima sesión',
+      'Tus logros',
       'Tareas pendientes',
     ])
   })

@@ -213,8 +213,19 @@ button:not(:disabled),
   animation: celebrar-pop 0.55s ease-out both, celebrar-aro 0.9s ease-out 0.2s 1 both;
 }
 
+/* Entrada suave (aparece subiendo unos píxeles) para la portada del coachee. Con
+   animation-delay en línea se escalona una lista sin keyframes por componente. */
+@keyframes entrada-suave {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.entrada {
+  animation: entrada-suave 0.45s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .celebrar {
+  .celebrar,
+  .entrada {
     animation: none;
   }
   .animate-pulse {
