@@ -202,6 +202,16 @@ const sesionesRealizadas = computed(() =>
     .sort((a, b) => new Date(b.fechaHora).getTime() - new Date(a.fechaHora).getTime()),
 )
 
+// Cada sesión realizada es un acordeón: solo la más reciente parte abierta, para que el
+// historial no sea un muro de formularios.
+const sesionesAbiertas = ref<Record<string, boolean>>({})
+function estaAbierta(id: string): boolean {
+  return sesionesAbiertas.value[id] ?? sesionesRealizadas.value[0]?.id === id
+}
+function alternarSesion(id: string) {
+  sesionesAbiertas.value = { ...sesionesAbiertas.value, [id]: !estaAbierta(id) }
+}
+
 function yaRealizada(sesion: Sesion): boolean {
   return new Date(sesion.fechaHora).getTime() <= Date.now()
 }
@@ -596,256 +606,271 @@ async function guardarMisCompromisos(sesion: Sesion) {
           :key="sesion.id"
           class="rounded-2xl border border-[var(--color-line)] bg-white p-4"
         >
-          <div class="mb-3 flex items-center justify-between">
+          <button
+            type="button"
+            class="flex w-full items-center justify-between gap-3 text-left"
+            :aria-expanded="estaAbierta(sesion.id)"
+            @click="alternarSesion(sesion.id)"
+          >
             <span class="text-sm font-medium text-[var(--color-ink)]">
               {{ new Date(sesion.fechaHora).toLocaleString('es-CL', { dateStyle: 'medium', timeStyle: 'short' }) }}
             </span>
-            <StatusBadge tone="sage">
-              <NavIcon
-                name="check"
-                :size="14"
-                aria-hidden="true"
-              />
-              Realizada
-            </StatusBadge>
-          </div>
-
-          <div
-            v-if="sesion.resumenCompartido || sesion.temaTratado || sesion.ejerciciosAplicados || sesion.acuerdos"
-            class="mb-3 space-y-1 text-sm text-[var(--color-ink)]/80"
-          >
-            <p v-if="sesion.resumenCompartido">
-              <strong>Resumen del coach:</strong> {{ sesion.resumenCompartido }}
-            </p>
-            <p v-if="sesion.temaTratado">
-              <strong>Tema tratado:</strong> {{ sesion.temaTratado }}
-            </p>
-            <p v-if="sesion.ejerciciosAplicados">
-              <strong>Ejercicios/assessments aplicados:</strong> {{ sesion.ejerciciosAplicados }}
-            </p>
-            <p v-if="sesion.acuerdos">
-              <strong>Acuerdos:</strong> {{ sesion.acuerdos }}
-            </p>
-          </div>
-
-          <p class="mb-3 text-sm">
-            <a
-              v-if="sesion.linkVideollamada"
-              :href="sesion.linkVideollamada"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-saltup)]/10 px-3 py-1 text-[var(--color-saltup-ink)] hover:bg-[var(--color-saltup)]/20"
-            >
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              ><path d="M8 5v14l11-7z" /></svg>
-              Ver grabación de la sesión
-            </a>
-            <span
-              v-else
-              class="text-[var(--color-muted)]"
-            >Esta sesión no fue grabada.</span>
-          </p>
-          <div
-            v-if="sesion.postSesion?.publicada"
-            class="space-y-4 rounded-xl border border-[var(--color-line)]/60 bg-[var(--color-parchment)]/40 p-4 text-sm"
-          >
-            <div class="flex flex-wrap gap-2">
+            <span class="flex items-center gap-2">
+              <StatusBadge tone="sage">
+                <NavIcon
+                  name="check"
+                  :size="14"
+                  aria-hidden="true"
+                />
+                Realizada
+              </StatusBadge>
               <span
-                class="flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold"
-                :class="coloresCercania(sesion.postSesion.cercaniaObjetivo ?? 0).texto"
-                :style="{ backgroundColor: coloresCercania(sesion.postSesion.cercaniaObjetivo ?? 0).suave }"
+                class="text-xs text-[var(--color-muted)]"
+                aria-hidden="true"
+              >{{ estaAbierta(sesion.id) ? '▲' : '▼' }}</span>
+            </span>
+          </button>
+          <div
+            v-show="estaAbierta(sesion.id)"
+            class="mt-3"
+          >
+            <div
+              v-if="sesion.resumenCompartido || sesion.temaTratado || sesion.ejerciciosAplicados || sesion.acuerdos"
+              class="mb-3 space-y-1 text-sm text-[var(--color-ink)]/80"
+            >
+              <p v-if="sesion.resumenCompartido">
+                <strong>Resumen del coach:</strong> {{ sesion.resumenCompartido }}
+              </p>
+              <p v-if="sesion.temaTratado">
+                <strong>Tema tratado:</strong> {{ sesion.temaTratado }}
+              </p>
+              <p v-if="sesion.ejerciciosAplicados">
+                <strong>Ejercicios/assessments aplicados:</strong> {{ sesion.ejerciciosAplicados }}
+              </p>
+              <p v-if="sesion.acuerdos">
+                <strong>Acuerdos:</strong> {{ sesion.acuerdos }}
+              </p>
+            </div>
+
+            <p class="mb-3 text-sm">
+              <a
+                v-if="sesion.linkVideollamada"
+                :href="sesion.linkVideollamada"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-saltup)]/10 px-3 py-1 text-[var(--color-saltup-ink)] hover:bg-[var(--color-saltup)]/20"
+              >
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                ><path d="M8 5v14l11-7z" /></svg>
+                Ver grabación de la sesión
+              </a>
+              <span
+                v-else
+                class="text-[var(--color-muted)]"
+              >Esta sesión no fue grabada.</span>
+            </p>
+            <div
+              v-if="sesion.postSesion?.publicada"
+              class="space-y-4 rounded-xl border border-[var(--color-line)]/60 bg-[var(--color-parchment)]/40 p-4 text-sm"
+            >
+              <div class="flex flex-wrap gap-2">
+                <span
+                  class="flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold"
+                  :class="coloresCercania(sesion.postSesion.cercaniaObjetivo ?? 0).texto"
+                  :style="{ backgroundColor: coloresCercania(sesion.postSesion.cercaniaObjetivo ?? 0).suave }"
+                >
+                  <NavIcon
+                    v-if="(sesion.postSesion.cercaniaObjetivo ?? 0) >= 8"
+                    name="trofeo"
+                    :size="12"
+                    class="text-[var(--color-spark)]"
+                  />
+                  Cercanía al objetivo: {{ sesion.postSesion.cercaniaObjetivo ?? '—' }}<template v-if="sesion.postSesion.cercaniaObjetivo != null">/10</template></span>
+                <span class="rounded-full bg-[var(--color-ink)]/5 px-3 py-1 text-xs font-semibold text-[var(--color-muted)]">
+                  Utilidad: {{ sesion.postSesion.utilidad ?? '—' }}<template v-if="sesion.postSesion.utilidad != null">/5</template>
+                </span>
+              </div>
+              <div v-if="sesion.postSesion.aprendizaje">
+                <p class="text-xs font-medium uppercase tracking-wide text-[var(--color-muted)]">
+                  Mi aprendizaje (privado)
+                </p>
+                <p class="mt-0.5 text-[var(--color-ink)]/90">
+                  {{ sesion.postSesion.aprendizaje }}
+                </p>
+              </div>
+              <div v-if="sesion.postSesion.recomendacion">
+                <p class="text-xs font-medium uppercase tracking-wide text-[var(--color-muted)]">
+                  Mi recomendación
+                </p>
+                <p class="mt-0.5 text-[var(--color-ink)]/90">
+                  {{ sesion.postSesion.recomendacion }}
+                </p>
+              </div>
+              <div v-if="sesion.postSesion.temasProximaSesion">
+                <p class="text-xs font-medium uppercase tracking-wide text-[var(--color-muted)]">
+                  Tema a tratar en la próxima sesión
+                </p>
+                <p class="mt-0.5 text-[var(--color-ink)]/90">
+                  {{ sesion.postSesion.temasProximaSesion }}
+                </p>
+              </div>
+            </div>
+            <div
+              v-else
+              class="space-y-3 rounded-xl border border-[var(--color-line)]/60 bg-[var(--color-parchment)]/30 p-4"
+            >
+              <p class="flex items-center gap-1.5 text-xs font-medium text-[var(--color-muted)]">
+                <NavIcon
+                  name="lista"
+                  :size="14"
+                />
+                Post-sesión (una vez publicado no se puede editar)
+              </p>
+              <p
+                v-if="errorPorSesion[sesion.id]"
+                class="text-sm text-[var(--color-danger)]"
+              >
+                {{ errorPorSesion[sesion.id] }}
+              </p>
+              <FormField
+                label="Aprendizaje principal — es confidencial: tu coach no lo ve"
+                :error="erroresPublicar[sesion.id]?.aprendizaje"
+              >
+                <template #default="{ id, describedby, invalid }">
+                  <textarea
+                    :id="id"
+                    v-model="formFor(sesion).aprendizaje"
+                    rows="2"
+                    class="field-input"
+                    :aria-describedby="describedby"
+                    :aria-invalid="invalid"
+                  />
+                </template>
+              </FormField>
+              <p
+                v-if="objetivoGeneral"
+                class="flex items-start gap-1.5 rounded-lg bg-white p-2 text-sm"
               >
                 <NavIcon
-                  v-if="(sesion.postSesion.cercaniaObjetivo ?? 0) >= 8"
-                  name="trofeo"
-                  :size="12"
-                  class="text-[var(--color-spark)]"
+                  name="objetivo"
+                  :size="14"
+                  class="mt-0.5 shrink-0 text-[var(--color-bronze)]"
+                  aria-hidden="true"
                 />
-                Cercanía al objetivo: {{ sesion.postSesion.cercaniaObjetivo ?? '—' }}<template v-if="sesion.postSesion.cercaniaObjetivo != null">/10</template></span>
-              <span class="rounded-full bg-[var(--color-ink)]/5 px-3 py-1 text-xs font-semibold text-[var(--color-muted)]">
-                Utilidad: {{ sesion.postSesion.utilidad ?? '—' }}<template v-if="sesion.postSesion.utilidad != null">/5</template>
-              </span>
-            </div>
-            <div v-if="sesion.postSesion.aprendizaje">
-              <p class="text-xs font-medium uppercase tracking-wide text-[var(--color-muted)]">
-                Mi aprendizaje (privado)
+                <span><strong>Tu objetivo:</strong> {{ objetivoGeneral }}</span>
               </p>
-              <p class="mt-0.5 text-[var(--color-ink)]/90">
-                {{ sesion.postSesion.aprendizaje }}
-              </p>
-            </div>
-            <div v-if="sesion.postSesion.recomendacion">
-              <p class="text-xs font-medium uppercase tracking-wide text-[var(--color-muted)]">
-                Mi recomendación
-              </p>
-              <p class="mt-0.5 text-[var(--color-ink)]/90">
-                {{ sesion.postSesion.recomendacion }}
-              </p>
-            </div>
-            <div v-if="sesion.postSesion.temasProximaSesion">
-              <p class="text-xs font-medium uppercase tracking-wide text-[var(--color-muted)]">
-                Tema a tratar en la próxima sesión
-              </p>
-              <p class="mt-0.5 text-[var(--color-ink)]/90">
-                {{ sesion.postSesion.temasProximaSesion }}
-              </p>
-            </div>
-          </div>
-          <div
-            v-else
-            class="space-y-3 rounded-xl border border-[var(--color-line)]/60 bg-[var(--color-parchment)]/30 p-4"
-          >
-            <p class="flex items-center gap-1.5 text-xs font-medium text-[var(--color-muted)]">
-              <NavIcon
-                name="lista"
-                :size="14"
-              />
-              Post-sesión (una vez publicado no se puede editar)
-            </p>
-            <p
-              v-if="errorPorSesion[sesion.id]"
-              class="text-sm text-[var(--color-danger)]"
-            >
-              {{ errorPorSesion[sesion.id] }}
-            </p>
-            <FormField
-              label="Aprendizaje principal — es confidencial: tu coach no lo ve"
-              :error="erroresPublicar[sesion.id]?.aprendizaje"
-            >
-              <template #default="{ id, describedby, invalid }">
-                <textarea
-                  :id="id"
-                  v-model="formFor(sesion).aprendizaje"
-                  rows="2"
-                  class="field-input"
-                  :aria-describedby="describedby"
-                  :aria-invalid="invalid"
-                />
-              </template>
-            </FormField>
-            <p
-              v-if="objetivoGeneral"
-              class="flex items-start gap-1.5 rounded-lg bg-white p-2 text-sm"
-            >
-              <NavIcon
-                name="objetivo"
-                :size="14"
-                class="mt-0.5 shrink-0 text-[var(--color-bronze)]"
-                aria-hidden="true"
-              />
-              <span><strong>Tu objetivo:</strong> {{ objetivoGeneral }}</span>
-            </p>
-            <div class="grid gap-3 sm:grid-cols-2">
-              <div>
-                <p class="text-sm font-medium">
-                  Utilidad de la sesión (5 a 1)
-                </p>
-                <RatingSelector
-                  v-model="formFor(sesion).utilidad"
-                  class="mt-1"
-                  :max="5"
-                  :leyendas="LEYENDAS_UTILIDAD"
-                  label="Utilidad de la sesión, de 5 a 1"
-                  :invalid="!!erroresPublicar[sesion.id]?.utilidad"
-                />
-                <p
-                  v-if="erroresPublicar[sesion.id]?.utilidad"
-                  role="alert"
-                  class="mt-1 text-xs text-[var(--color-danger)]"
-                >
-                  {{ erroresPublicar[sesion.id]?.utilidad }}
-                </p>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <p class="text-sm font-medium">
+                    Utilidad de la sesión (5 a 1)
+                  </p>
+                  <RatingSelector
+                    v-model="formFor(sesion).utilidad"
+                    class="mt-1"
+                    :max="5"
+                    :leyendas="LEYENDAS_UTILIDAD"
+                    label="Utilidad de la sesión, de 5 a 1"
+                    :invalid="!!erroresPublicar[sesion.id]?.utilidad"
+                  />
+                  <p
+                    v-if="erroresPublicar[sesion.id]?.utilidad"
+                    role="alert"
+                    class="mt-1 text-xs text-[var(--color-danger)]"
+                  >
+                    {{ erroresPublicar[sesion.id]?.utilidad }}
+                  </p>
+                </div>
+                <div>
+                  <p class="text-sm font-medium">
+                    Qué tan cerca estás de tu objetivo (10 a 1)
+                  </p>
+                  <RatingSelector
+                    v-model="formFor(sesion).cercaniaObjetivo"
+                    class="mt-1"
+                    :max="10"
+                    :leyendas="LEYENDAS_CERCANIA"
+                    label="Qué tan cerca estás de tu objetivo, de 10 a 1"
+                    :invalid="!!erroresPublicar[sesion.id]?.cercania"
+                  />
+                  <p
+                    v-if="erroresPublicar[sesion.id]?.cercania"
+                    role="alert"
+                    class="mt-1 text-xs text-[var(--color-danger)]"
+                  >
+                    {{ erroresPublicar[sesion.id]?.cercania }}
+                  </p>
+                </div>
               </div>
-              <div>
-                <p class="text-sm font-medium">
-                  Qué tan cerca estás de tu objetivo (10 a 1)
-                </p>
-                <RatingSelector
-                  v-model="formFor(sesion).cercaniaObjetivo"
-                  class="mt-1"
-                  :max="10"
-                  :leyendas="LEYENDAS_CERCANIA"
-                  label="Qué tan cerca estás de tu objetivo, de 10 a 1"
-                  :invalid="!!erroresPublicar[sesion.id]?.cercania"
-                />
-                <p
-                  v-if="erroresPublicar[sesion.id]?.cercania"
-                  role="alert"
-                  class="mt-1 text-xs text-[var(--color-danger)]"
+              <FormField label="Mi recomendación para seguir mejorando el proceso de coaching es...">
+                <template #default="{ id }">
+                  <textarea
+                    :id="id"
+                    v-model="formFor(sesion).recomendacion"
+                    rows="2"
+                    class="field-input"
+                  />
+                </template>
+              </FormField>
+              <FormField label="Tema a tratar en la próxima sesión">
+                <template #default="{ id }">
+                  <textarea
+                    :id="id"
+                    v-model="formFor(sesion).temasProximaSesion"
+                    rows="2"
+                    class="field-input"
+                  />
+                </template>
+              </FormField>
+              <p class="text-xs text-[var(--color-muted)]">
+                Para publicar son obligatorios el aprendizaje, la utilidad y la cercanía al objetivo. Tu recomendación y el tema a tratar se comparten con tu coach; el aprendizaje queda solo para ti.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <AppButton
+                  variant="secondary"
+                  :disabled="savingId === sesion.id"
+                  @click="guardarBorrador(sesion)"
                 >
-                  {{ erroresPublicar[sesion.id]?.cercania }}
-                </p>
+                  Guardar borrador
+                </AppButton>
+                <AppButton
+                  :loading="savingId === sesion.id"
+                  @click="publicar(sesion)"
+                >
+                  Publicar
+                </AppButton>
               </div>
             </div>
-            <FormField label="Mi recomendación para seguir mejorando el proceso de coaching es...">
-              <template #default="{ id }">
-                <textarea
-                  :id="id"
-                  v-model="formFor(sesion).recomendacion"
-                  rows="2"
-                  class="field-input"
-                />
-              </template>
-            </FormField>
-            <FormField label="Tema a tratar en la próxima sesión">
-              <template #default="{ id }">
-                <textarea
-                  :id="id"
-                  v-model="formFor(sesion).temasProximaSesion"
-                  rows="2"
-                  class="field-input"
-                />
-              </template>
-            </FormField>
-            <p class="text-xs text-[var(--color-muted)]">
-              Para publicar son obligatorios el aprendizaje, la utilidad y la cercanía al objetivo. Tu recomendación y el tema a tratar se comparten con tu coach; el aprendizaje queda solo para ti.
-            </p>
-            <div class="flex flex-wrap gap-2">
+            <div class="mt-3 space-y-2 rounded-xl border border-[var(--color-line)]/60 p-4">
+              <FormField
+                label="Mis compromisos y tareas de esta sesión"
+                hint="Solo tú los ves. Puedes actualizarlos cuando quieras."
+              >
+                <template #default="{ id, describedby }">
+                  <textarea
+                    :id="id"
+                    :value="compromisosDe(sesion)"
+                    rows="3"
+                    maxlength="5000"
+                    class="field-input"
+                    data-compromisos
+                    :aria-describedby="describedby"
+                    @input="compromisosEdit[sesion.id] = ($event.target as HTMLTextAreaElement).value"
+                  />
+                </template>
+              </FormField>
               <AppButton
                 variant="secondary"
-                :disabled="savingId === sesion.id"
-                @click="guardarBorrador(sesion)"
+                size="sm"
+                :loading="guardandoCompromisosId === sesion.id"
+                @click="guardarMisCompromisos(sesion)"
               >
-                Guardar borrador
-              </AppButton>
-              <AppButton
-                :loading="savingId === sesion.id"
-                @click="publicar(sesion)"
-              >
-                Publicar
+                Guardar compromisos
               </AppButton>
             </div>
-          </div>
-          <div class="mt-3 space-y-2 rounded-xl border border-[var(--color-line)]/60 p-4">
-            <FormField
-              label="Mis compromisos y tareas de esta sesión"
-              hint="Solo tú los ves. Puedes actualizarlos cuando quieras."
-            >
-              <template #default="{ id, describedby }">
-                <textarea
-                  :id="id"
-                  :value="compromisosDe(sesion)"
-                  rows="3"
-                  maxlength="5000"
-                  class="field-input"
-                  data-compromisos
-                  :aria-describedby="describedby"
-                  @input="compromisosEdit[sesion.id] = ($event.target as HTMLTextAreaElement).value"
-                />
-              </template>
-            </FormField>
-            <AppButton
-              variant="secondary"
-              size="sm"
-              :loading="guardandoCompromisosId === sesion.id"
-              @click="guardarMisCompromisos(sesion)"
-            >
-              Guardar compromisos
-            </AppButton>
           </div>
         </div>
       </TransitionGroup>

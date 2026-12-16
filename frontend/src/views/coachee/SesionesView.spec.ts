@@ -147,6 +147,22 @@ describe('SesionesView', () => {
     expect(wrapper.text()).toContain('5/5')
   })
 
+  it('keeps only the most recent past session open and lets the coachee toggle the others', async () => {
+    vi.mocked(getMisSesiones).mockResolvedValue([
+      { ...sesionPasadaSinPublicar, id: 'reciente', fechaHora: '2020-02-01T10:00:00.000Z' },
+      { ...sesionPasadaSinPublicar, id: 'antigua', fechaHora: '2020-01-01T10:00:00.000Z' },
+    ])
+
+    const wrapper = mount(SesionesView)
+    await flushPromises()
+
+    const botones = wrapper.findAll('button[aria-expanded]')
+    expect(botones.map((b) => b.attributes('aria-expanded'))).toEqual(['true', 'false'])
+
+    await botones[1].trigger('click')
+    expect(wrapper.findAll('button[aria-expanded]')[1].attributes('aria-expanded')).toBe('true')
+  })
+
   it('does not show a post-sesión form for a future session', async () => {
     vi.mocked(getMisSesiones).mockResolvedValue([sesionFutura])
 
