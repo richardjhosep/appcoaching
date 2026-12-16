@@ -9,3 +9,9 @@ El `tsconfig.json` raíz solo tiene `references`, así que `npx vue-tsc --noEmit
 
 ## Archivos "* 2.ts" de Finder/iCloud rompen las migraciones (2026-12-13)
 TypeORM carga `migrations/*.{js,ts}`: una copia "Nombre 2.ts" duplica la clase y `migration:run` falla con "Duplicate migrations". Antes de migrar, revisar `git status` por archivos "* 2.*" sin trackear.
+
+## Migración registrada en la BD pero sin código fuente (2026-12-16)
+"Mis sesiones" daba 500: `column post_sesiones.compromisos does not exist`. La tabla `migrations` tenía `CompromisosCoachee1788970000000` aplicada, pero esa clase ya no existía en el repo (ni en el historial) y había eliminado la columna. Arreglo: migración idempotente `ADD COLUMN IF NOT EXISTS` (1789000000000). Regla: ante un "column does not exist", comparar `select name from migrations` contra `src/database/migrations`; al descartar una migración ya aplicada, revertirla en la BD antes de borrarla.
+
+## No afirmar una brecha sin comprobarla (2026-12-16)
+En el análisis de "app atractiva" dije que faltaba feedback al guardar y que los textos eran neutros; al revisar, ya existían avisos (`notifySuccess`) y estados vacíos cálidos. Regla: antes de listar una carencia en un análisis, grep del código; si no se verificó, decirlo como hipótesis.

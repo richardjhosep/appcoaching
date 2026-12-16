@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { hitosCoachee } from './hitos'
 
-const vacio = { sesionesRealizadas: 0, planEstado: null, apuntes: 0, quizzesRespondidos: 0 } as const
+const vacio = { sesionesRealizadas: 0, planEstado: null, apuntes: 0, quizzesRespondidos: 0, sesionesConCompromisos: 0 } as const
 
 describe('hitosCoachee', () => {
   it('sin actividad no hay ningún hito logrado', () => {
@@ -9,9 +9,9 @@ describe('hitosCoachee', () => {
   })
   it('marca cada hito según sus datos reales', () => {
     const h = Object.fromEntries(
-      hitosCoachee({ sesionesRealizadas: 5, planEstado: 'aprobado', apuntes: 2, quizzesRespondidos: 1 }).map((x) => [x.id, x.logrado]),
+      hitosCoachee({ sesionesRealizadas: 5, planEstado: 'aprobado', apuntes: 2, quizzesRespondidos: 1, sesionesConCompromisos: 1 }).map((x) => [x.id, x.logrado]),
     )
-    expect(h).toEqual({ 'primera-sesion': true, 'plan-enviado': true, 'primer-apunte': true, 'cinco-sesiones': true, 'primer-quiz': true })
+    expect(h).toEqual({ 'primera-sesion': true, 'plan-enviado': true, 'primer-apunte': true, compromisos: true, 'cinco-sesiones': true, 'primer-quiz': true })
   })
   it('un plan sin enviar no cuenta como plan en marcha', () => {
     expect(hitosCoachee({ ...vacio, planEstado: 'sin_enviar' }).find((x) => x.id === 'plan-enviado')!.logrado).toBe(false)

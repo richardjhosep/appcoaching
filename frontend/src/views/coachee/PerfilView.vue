@@ -108,35 +108,42 @@ async function onFotoChange(e: Event) {
       v-else-if="coachee"
       class="space-y-4"
     >
-      <SectionCard
-        title="Foto de perfil"
-        icon="contacto"
+      <!-- Cabecera de perfil: la foto grande y el nombre al frente, en vez de una tarjeta más. -->
+      <section
+        class="entrada flex flex-wrap items-center gap-5 rounded-3xl bg-gradient-to-br from-[var(--color-forest)] to-[#1d5a41] p-6 text-white"
+        aria-label="Tu perfil"
       >
-        <div class="flex items-center gap-4">
-          <img
-            v-if="fotoUrl"
-            :src="fotoUrl"
-            alt=""
-            class="h-16 w-16 shrink-0 rounded-full object-cover"
+        <img
+          v-if="fotoUrl"
+          :src="fotoUrl"
+          alt=""
+          class="h-24 w-24 shrink-0 rounded-full border-4 border-white/25 object-cover"
+        >
+        <div
+          v-else
+          class="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-4 border-white/25 bg-white/15 text-3xl font-semibold"
+        >
+          {{ iniciales(coachee.nombre) }}
+        </div>
+        <div class="min-w-0">
+          <p class="font-[family-name:var(--font-display)] text-2xl font-medium sm:text-3xl">
+            {{ coachee.nombre }}
+          </p>
+          <label
+            class="mt-2 inline-flex cursor-pointer items-center rounded-full border border-white/30 px-4 py-1.5 text-sm font-medium transition hover:bg-white/10 focus-within:outline focus-within:outline-2 focus-within:outline-white"
+            :class="{ 'pointer-events-none opacity-60': subiendoFoto }"
           >
-          <div
-            v-else
-            class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-lg font-semibold text-[var(--color-on-primary)]"
-          >
-            {{ iniciales(coachee.nombre) }}
-          </div>
-          <label class="text-xs">
             {{ fotoUrl ? 'Reemplazar foto' : 'Subir foto' }}
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
               :disabled="subiendoFoto"
-              class="mt-0.5 block w-full text-xs file:mr-2 file:rounded-full file:border-0 file:bg-[var(--color-primary)] file:px-3 file:py-1 file:text-xs file:text-[var(--color-on-primary)]"
+              class="sr-only"
               @change="onFotoChange"
             >
           </label>
         </div>
-      </SectionCard>
+      </section>
 
       <SectionCard
         title="Datos"

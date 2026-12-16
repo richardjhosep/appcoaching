@@ -8,7 +8,7 @@ defineProps<{ hitos: Hito[] }>()
 </script>
 
 <template>
-  <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+  <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
     <li
       v-for="(h, i) in hitos"
       :key="h.id"

@@ -105,6 +105,7 @@ const { loading, error, fallos, recargar, tolerar } = useCarga(async () => {
     planEstado: plan.estado,
     apuntes: (aprendizajes ?? []).length + (diario ?? []).length,
     quizzesRespondidos: (quizzes ?? []).filter((q) => q.mejorPuntaje !== null).length,
+    sesionesConCompromisos: sesiones.filter((x) => x.postSesion?.compromisos?.trim()).length,
   })
   pasos.value = primerosPasos({ coachee: coachee.value, plan, totalSesiones: sesiones.length })
 })

@@ -13,6 +13,8 @@ export interface FuentesHitos {
   planEstado: EstadoPlan | null
   apuntes: number
   quizzesRespondidos: number
+  /** Sesiones donde el coachee escribió sus compromisos. */
+  sesionesConCompromisos: number
 }
 
 /**
@@ -40,6 +42,12 @@ export function hitosCoachee(f: FuentesHitos): Hito[] {
       titulo: 'Primer aprendizaje',
       detalle: f.apuntes >= 1 ? 'Ya empezaste a registrar lo que aprendes.' : 'Escribe tu primer apunte en la Biblioteca.',
       logrado: f.apuntes >= 1,
+    },
+    {
+      id: 'compromisos',
+      titulo: 'Compromiso',
+      detalle: f.sesionesConCompromisos >= 1 ? 'Ya definiste tus compromisos tras una sesión.' : 'Anota tus compromisos después de una sesión.',
+      logrado: f.sesionesConCompromisos >= 1,
     },
     {
       id: 'cinco-sesiones',

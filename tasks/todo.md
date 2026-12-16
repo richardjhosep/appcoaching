@@ -2764,3 +2764,13 @@ Revisión: backend 701 tests, frontend 780, `vue-tsc -p tsconfig.app.json`. Veri
 - Los PDFs de Ferronor son escaneos: no hay extracción automática (sería IA, fase 3)
 
 Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Verificado por API en el clon (roles, validación 1-5, historial se conserva al reeditar) y en pantalla.
+
+## Portada atractiva del coachee (rama `feat/coachee-portada-atractiva`, 2026-12-16)
+- [x] Migración idempotente que restaura `post_sesiones.compromisos`; se quitan los chips "Tu empresa prioriza".
+- [x] Portada: `PortadaHero` (próxima sesión + acción principal + cifras) y `HitosCoachee` ("Tus logros", 6 hitos con datos reales: `lib/hitos.ts`).
+- [x] Animación `.entrada` en cada pantalla (respeta `prefers-reduced-motion`) y barra inferior móvil solo para coachee.
+- [x] Sesiones realizadas como acordeón (solo la más reciente abierta).
+- [x] Mi perfil: cabecera con foto grande y nombre.
+- [x] Capturas de la guía recapturadas (nombre "Entrenamiento", portada nueva).
+- [ ] Revisión local por el usuario → subir rama y merge a `main`.
+- Abiertos fuera de código: contenido de Entrenamiento (Fernando), nombres de niveles de "Mi cargo", si la empresa ve autoevaluaciones, legal (pausa), referencias visuales de quien comentó.
