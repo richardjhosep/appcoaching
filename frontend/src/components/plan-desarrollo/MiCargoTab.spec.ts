@@ -48,6 +48,19 @@ describe('MiCargoTab', () => {
     expect(texto).toContain('Última: 3/5')
   })
 
+  it('acordeón: se abre solo la responsabilidad sin evaluar y las otras muestran su nivel', async () => {
+    vi.mocked(getMiDescriptor).mockResolvedValue(descriptor)
+    const wrapper = mount(MiCargoTab)
+    await flushPromises()
+
+    const items = wrapper.findAll('ol > li > details')
+    expect(items).toHaveLength(2)
+    expect(items[0].attributes('open')).toBeDefined()
+    expect(items[1].attributes('open')).toBeUndefined()
+    expect(items[0].find('summary').text()).toContain('Sin evaluar')
+    expect(items[1].find('summary').text()).toContain('3/5')
+  })
+
   it('marca la última autoevaluación y muestra el comentario solo al elegir un nivel', async () => {
     vi.mocked(getMiDescriptor).mockResolvedValue(descriptor)
     const wrapper = mount(MiCargoTab)

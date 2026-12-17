@@ -210,38 +210,49 @@ function objetivoDescripcion(objetivoId: string): string {
               class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
             />
           </label>
-          <label class="text-sm">
-            Cómo hacerlo Obvio
-            <textarea
-              v-model="form.habitoObvio"
-              rows="2"
-              class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
-            />
-          </label>
-          <label class="text-sm">
-            Cómo hacerlo Sencillo
-            <textarea
-              v-model="form.habitoSencillo"
-              rows="2"
-              class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
-            />
-          </label>
-          <label class="text-sm">
-            Cómo hacerlo Atractivo
-            <textarea
-              v-model="form.habitoAtractivo"
-              rows="2"
-              class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
-            />
-          </label>
-          <label class="text-sm">
-            Cómo hacerlo Satisfactorio
-            <textarea
-              v-model="form.habitoSatisfactorio"
-              rows="2"
-              class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
-            />
-          </label>
+          <!-- Las 4 leyes son opcionales: plegadas salvo que ya tengan contenido. -->
+          <details
+            class="sm:col-span-2"
+            :open="!!(form.habitoObvio || form.habitoSencillo || form.habitoAtractivo || form.habitoSatisfactorio)"
+          >
+            <summary class="cursor-pointer text-sm font-medium text-[var(--color-sage)]">
+              Hacerlo fácil de sostener (opcional): obvio, sencillo, atractivo y satisfactorio
+            </summary>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+              <label class="text-sm">
+                Cómo hacerlo Obvio
+                <textarea
+                  v-model="form.habitoObvio"
+                  rows="2"
+                  class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
+                />
+              </label>
+              <label class="text-sm">
+                Cómo hacerlo Sencillo
+                <textarea
+                  v-model="form.habitoSencillo"
+                  rows="2"
+                  class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
+                />
+              </label>
+              <label class="text-sm">
+                Cómo hacerlo Atractivo
+                <textarea
+                  v-model="form.habitoAtractivo"
+                  rows="2"
+                  class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
+                />
+              </label>
+              <label class="text-sm">
+                Cómo hacerlo Satisfactorio
+                <textarea
+                  v-model="form.habitoSatisfactorio"
+                  rows="2"
+                  class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
+                />
+              </label>
+            </div>
+          </details>
           <button
             class="w-fit rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm text-[var(--color-on-primary)] disabled:opacity-60 sm:col-span-2"
             :disabled="saving"
