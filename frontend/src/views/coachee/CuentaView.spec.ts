@@ -113,6 +113,23 @@ describe('CuentaView (coachee)', () => {
     expect(descargarMiAcuerdo).toHaveBeenCalledWith('contrato', 'Contrato.pdf')
   })
 
+  it('"Mi inversión" no muestra $0 sueltos: dice que no hay monto en el período', async () => {
+    vi.mocked(getMyCoachee).mockResolvedValue(coacheeIndependiente)
+    vi.mocked(getMiInversion).mockResolvedValue({
+      periodo: 'mes',
+      horasRealizadas: 1,
+      montoDelPeriodo: 0,
+      montoProyectado: 0,
+      tarifaPropia: 0,
+    })
+
+    const wrapper = mount(CuentaView)
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Sin monto en este período')
+    expect(wrapper.text()).not.toContain('$0')
+  })
+
   it('shows "Mi inversión" with the período figures for an independent coachee', async () => {
     vi.mocked(getMyCoachee).mockResolvedValue(coacheeIndependiente)
     const inversion: MiInversion = {

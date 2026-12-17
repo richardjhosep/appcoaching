@@ -169,7 +169,7 @@ const formatoCLP = new Intl.NumberFormat('es-CL', { style: 'currency', currency:
     >
       <SectionCard
         title="Consentimiento informado"
-        icon="legal"
+        icon="consentimiento"
       >
         <div class="flex flex-wrap items-center gap-2">
           <StatusBadge :tone="coachee.consentimientoInformado ? 'sage' : 'danger'">
@@ -214,7 +214,7 @@ const formatoCLP = new Intl.NumberFormat('es-CL', { style: 'currency', currency:
 
       <SectionCard
         title="Datos sensibles"
-        icon="legal"
+        icon="candado"
       >
         <div class="flex flex-wrap items-center gap-2">
           <StatusBadge :tone="coachee.consentimientoSensibles ? 'sage' : 'bronze'">
@@ -260,7 +260,7 @@ const formatoCLP = new Intl.NumberFormat('es-CL', { style: 'currency', currency:
 
       <SectionCard
         title="Documentos de mi proceso"
-        icon="legal"
+        icon="documento"
       >
         <p class="mb-3 text-xs text-[var(--color-muted)]">
           Evaluaciones de desempeño, descriptor de cargo… Lo que subas aquí lo ven tu coach y
@@ -271,7 +271,7 @@ const formatoCLP = new Intl.NumberFormat('es-CL', { style: 'currency', currency:
 
       <SectionCard
         title="Mis documentos"
-        icon="legal"
+        icon="certificado"
       >
         <p class="mb-3 text-xs text-[var(--color-muted)]">
           {{ documentos.alcance === 'empresa'
@@ -369,7 +369,13 @@ const formatoCLP = new Intl.NumberFormat('es-CL', { style: 'currency', currency:
               {{ inversion.horasRealizadas }}
             </p>
           </div>
-          <div>
+          <p
+            v-if="inversion.montoDelPeriodo === 0 && inversion.montoProyectado === 0"
+            class="col-span-1 self-center text-sm text-[var(--color-muted)] sm:col-span-2"
+          >
+            Sin monto en este período.
+          </p>
+          <div v-if="inversion.montoDelPeriodo !== 0 || inversion.montoProyectado !== 0">
             <p class="text-xs text-[var(--color-muted)]">
               Monto del período
             </p>
@@ -377,7 +383,7 @@ const formatoCLP = new Intl.NumberFormat('es-CL', { style: 'currency', currency:
               {{ formatoCLP.format(inversion.montoDelPeriodo) }}
             </p>
           </div>
-          <div>
+          <div v-if="inversion.montoDelPeriodo !== 0 || inversion.montoProyectado !== 0">
             <p class="text-xs text-[var(--color-muted)]">
               Proyectado
             </p>

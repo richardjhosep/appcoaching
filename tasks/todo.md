@@ -2804,3 +2804,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Solicitar sesión: tarjeta 'Próxima hora libre' (ventana de 28 días), lista por día por defecto, calendario opcional con rango y días pasados atenuados, aviso de semana vacía.
 - [x] Revisión coachee completa: corregido texto 'empezaremos a dibujar' (regresión v-if), botón del plan según estado y etapa 'Plan aprobado'. Datos de ejemplo de Richard completos (real + clon).
 - [x] Aprender: buscador en Biblioteca, icono propio y fecha en Mis mapas, tarjetas sin cortes en móvil.
+- [x] Mi cuenta: iconos distintos por tarjeta y 'Sin monto en este período' en vez de $0; certificado verificado con ciclo cerrado en la copia.
