@@ -166,13 +166,14 @@ describe('AprenderView', () => {
     await flushPromises()
 
     const tabs = wrapper.findAll('[role="tab"]').map((t) => t.text().replace(/\s+/g, ' '))
-    expect(tabs).toContain('Quiz 1')
-    expect(tabs).toContain('Flashcards 2')
-    expect(tabs).toContain('Mapas mentales 0')
-    expect(tabs).toContain('Mis mapas 1')
-    expect(tabs).toContain('Mi pizarra 0')
-    expect(tabs).toContain('Conversaciones difíciles 1')
-    expect(tabs).toContain('Test de Estilo 0')
+    // Con conteo se escribe el detalle; en cero no se muestra nada (sin "0").
+    expect(tabs).toContain('Quiz 1 quiz')
+    expect(tabs).toContain('Flashcards 2 mazos')
+    expect(tabs).toContain('Mapas mentales')
+    expect(tabs).toContain('Mis mapas 1 mapa')
+    expect(tabs).toContain('Mi pizarra')
+    expect(tabs).toContain('Conversaciones difíciles 1 ejercicio')
+    expect(tabs).toContain('Test de Estilo')
   })
 
   it('exposes the sections as an accessible tablist with the active one selected', async () => {
@@ -193,6 +194,6 @@ describe('AprenderView', () => {
 
     const tabs = wrapper.findAll('[role="tab"]').map((t) => t.text().replace(/\s+/g, ' '))
     expect(tabs).toContain('Mi pizarra')
-    expect(tabs).toContain('Quiz 1')
+    expect(tabs).toContain('Quiz 1 quiz')
   })
 })

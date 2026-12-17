@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppShell from '../../components/AppShell.vue'
-import TabBar from '../../components/TabBar.vue'
+import AprenderNav from '../../components/AprenderNav.vue'
 import QuizTab from './playground/QuizTab.vue'
 import FlashcardsTab from './playground/FlashcardsTab.vue'
 import MapasTab from './playground/MapasTab.vue'
@@ -91,11 +91,29 @@ const { tolerar, recargar } = useCarga(async () => {
 })
 onMounted(recargar)
 
-const tabsConConteo = computed(() => tabs.map((t) => ({ ...t, badge: conteos.value[t.key] })))
 // Dos filas: "Material" es lo que el coach comparte; "Práctica" es lo que el coachee trabaja.
 // Comparten la pestaña activa: la fila que no la contiene simplemente no marca ninguna.
-const tabsMaterial = computed(() => tabsConConteo.value.filter((t) => t.key === 'biblioteca'))
-const tabsPractica = computed(() => tabsConConteo.value.filter((t) => t.key !== 'biblioteca'))
+const SINGULAR_PLURAL: Record<TabKey, [string, string]> = {
+  biblioteca: ['recurso', 'recursos'],
+  quiz: ['quiz', 'quizzes'],
+  flashcards: ['mazo', 'mazos'],
+  mapas: ['mapa', 'mapas'],
+  'mis-mapas': ['mapa', 'mapas'],
+  pizarra: ['nota', 'notas'],
+  rueda: ['medición', 'mediciones'],
+  ejercicios: ['ejercicio', 'ejercicios'],
+  'test-estilo': ['test', 'tests'],
+}
+// Sin conteo (o en cero) no se escribe nada: un "0" en cada tarjeta es ruido.
+const conDetalle = computed(() =>
+  tabs.map((t) => {
+    const n = conteos.value[t.key]
+    const [uno, varios] = SINGULAR_PLURAL[t.key]
+    return { ...t, detalle: n ? `${n} ${n === 1 ? uno : varios}` : null }
+  }),
+)
+const tabsMaterial = computed(() => conDetalle.value.filter((t) => t.key === 'biblioteca'))
+const tabsPractica = computed(() => conDetalle.value.filter((t) => t.key !== 'biblioteca'))
 </script>
 
 <template>
@@ -107,26 +125,21 @@ const tabsPractica = computed(() => tabsConConteo.value.filter((t) => t.key !== 
       Todo tu material y tu práctica en un solo lugar: lo que tu coach comparte contigo y lo que entrenas por tu cuenta.
     </p>
 
-    <div class="mb-5 space-y-2">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="w-16 text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)]">Material</span>
-        <TabBar
-          :tabs="tabsMaterial"
-          :model-value="activeTab"
-          @update:model-value="irATab"
-        />
-      </div>
-      <div class="flex flex-wrap items-center gap-2 sm:flex-nowrap">
-        <span class="w-16 shrink-0 text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)]">Práctica</span>
-        <div class="min-w-0 max-w-full overflow-x-auto">
-          <TabBar
-            :tabs="tabsPractica"
-            :model-value="activeTab"
-            scroll
-            @update:model-value="irATab"
-          />
-        </div>
-      </div>
+    <div class="mb-6 grid gap-4 lg:grid-cols-[14rem_1fr]">
+      <AprenderNav
+        titulo="Material"
+        :items="tabsMaterial"
+        :model-value="activeTab"
+        columnas="grid-cols-1"
+        @update:model-value="irATab"
+      />
+      <AprenderNav
+        titulo="Práctica"
+        :items="tabsPractica"
+        :model-value="activeTab"
+        columnas="grid-cols-2 sm:grid-cols-4"
+        @update:model-value="irATab"
+      />
     </div>
 
     <BibliotecaTab v-if="activeTab === 'biblioteca'" />

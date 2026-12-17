@@ -2796,3 +2796,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Biblioteca y Entrenamiento unidos en `/coachee/aprender` (AprenderView): fila Material (Biblioteca) y fila Práctica (Quiz, Flashcards, Mapas, Mis mapas, Pizarra, Rueda, Conversaciones, Test de Estilo). Redirects de `/coachee/biblioteca` y `/coachee/playground` conservan enlaces viejos.
 - [x] Íconos revisados con hoja de muestra: rehechos biblioteca (libros), recursos (carpeta), pizarra (nota), estilo (paleta); nuevo `rueda`; menú usa `formacion` para Aprender.
 - [ ] Pendiente: recapturar `frontend/public/manual/biblioteca.jpg` y `playground.jpg` (muestran la versión anterior).
+- [x] Aprender: navegación rediseñada como tarjetas (AprenderNav) en vez de dos barras de pestañas; detalle solo cuando hay conteo, sin "0".
