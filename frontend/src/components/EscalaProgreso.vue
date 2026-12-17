@@ -28,8 +28,8 @@ const colores = computed(() => coloresNivel[nivelProgreso(props.valor * 10)])
       />
     </div>
     <div class="mt-1.5 flex justify-between text-xs text-[var(--color-muted)]">
-      <span>1</span>
-      <span>10 · Objetivo</span>
+      <span>1 · Recién comienzo</span>
+      <span>10 · Logré mi objetivo</span>
     </div>
   </div>
 </template>

@@ -2800,3 +2800,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Aprender: una sola cuadrícula 3×3 sin separar Material/Práctica.
 - [x] Rediseño con PanelKpi (un panel con columnas): Sesiones (horas), Progreso (resumen + bitácora con pestañas), Plan (tarjetas fusionadas en un contenedor con divisores).
 - [x] Reflexión post-sesión como asistente de 4 pasos (ReflexionPasos); Publicar solo en el último paso, errores llevan al paso que corresponde.
+- [x] 'Tu evolución': franjas de nivel (bajo/medio/alto) con leyenda, meta 'Logré mi objetivo', escala del primer punto con extremos explicados; datos de ejemplo de Richard con progresión 4→5→7.

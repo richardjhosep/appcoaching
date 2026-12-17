@@ -33,6 +33,19 @@ const props = withDefaults(defineProps<{
 
 const VISIBLES = 3
 
+// Franjas del gráfico (en la escala 0-10) y su color: bajo < 4, medio 4-8, alto ≥ 8.
+const BANDAS: Array<[number, number, 'bajo' | 'medio' | 'alto']> = [
+  [0, 4, 'bajo'],
+  [4, 8, 'medio'],
+  [8, 10, 'alto'],
+]
+const VAR_NIVEL = { bajo: '--color-danger', medio: '--color-bronze', alto: '--color-sage' } as const
+const LEYENDA_BANDAS: Array<{ nivel: 'bajo' | 'medio' | 'alto'; texto: string }> = [
+  { nivel: 'bajo', texto: 'Recién comenzando' },
+  { nivel: 'medio', texto: 'Avanzando' },
+  { nivel: 'alto', texto: 'Muy cerca' },
+]
+
 const t = computed(() => textos(props.audiencia))
 const ascendente = computed(() => ordenarPorFecha(props.puntos))
 const historial = computed(() => [...ascendente.value].reverse())
@@ -50,7 +63,7 @@ const option = computed(() => {
   const muted = resolveColor('--color-muted')
   return {
     ...baseOption(),
-    grid: { left: 8, right: 72, top: 28, bottom: 8, containLabel: true },
+    grid: { left: 8, right: 108, top: 28, bottom: 8, containLabel: true },
     xAxis: {
       type: 'category' as const,
       data: asc.map((p) => fechaCorta(p.fecha)),
@@ -91,7 +104,6 @@ const option = computed(() => {
           color: (p: { dataIndex: number }) => coloresNivel[nivelDePunto(asc[p.dataIndex]!)].fuerte,
         },
         label: { show: true, position: 'top' as const, fontSize: 12, fontWeight: 600, color: resolveColor('--color-ink') },
-        areaStyle: { color: `color-mix(in srgb, ${sage} 12%, white)` },
         z: 3,
       },
       {
@@ -101,7 +113,16 @@ const option = computed(() => {
         symbol: 'none',
         silent: true,
         lineStyle: { color: muted, width: 1.5, type: 'dashed' as const },
-        endLabel: { show: true, formatter: 'Objetivo', color: muted, fontSize: 12, distance: 6 },
+        endLabel: { show: true, formatter: 'Logré mi objetivo', color: muted, fontSize: 12, distance: 6 },
+        // Franjas de fondo con los mismos umbrales que el aro y las notas (4 y 8): así se ve de un
+        // vistazo si un 5 es "avanzando" o "recién comenzando".
+        markArea: {
+          silent: true,
+          data: BANDAS.map(([desde, hasta, nivel]) => [
+            { yAxis: desde, itemStyle: { color: `color-mix(in srgb, ${resolveColor(VAR_NIVEL[nivel])} 10%, white)` } },
+            { yAxis: hasta },
+          ]),
+        },
         z: 1,
       },
     ],
@@ -150,6 +171,23 @@ const option = computed(() => {
             :init-options="ECHARTS_INIT_OPTIONS"
             autoresize
           />
+        </div>
+        <div
+          v-if="ascendente.length >= 2 && !compacto"
+          class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--color-muted)]"
+          aria-label="Significado de las franjas del gráfico"
+        >
+          <span
+            v-for="b in LEYENDA_BANDAS"
+            :key="b.nivel"
+            class="flex items-center gap-1.5"
+          >
+            <span
+              class="h-2.5 w-2.5 rounded-sm"
+              :style="{ backgroundColor: coloresNivel[b.nivel].suave }"
+            />
+            {{ b.texto }}
+          </span>
         </div>
 
         <p

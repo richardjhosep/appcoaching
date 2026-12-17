@@ -4,10 +4,10 @@
 // no listado acá debe agregarlo aquí, no importar `echarts/core` de nuevo en el componente.
 import { use } from 'echarts/core'
 import { BarChart, LineChart, PieChart, RadarChart } from 'echarts/charts'
-import { GridComponent, LegendComponent, RadarComponent, TooltipComponent } from 'echarts/components'
+import { GridComponent, LegendComponent, MarkAreaComponent, RadarComponent, TooltipComponent } from 'echarts/components'
 import { SVGRenderer } from 'echarts/renderers'
 
-use([BarChart, LineChart, PieChart, RadarChart, GridComponent, LegendComponent, RadarComponent, TooltipComponent, SVGRenderer])
+use([BarChart, LineChart, PieChart, RadarChart, GridComponent, LegendComponent, MarkAreaComponent, RadarComponent, TooltipComponent, SVGRenderer])
 
 // Export centralizado de VChart (vue-echarts) — cualquier componente de gráfico importa desde
 // acá, nunca directo de 'vue-echarts', para garantizar que el registro de arriba ya corrió.
