@@ -78,6 +78,20 @@ describe('PerfilCoachContenido', () => {
     expect(wrapper.text()).toContain('Acompañamiento a jefaturas de operaciones.')
   })
 
+  it('muestra 4 experiencias y despliega el resto con "Ver todas"', async () => {
+    const exp = (i: number) => ({ ...perfilBase.experiencias![0], id: `e${i}`, empresa: `Empresa ${i}`, cargo: null })
+    const wrapper = mount(PerfilCoachContenido, {
+      props: { perfil: { ...perfilBase, experiencias: [1, 2, 3, 4, 5, 6].map(exp) } },
+    })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Empresa 4')
+    expect(wrapper.text()).not.toContain('Empresa 5')
+    await wrapper.findAll('button').find((b) => b.text() === 'Ver todas (6)')!.trigger('click')
+    expect(wrapper.text()).toContain('Empresa 6')
+    expect(wrapper.text()).toContain('Ver menos')
+  })
+
   it('does not show the Experiencia section when the perfil has none', async () => {
     const wrapper = mount(PerfilCoachContenido, { props: { perfil: { ...perfilBase, experiencias: [] } } })
     await flushPromises()

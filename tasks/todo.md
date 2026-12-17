@@ -2811,3 +2811,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Plan: Mi cargo en acordeón, leyes del hábito plegadas (Hábito 1219->973px, Mi cargo ~2000->una pantalla).
 - [x] Mi cuenta: consentimientos en 2 columnas, Datos sensibles con detalle plegado, subida de documentos plegada, sin emojis, subtítulo actualizado (1730->1444px).
 - [x] Mi perfil: datos en una fila, Conocerme con avance 'N de 9' y marca 'Escrita' por sección.
+- [x] Mi Coach (compartido con empresa): contacto dentro de la presentación, Metodología|Certificaciones en 2 columnas, Experiencia en cuadrícula con 'Ver todas' (1435->1036px); corregido desborde móvil.
