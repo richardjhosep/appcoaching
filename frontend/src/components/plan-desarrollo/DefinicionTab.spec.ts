@@ -99,12 +99,15 @@ describe('DefinicionTab', () => {
     expect(wrapper.text()).toContain('Competencia que trabajas')
   })
 
-  it('always shows the submit button, even on an already-sent plan', () => {
-    const wrapper = mount(DefinicionTab, {
-      props: { plan: basePlan, competencias: [] },
-    })
+  it('always shows the submit button, with a label that fits the plan state', () => {
+    const etiqueta = (estado: string) =>
+      mount(DefinicionTab, { props: { plan: { ...basePlan, estado } as typeof basePlan, competencias: [] } }).text()
 
-    expect(wrapper.text()).toContain('Enviar plan a mi coach')
+    expect(etiqueta('sin_enviar')).toContain('Enviar plan a mi coach')
+    expect(etiqueta('pendiente_aprobacion')).toContain('Tu coach está revisando tu plan')
+    expect(etiqueta('pendiente_aprobacion')).toContain('Reenviar plan a mi coach')
+    expect(etiqueta('aprobado')).toContain('Tu coach aprobó este plan')
+    expect(etiqueta('aprobado')).toContain('Enviar cambios a mi coach')
   })
 
   const competenciaConNiveles = {

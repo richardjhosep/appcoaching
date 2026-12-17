@@ -157,38 +157,39 @@ const option = computed(() => {
           {{ audiencia === 'propio' ? 'Tu evolución' : 'Evolución' }}
         </h3>
 
-        <div
-          v-if="ascendente.length >= 2"
-          role="img"
-          :aria-label="aria"
-          class="w-full"
-          :class="compacto ? 'h-40' : 'h-56 sm:h-64'"
-        >
-          <!-- El tamaño va en este div, no en <VChart> (ver TendenciaChart.vue). -->
-          <VChart
-            class="h-full w-full"
-            :option="option"
-            :init-options="ECHARTS_INIT_OPTIONS"
-            autoresize
-          />
-        </div>
-        <div
-          v-if="ascendente.length >= 2 && !compacto"
-          class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--color-muted)]"
-          aria-label="Significado de las franjas del gráfico"
-        >
-          <span
-            v-for="b in LEYENDA_BANDAS"
-            :key="b.nivel"
-            class="flex items-center gap-1.5"
+        <template v-if="ascendente.length >= 2">
+          <div
+            role="img"
+            :aria-label="aria"
+            class="w-full"
+            :class="compacto ? 'h-40' : 'h-56 sm:h-64'"
+          >
+            <!-- El tamaño va en este div, no en <VChart> (ver TendenciaChart.vue). -->
+            <VChart
+              class="h-full w-full"
+              :option="option"
+              :init-options="ECHARTS_INIT_OPTIONS"
+              autoresize
+            />
+          </div>
+          <div
+            v-if="!compacto"
+            class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--color-muted)]"
+            aria-label="Significado de las franjas del gráfico"
           >
             <span
-              class="h-2.5 w-2.5 rounded-sm"
-              :style="{ backgroundColor: coloresNivel[b.nivel].suave }"
-            />
-            {{ b.texto }}
-          </span>
-        </div>
+              v-for="b in LEYENDA_BANDAS"
+              :key="b.nivel"
+              class="flex items-center gap-1.5"
+            >
+              <span
+                class="h-2.5 w-2.5 rounded-sm"
+                :style="{ backgroundColor: coloresNivel[b.nivel].suave }"
+              />
+              {{ b.texto }}
+            </span>
+          </div>
+        </template>
 
         <p
           v-else-if="compacto"

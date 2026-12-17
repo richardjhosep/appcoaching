@@ -132,5 +132,7 @@ describe('ProgresoCamino', () => {
     })
     expect(varias.findComponent(VChart).exists()).toBe(true)
     expect(varias.findAll('li')).toHaveLength(0)
+    // Con gráfico no debe quedar el texto de "punto de partida" (regresión: la leyenda cortaba el v-if/v-else).
+    expect(varias.text()).not.toContain('empezaremos a dibujar')
   })
 })

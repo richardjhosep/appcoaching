@@ -2802,3 +2802,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Reflexión post-sesión como asistente de 4 pasos (ReflexionPasos); Publicar solo en el último paso, errores llevan al paso que corresponde.
 - [x] 'Tu evolución': franjas de nivel (bajo/medio/alto) con leyenda, meta 'Logré mi objetivo', escala del primer punto con extremos explicados; datos de ejemplo de Richard con progresión 4→5→7.
 - [x] Solicitar sesión: tarjeta 'Próxima hora libre' (ventana de 28 días), lista por día por defecto, calendario opcional con rango y días pasados atenuados, aviso de semana vacía.
+- [x] Revisión coachee completa: corregido texto 'empezaremos a dibujar' (regresión v-if), botón del plan según estado y etapa 'Plan aprobado'. Datos de ejemplo de Richard completos (real + clon).

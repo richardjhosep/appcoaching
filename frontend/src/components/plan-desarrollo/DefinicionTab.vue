@@ -153,6 +153,12 @@ async function borrarObjetivo(id: string) {
   }
 }
 
+const etiquetaEnvio = computed(() =>
+  props.plan.estado === 'aprobado' ? 'Enviar cambios a mi coach'
+    : props.plan.estado === 'pendiente_aprobacion' ? 'Reenviar plan a mi coach'
+      : 'Enviar plan a mi coach',
+)
+
 async function enviar() {
   enviando.value = true
   error.value = null
@@ -434,12 +440,27 @@ async function enviar() {
       </SectionCard>
     </div>
 
+    <p
+      v-if="plan.estado === 'aprobado'"
+      class="mb-2 text-sm text-[var(--color-sage)]"
+    >
+      Tu coach aprobó este plan. Si lo cambias, puedes volver a enviárselo.
+    </p>
+    <p
+      v-else-if="plan.estado === 'pendiente_aprobacion'"
+      class="mb-2 text-sm text-[var(--color-muted)]"
+    >
+      Tu coach está revisando tu plan.
+    </p>
     <button
-      class="rounded-lg bg-[var(--color-sage)] px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+      class="rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-60"
+      :class="plan.estado === 'aprobado' || plan.estado === 'pendiente_aprobacion'
+        ? 'border border-[var(--color-line)] hover:bg-[var(--color-parchment)]/50'
+        : 'bg-[var(--color-sage)] text-white'"
       :disabled="enviando"
       @click="enviar"
     >
-      {{ enviando ? 'Enviando…' : 'Enviar plan a mi coach' }}
+      {{ enviando ? 'Enviando…' : etiquetaEnvio }}
     </button>
   </div>
 </template>

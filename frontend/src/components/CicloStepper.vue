@@ -34,7 +34,7 @@ const etapas = computed<Etapa[]>(() => {
   ]
   const labels = [
     'Ciclo abierto',
-    'Plan enviado',
+    estadoPlan === 'aprobado' ? 'Plan aprobado' : 'Plan enviado',
     `Sesiones (${ciclo.sesionesRealizadas}/${ciclo.totalSesiones})`,
     'Informe final',
     'Cierre',
