@@ -27,14 +27,14 @@ describe('CheckinSemanal', () => {
     await flushPromises()
 
     expect(registrarCheckin).toHaveBeenCalledWith(7)
-    expect(w.text()).toContain('Esta semana: 7')
+    expect(w.text()).toMatch(/7\s*de 10 esta semana/)
   })
 
   it('si ya respondió, muestra el valor y permite cambiarlo', async () => {
     vi.mocked(getMisCheckins).mockResolvedValue({ estaSemana: ck('a', 8), historial: [ck('a', 8)], compartido: false })
     const w = mount(CheckinSemanal)
     await flushPromises()
-    expect(w.text()).toContain('Esta semana: 8')
+    expect(w.text()).toMatch(/8\s*de 10 esta semana/)
     await w.find('button').trigger('click')
     expect(w.findAll('button')).toHaveLength(10)
   })

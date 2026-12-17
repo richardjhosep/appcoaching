@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import SectionCard from './SectionCard.vue'
+import AppButton from './AppButton.vue'
+import NavIcon from './NavIcon.vue'
 import { compartirCheckins, getMisCheckins, registrarCheckin, type Checkin } from '../api/checkins'
 import { notifyError, notifySuccess } from '../lib/notify'
 
@@ -103,19 +105,29 @@ const resumenGrafico = computed(
         </button>
       </div>
     </div>
-    <p
+    <div
       v-else
-      class="text-sm"
+      class="flex flex-wrap items-center gap-3"
     >
-      Esta semana: <strong class="text-lg">{{ estaSemana!.valor }}</strong><span class="text-[var(--color-muted)]"> de 10</span>.
-      <button
-        type="button"
-        class="ml-2 text-xs underline"
+      <span class="flex items-baseline gap-1">
+        <span class="cifra font-[family-name:var(--font-heading)] text-3xl font-semibold text-[var(--color-sage)]">{{ estaSemana!.valor }}</span>
+        <span class="text-sm text-[var(--color-muted)]">de 10 esta semana</span>
+      </span>
+      <AppButton
+        variant="secondary"
+        size="sm"
+        aria-label="Cambiar cómo me siento esta semana"
         @click="cambiando = true"
       >
+        <NavIcon
+          name="editar"
+          :size="14"
+          class="mr-1.5"
+          aria-hidden="true"
+        />
         Cambiar
-      </button>
-    </p>
+      </AppButton>
+    </div>
 
     <figure
       v-if="props.detalle && puntos.length"

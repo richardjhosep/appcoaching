@@ -194,6 +194,9 @@ withDefaults(defineProps<{ name: string; size?: number }>(), { size: 18 })
         r="2"
       /><path d="M12 3v7M12 14v7M3 12h7M14 12h7M5.6 5.6l4.9 4.9M13.5 13.5l4.9 4.9M18.4 5.6l-4.9 4.9M10.5 13.5l-4.9 4.9" />
     </template>
+    <template v-else-if="name === 'editar'">
+      <path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z" /><path d="m14.5 7.5 3 3" />
+    </template>
     <template v-else-if="name === 'objetivo'">
       <circle
         cx="12"
