@@ -105,6 +105,14 @@ const sesionFutura: Sesion = {
   postSesion: null,
 }
 
+// La reflexión es un asistente de 4 pasos: "Publicar" solo aparece en el último.
+async function publicarDesdeElUltimoPaso(wrapper: ReturnType<typeof mount>) {
+  for (let i = 0; i < 3; i++) {
+    await wrapper.findAll('button').find((b) => b.text() === 'Siguiente')!.trigger('click')
+  }
+  await wrapper.findAll('button').find((b) => b.text() === 'Publicar')!.trigger('click')
+}
+
 describe('SesionesView', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
@@ -131,7 +139,7 @@ describe('SesionesView', () => {
 
     expect(wrapper.text()).toContain('Realizada')
     expect(wrapper.find('textarea').exists()).toBe(true)
-    expect(wrapper.text()).toContain('Publicar')
+    expect(wrapper.text()).toContain('Tu reflexión · paso 1 de 4')
   })
 
   it('shows a read-only summary once the post-sesión is published', async () => {
@@ -400,7 +408,7 @@ describe('SesionesView', () => {
 
     const wrapper = mount(SesionesView)
     await flushPromises()
-    await wrapper.findAll('button').find((b) => b.text() === 'Publicar')!.trigger('click')
+    await publicarDesdeElUltimoPaso(wrapper)
     await flushPromises()
 
     expect(confirmDialog).not.toHaveBeenCalled()
@@ -423,7 +431,7 @@ describe('SesionesView', () => {
     // Los botones van de mayor a menor: utilidad 4 es el 2.º y cercanía 7 el 4.º.
     await wrapper.find('[role="group"][aria-label^="Utilidad"] button:nth-child(2)').trigger('click')
     await wrapper.find('[role="group"][aria-label^="Qué tan cerca"] button:nth-child(4)').trigger('click')
-    await wrapper.findAll('button').find((b) => b.text() === 'Publicar')!.trigger('click')
+    await publicarDesdeElUltimoPaso(wrapper)
     await flushPromises()
 
     expect(confirmDialog).toHaveBeenCalled()
@@ -440,7 +448,7 @@ describe('SesionesView', () => {
     await flushPromises()
     await wrapper.find('[role="group"][aria-label^="Utilidad"] button:nth-child(1)').trigger('click')
     await wrapper.find('[role="group"][aria-label^="Qué tan cerca"] button:nth-child(1)').trigger('click')
-    await wrapper.findAll('button').find((b) => b.text() === 'Publicar')!.trigger('click')
+    await publicarDesdeElUltimoPaso(wrapper)
     await flushPromises()
 
     expect(wrapper.text()).toContain('Cuéntanos tu aprendizaje principal.')
@@ -456,7 +464,7 @@ describe('SesionesView', () => {
     await wrapper.find('textarea').setValue('Algo')
     await wrapper.find('[role="group"][aria-label^="Utilidad"] button:nth-child(2)').trigger('click')
     await wrapper.find('[role="group"][aria-label^="Qué tan cerca"] button:nth-child(3)').trigger('click')
-    await wrapper.findAll('button').find((b) => b.text() === 'Publicar')!.trigger('click')
+    await publicarDesdeElUltimoPaso(wrapper)
     await flushPromises()
 
     expect(publicarPostSesion).not.toHaveBeenCalled()

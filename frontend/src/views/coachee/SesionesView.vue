@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import AppShell from '../../components/AppShell.vue'
 import AppModal from '../../components/AppModal.vue'
+import ReflexionPasos from '../../components/ReflexionPasos.vue'
 import PanelKpi from '../../components/PanelKpi.vue'
 import TabBar from '../../components/TabBar.vue'
 import DisponibilidadCalendar from '../../components/DisponibilidadCalendar.vue'
@@ -12,7 +13,6 @@ import SkeletonBlock from '../../components/SkeletonBlock.vue'
 import ErrorState from '../../components/ErrorState.vue'
 import AppButton from '../../components/AppButton.vue'
 import StatusBadge from '../../components/StatusBadge.vue'
-import RatingSelector from '../../components/RatingSelector.vue'
 import FormField from '../../components/FormField.vue'
 import {
   getMisSesiones,
@@ -716,131 +716,19 @@ async function guardarMisCompromisos(sesion: Sesion) {
                 </p>
               </div>
             </div>
-            <div
+            <ReflexionPasos
               v-else
-              class="space-y-3 rounded-xl border border-[var(--color-line)]/60 bg-[var(--color-parchment)]/30 p-4"
-            >
-              <p class="flex items-center gap-1.5 text-xs font-medium text-[var(--color-muted)]">
-                <NavIcon
-                  name="lista"
-                  :size="14"
-                />
-                Tu reflexión de esta sesión (al publicarla queda cerrada)
-              </p>
-              <p
-                v-if="errorPorSesion[sesion.id]"
-                class="text-sm text-[var(--color-danger)]"
-              >
-                {{ errorPorSesion[sesion.id] }}
-              </p>
-              <FormField
-                label="Aprendizaje principal — es confidencial: tu coach no lo ve"
-                :error="erroresPublicar[sesion.id]?.aprendizaje"
-              >
-                <template #default="{ id, describedby, invalid }">
-                  <textarea
-                    :id="id"
-                    v-model="formFor(sesion).aprendizaje"
-                    rows="2"
-                    class="field-input"
-                    :aria-describedby="describedby"
-                    :aria-invalid="invalid"
-                  />
-                </template>
-              </FormField>
-              <p
-                v-if="objetivoGeneral"
-                class="flex items-start gap-1.5 rounded-lg bg-white p-2 text-sm"
-              >
-                <NavIcon
-                  name="objetivo"
-                  :size="14"
-                  class="mt-0.5 shrink-0 text-[var(--color-bronze)]"
-                  aria-hidden="true"
-                />
-                <span><strong>Tu objetivo:</strong> {{ objetivoGeneral }}</span>
-              </p>
-              <div class="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <p class="text-sm font-medium">
-                    Utilidad de la sesión (5 a 1)
-                  </p>
-                  <RatingSelector
-                    v-model="formFor(sesion).utilidad"
-                    class="mt-1"
-                    :max="5"
-                    :leyendas="LEYENDAS_UTILIDAD"
-                    label="Utilidad de la sesión, de 5 a 1"
-                    :invalid="!!erroresPublicar[sesion.id]?.utilidad"
-                  />
-                  <p
-                    v-if="erroresPublicar[sesion.id]?.utilidad"
-                    role="alert"
-                    class="mt-1 text-xs text-[var(--color-danger)]"
-                  >
-                    {{ erroresPublicar[sesion.id]?.utilidad }}
-                  </p>
-                </div>
-                <div>
-                  <p class="text-sm font-medium">
-                    Qué tan cerca estás de tu objetivo (10 a 1)
-                  </p>
-                  <RatingSelector
-                    v-model="formFor(sesion).cercaniaObjetivo"
-                    class="mt-1"
-                    :max="10"
-                    :leyendas="LEYENDAS_CERCANIA"
-                    label="Qué tan cerca estás de tu objetivo, de 10 a 1"
-                    :invalid="!!erroresPublicar[sesion.id]?.cercania"
-                  />
-                  <p
-                    v-if="erroresPublicar[sesion.id]?.cercania"
-                    role="alert"
-                    class="mt-1 text-xs text-[var(--color-danger)]"
-                  >
-                    {{ erroresPublicar[sesion.id]?.cercania }}
-                  </p>
-                </div>
-              </div>
-              <FormField label="Mi recomendación para seguir mejorando el proceso de coaching es...">
-                <template #default="{ id }">
-                  <textarea
-                    :id="id"
-                    v-model="formFor(sesion).recomendacion"
-                    rows="2"
-                    class="field-input"
-                  />
-                </template>
-              </FormField>
-              <FormField label="Tema a tratar en la próxima sesión">
-                <template #default="{ id }">
-                  <textarea
-                    :id="id"
-                    v-model="formFor(sesion).temasProximaSesion"
-                    rows="2"
-                    class="field-input"
-                  />
-                </template>
-              </FormField>
-              <p class="text-xs text-[var(--color-muted)]">
-                Para publicarla necesitamos tu aprendizaje, qué tan útil fue la sesión y qué tan cerca estás de tu objetivo. Tu recomendación y el tema para la próxima sesión los verá tu coach; tu aprendizaje es solo tuyo.
-              </p>
-              <div class="flex flex-wrap gap-2">
-                <AppButton
-                  variant="secondary"
-                  :disabled="savingId === sesion.id"
-                  @click="guardarBorrador(sesion)"
-                >
-                  Guardar borrador
-                </AppButton>
-                <AppButton
-                  :loading="savingId === sesion.id"
-                  @click="publicar(sesion)"
-                >
-                  Publicar
-                </AppButton>
-              </div>
-            </div>
+              :form="formFor(sesion)"
+              :errores="erroresPublicar[sesion.id]"
+              :error="errorPorSesion[sesion.id]"
+              :objetivo="objetivoGeneral"
+              :guardando="savingId === sesion.id"
+              :publicando="savingId === sesion.id"
+              :leyendas-utilidad="LEYENDAS_UTILIDAD"
+              :leyendas-cercania="LEYENDAS_CERCANIA"
+              @borrador="guardarBorrador(sesion)"
+              @publicar="publicar(sesion)"
+            />
             <div class="mt-3 space-y-2 rounded-xl border border-[var(--color-line)]/60 p-4">
               <FormField
                 label="Mis compromisos y tareas de esta sesión"
