@@ -148,7 +148,7 @@ const formatoCLP = new Intl.NumberFormat('es-CL', { style: 'currency', currency:
       Mi cuenta
     </h1>
     <p class="mb-4 text-sm text-[var(--color-muted)]">
-      Tus documentos y, si aplica, cuánto has generado en el período.
+      Tus consentimientos, documentos y privacidad y, si aplica, cuánto has generado en el período.
       <RouterLink
         :to="{ name: 'guia-coachee' }"
         class="ml-1 text-[var(--color-saltup-ink)] hover:underline"
@@ -167,96 +167,106 @@ const formatoCLP = new Intl.NumberFormat('es-CL', { style: 'currency', currency:
       v-else-if="coachee && documentos"
       class="space-y-4"
     >
-      <SectionCard
-        title="Consentimiento informado"
-        icon="consentimiento"
-      >
-        <div class="flex flex-wrap items-center gap-2">
-          <StatusBadge :tone="coachee.consentimientoInformado ? 'sage' : 'danger'">
-            {{ coachee.consentimientoInformado ? 'Firmado' : 'Pendiente' }}
-          </StatusBadge>
-          <span
-            v-if="coachee.consentimientoInformado && coachee.consentimientoFecha"
-            class="text-xs text-[var(--color-muted)]"
-          >
-            el {{ new Date(coachee.consentimientoFecha).toLocaleDateString('es-CL') }}
-          </span>
-        </div>
-        <p class="mt-2 text-xs text-[var(--color-muted)]">
-          <template v-if="coachee.consentimientoInformado">
-            Registraste tu consentimiento para el proceso de coaching.
-          </template>
-          <template v-else>
-            Puedes confirmarlo aquí mismo, o con el enlace que tu coach te envía por correo.
-          </template>
-        </p>
-        <div
-          v-if="!coachee.consentimientoInformado"
-          class="mt-3 rounded-xl border border-[var(--color-line)] bg-[var(--color-parchment)]/40 p-4 text-xs text-[var(--color-ink)]/70"
+      <div class="grid items-start gap-4 lg:grid-cols-2">
+        <SectionCard
+          title="Consentimiento informado"
+          icon="consentimiento"
         >
-          <p class="mb-2">
-            Al aceptar, confirmas que:
+          <div class="flex flex-wrap items-center gap-2">
+            <StatusBadge :tone="coachee.consentimientoInformado ? 'sage' : 'danger'">
+              {{ coachee.consentimientoInformado ? 'Firmado' : 'Pendiente' }}
+            </StatusBadge>
+            <span
+              v-if="coachee.consentimientoInformado && coachee.consentimientoFecha"
+              class="text-xs text-[var(--color-muted)]"
+            >
+              el {{ new Date(coachee.consentimientoFecha).toLocaleDateString('es-CL') }}
+            </span>
+          </div>
+          <p class="mt-2 text-xs text-[var(--color-muted)]">
+            <template v-if="coachee.consentimientoInformado">
+              Registraste tu consentimiento para el proceso de coaching.
+            </template>
+            <template v-else>
+              Puedes confirmarlo aquí mismo, o con el enlace que tu coach te envía por correo.
+            </template>
           </p>
-          <ul class="list-disc space-y-1 pl-4">
-            <li>Participas voluntariamente del proceso de coaching.</li>
-            <li>Autorizas el tratamiento de tus datos personales para ese fin (tus notas privadas de sesión nunca son visibles para tu coach ni tu empresa; tu empresa solo accede a datos agregados del proceso).</li>
-            <li>Puedes revocar este consentimiento en cualquier momento contactando a tu coach.</li>
-          </ul>
-          <AppButton
-            class="mt-4"
-            :loading="aceptandoConsentimiento"
-            @click="aceptarConsentimiento"
+          <div
+            v-if="!coachee.consentimientoInformado"
+            class="mt-3 rounded-xl border border-[var(--color-line)] bg-[var(--color-parchment)]/40 p-4 text-xs text-[var(--color-ink)]/70"
           >
-            Acepto el consentimiento informado
-          </AppButton>
-        </div>
-      </SectionCard>
+            <p class="mb-2">
+              Al aceptar, confirmas que:
+            </p>
+            <ul class="list-disc space-y-1 pl-4">
+              <li>Participas voluntariamente del proceso de coaching.</li>
+              <li>Autorizas el tratamiento de tus datos personales para ese fin (tus notas privadas de sesión nunca son visibles para tu coach ni tu empresa; tu empresa solo accede a datos agregados del proceso).</li>
+              <li>Puedes revocar este consentimiento en cualquier momento contactando a tu coach.</li>
+            </ul>
+            <AppButton
+              class="mt-4"
+              :loading="aceptandoConsentimiento"
+              @click="aceptarConsentimiento"
+            >
+              Acepto el consentimiento informado
+            </AppButton>
+          </div>
+        </SectionCard>
 
-      <SectionCard
-        title="Datos sensibles"
-        icon="candado"
-      >
-        <div class="flex flex-wrap items-center gap-2">
-          <StatusBadge :tone="coachee.consentimientoSensibles ? 'sage' : 'bronze'">
-            {{ coachee.consentimientoSensibles ? 'Autorizado' : 'Sin autorizar' }}
-          </StatusBadge>
-          <span
-            v-if="coachee.consentimientoSensibles && coachee.consentimientoSensiblesFecha"
-            class="text-xs text-[var(--color-muted)]"
-          >
-            el {{ new Date(coachee.consentimientoSensiblesFecha).toLocaleDateString('es-CL') }}
-          </span>
-        </div>
-        <div class="mt-3 rounded-xl border border-[var(--color-line)] bg-[var(--color-parchment)]/40 p-4 text-xs text-[var(--color-ink)]/70">
-          <p class="mb-2">
-            Algunas herramientas guardan información personal delicada: tus reflexiones del diario
-            (emociones, vida personal) y los resultados de tests de estilo (perfil psicológico). La
-            ley protege estos datos de forma especial y necesitamos tu autorización expresa.
-          </p>
-          <ul class="list-disc space-y-1 pl-4">
-            <li>Las reflexiones de tu diario solo las ves tú. Los resultados de los tests de estilo los ve tu coach para acompañarte. Tu empresa no accede a ninguno de los dos.</li>
-            <li>Es voluntario: sin esta autorización el resto de la plataforma funciona igual.</li>
-            <li>Puedes revocarla cuando quieras desde aquí, y pedir la eliminación de lo guardado en "Mis datos y privacidad".</li>
-          </ul>
-          <AppButton
-            v-if="!coachee.consentimientoSensibles"
-            class="mt-4"
-            :loading="guardandoSensibles"
-            @click="cambiarConsentimientoSensibles(true)"
-          >
-            Autorizo el tratamiento de mis datos sensibles
-          </AppButton>
-          <AppButton
-            v-else
-            class="mt-4"
-            variant="secondary"
-            :loading="guardandoSensibles"
-            @click="cambiarConsentimientoSensibles(false)"
-          >
-            Revocar autorización
-          </AppButton>
-        </div>
-      </SectionCard>
+        <SectionCard
+          title="Datos sensibles"
+          icon="candado"
+        >
+          <div class="flex flex-wrap items-center gap-2">
+            <StatusBadge :tone="coachee.consentimientoSensibles ? 'sage' : 'bronze'">
+              {{ coachee.consentimientoSensibles ? 'Autorizado' : 'Sin autorizar' }}
+            </StatusBadge>
+            <span
+              v-if="coachee.consentimientoSensibles && coachee.consentimientoSensiblesFecha"
+              class="text-xs text-[var(--color-muted)]"
+            >
+              el {{ new Date(coachee.consentimientoSensiblesFecha).toLocaleDateString('es-CL') }}
+            </span>
+          </div>
+          <div class="mt-3 rounded-xl border border-[var(--color-line)] bg-[var(--color-parchment)]/40 p-4 text-xs text-[var(--color-ink)]/70">
+            <p>
+              Tu diario y los tests de estilo guardan información personal delicada. La ley la protege de
+              forma especial, por eso necesitamos tu autorización. Es voluntaria.
+            </p>
+            <details class="mt-2">
+              <summary class="cursor-pointer font-medium text-[var(--color-sage)]">
+                Qué implica
+              </summary>
+              <p class="mt-2">
+                Incluye tus reflexiones del diario (emociones, vida personal) y los resultados de tests de
+                estilo (perfil psicológico).
+              </p>
+              <ul class="mt-2 list-disc space-y-1 pl-4">
+                <li>Las reflexiones de tu diario solo las ves tú. Los resultados de los tests de estilo los ve tu coach para acompañarte. Tu empresa no accede a ninguno de los dos.</li>
+                <li>Sin esta autorización el resto de la plataforma funciona igual.</li>
+                <li>Puedes revocarla cuando quieras desde aquí, y pedir la eliminación de lo guardado en "Mis datos y privacidad".</li>
+              </ul>
+            </details>
+            <AppButton
+              v-if="!coachee.consentimientoSensibles"
+              class="mt-4"
+              :loading="guardandoSensibles"
+              @click="cambiarConsentimientoSensibles(true)"
+            >
+              Autorizo el tratamiento de mis datos sensibles
+            </AppButton>
+            <AppButton
+              v-else
+              class="mt-4"
+              variant="secondary"
+              :loading="guardandoSensibles"
+              @click="cambiarConsentimientoSensibles(false)"
+            >
+              Revocar autorización
+            </AppButton>
+          </div>
+        </SectionCard>
+      </div>
 
       <SectionCard
         title="Documentos de mi proceso"
@@ -315,14 +325,14 @@ const formatoCLP = new Intl.NumberFormat('es-CL', { style: 'currency', currency:
                 class="inline-flex min-h-11 items-center text-xs text-[var(--color-saltup-ink)] hover:underline sm:min-h-0"
                 @click="ver(tipo, LABEL_DOCUMENTO[tipo])"
               >
-                👁 Ver
+                Ver
               </button>
               <button
                 type="button"
                 class="inline-flex min-h-11 items-center text-xs text-[var(--color-saltup-ink)] hover:underline sm:min-h-0"
                 @click="descargar(tipo, LABEL_DOCUMENTO[tipo])"
               >
-                ⬇ Descargar
+                Descargar
               </button>
             </div>
           </div>

@@ -2809,3 +2809,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Formación: 4 tarjetas -> un mosaico 2x2, formulario de materiales plegado; Plan sin estado vacío redundante con ciclo cerrado.
 - [x] Apuntes recientes: filas con color por origen (diario bronce / lectura verde), ícono y tarjeta más ancha.
 - [x] Plan: Mi cargo en acordeón, leyes del hábito plegadas (Hábito 1219->973px, Mi cargo ~2000->una pantalla).
+- [x] Mi cuenta: consentimientos en 2 columnas, Datos sensibles con detalle plegado, subida de documentos plegada, sin emojis, subtítulo actualizado (1730->1444px).

@@ -200,51 +200,56 @@ async function descargar(doc: DocumentoCoachee) {
       Todavía no hay documentos cargados.
     </p>
 
-    <form
-      class="grid gap-2 border-t border-[var(--color-line)] pt-3 sm:grid-cols-2"
-      @submit.prevent="subir"
-    >
-      <label class="block text-xs">
-        Tipo de documento
-        <select
-          v-model="form.tipo"
-          class="mt-0.5 w-full rounded-lg border border-[var(--color-line)] px-2 py-1.5 text-sm"
-        >
-          <option
-            v-for="t in tiposVisibles"
-            :key="t.valor"
-            :value="t.valor"
-          >
-            {{ t.label }}
-          </option>
-        </select>
-      </label>
-      <label class="block text-xs">
-        Descripción (opcional)
-        <input
-          v-model="form.descripcion"
-          type="text"
-          placeholder="Ej. Evaluación 2025"
-          class="mt-0.5 w-full rounded-lg border border-[var(--color-line)] px-2 py-1.5 text-sm"
-        >
-      </label>
-      <label class="block text-xs sm:col-span-2">
-        Archivo (PDF, Word, Excel o imagen — máx. 20 MB)
-        <input
-          ref="inputArchivo"
-          type="file"
-          accept=".pdf,.doc,.docx,.xls,.xlsx,image/jpeg,image/png,image/webp"
-          class="mt-0.5 block w-full text-xs file:mr-2 file:rounded-full file:border-0 file:bg-[var(--color-primary)] file:px-3 file:py-1 file:text-xs file:text-[var(--color-on-primary)]"
-          @change="onArchivo"
-        >
-      </label>
-      <button
-        type="submit"
-        class="w-fit rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs text-[var(--color-on-primary)] disabled:opacity-50"
-        :disabled="subiendo || !form.archivo"
+    <details class="border-t border-[var(--color-line)] pt-3">
+      <summary class="w-fit cursor-pointer list-none rounded-lg border border-[var(--color-line)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--color-parchment)]/50">
+        + Subir un documento
+      </summary>
+      <form
+        class="mt-3 grid gap-2 sm:grid-cols-2"
+        @submit.prevent="subir"
       >
-        {{ subiendo ? 'Subiendo…' : 'Subir documento' }}
-      </button>
-    </form>
+        <label class="block text-xs">
+          Tipo de documento
+          <select
+            v-model="form.tipo"
+            class="mt-0.5 w-full rounded-lg border border-[var(--color-line)] px-2 py-1.5 text-sm"
+          >
+            <option
+              v-for="t in tiposVisibles"
+              :key="t.valor"
+              :value="t.valor"
+            >
+              {{ t.label }}
+            </option>
+          </select>
+        </label>
+        <label class="block text-xs">
+          Descripción (opcional)
+          <input
+            v-model="form.descripcion"
+            type="text"
+            placeholder="Ej. Evaluación 2025"
+            class="mt-0.5 w-full rounded-lg border border-[var(--color-line)] px-2 py-1.5 text-sm"
+          >
+        </label>
+        <label class="block text-xs sm:col-span-2">
+          Archivo (PDF, Word, Excel o imagen — máx. 20 MB)
+          <input
+            ref="inputArchivo"
+            type="file"
+            accept=".pdf,.doc,.docx,.xls,.xlsx,image/jpeg,image/png,image/webp"
+            class="mt-0.5 block w-full text-xs file:mr-2 file:rounded-full file:border-0 file:bg-[var(--color-primary)] file:px-3 file:py-1 file:text-xs file:text-[var(--color-on-primary)]"
+            @change="onArchivo"
+          >
+        </label>
+        <button
+          type="submit"
+          class="w-fit rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs text-[var(--color-on-primary)] disabled:opacity-50"
+          :disabled="subiendo || !form.archivo"
+        >
+          {{ subiendo ? 'Subiendo…' : 'Subir documento' }}
+        </button>
+      </form>
+    </details>
   </div>
 </template>
