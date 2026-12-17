@@ -232,7 +232,12 @@ async function eliminarNodo() {
       class="mb-4 text-sm text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:underline"
       @click="volverALista"
     >
-      <NavIcon name="flecha-izquierda" :size="14" class="inline-block align-[-0.15em]" aria-hidden="true" /> Volver a Mis mapas mentales
+      <NavIcon
+        name="flecha-izquierda"
+        :size="14"
+        class="inline-block align-[-0.15em]"
+        aria-hidden="true"
+      /> Volver a Mis mapas mentales
     </button>
     <h2 class="mb-3 font-[family-name:var(--font-heading)] text-lg font-semibold">
       {{ mapaAbierto.titulo }}

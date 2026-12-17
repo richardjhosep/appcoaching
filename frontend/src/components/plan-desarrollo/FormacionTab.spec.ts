@@ -49,7 +49,7 @@ import {
 const router = createRouter({
   history: createMemoryHistory(),
   routes: [
-    { path: '/coachee/biblioteca', name: 'coachee-biblioteca', component: { template: '<div />' } },
+    { path: '/coachee/aprender', name: 'coachee-aprender', component: { template: '<div />' } },
     { path: '/coachee/quiz', name: 'coachee-quiz', component: { template: '<div />' } },
     { path: '/coachee/flashcards', name: 'coachee-flashcards', component: { template: '<div />' } },
     { path: '/coachee/mapas', name: 'coachee-mapas', component: { template: '<div />' } },

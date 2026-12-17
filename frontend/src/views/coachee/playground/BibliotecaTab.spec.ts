@@ -1,20 +1,20 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises, DOMWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import BibliotecaView from './BibliotecaView.vue'
-import type { Carpeta } from '../../api/carpetas'
-import type { Recurso } from '../../api/recursos'
+import BibliotecaTab from './BibliotecaTab.vue'
+import type { Carpeta } from '../../../api/carpetas'
+import type { Recurso } from '../../../api/recursos'
 
-vi.mock('../../api/carpetas', async () => {
-  const actual = await vi.importActual<typeof import('../../api/carpetas')>('../../api/carpetas')
+vi.mock('../../../api/carpetas', async () => {
+  const actual = await vi.importActual<typeof import('../../../api/carpetas')>('../../../api/carpetas')
   return {
     ...actual,
     getMisCarpetas: vi.fn(),
   }
 })
 
-vi.mock('../../api/recursos', async () => {
-  const actual = await vi.importActual<typeof import('../../api/recursos')>('../../api/recursos')
+vi.mock('../../../api/recursos', async () => {
+  const actual = await vi.importActual<typeof import('../../../api/recursos')>('../../../api/recursos')
   return {
     ...actual,
     getMisRecursos: vi.fn(),
@@ -24,8 +24,8 @@ vi.mock('../../api/recursos', async () => {
   }
 })
 
-import { getMisCarpetas } from '../../api/carpetas'
-import { getMisRecursos, getMisAprendizajes, addAprendizaje } from '../../api/recursos'
+import { getMisCarpetas } from '../../../api/carpetas'
+import { getMisRecursos, getMisAprendizajes, addAprendizaje } from '../../../api/recursos'
 
 const raiz: Carpeta = {
   id: 'cp1',
@@ -75,7 +75,7 @@ const recursoEnSub: Recurso = {
   createdAt: '2026-01-01T00:00:00.000Z',
 }
 
-describe('BibliotecaView', () => {
+describe('BibliotecaTab', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.mocked(getMisCarpetas).mockResolvedValue([raiz, sub])
@@ -84,7 +84,7 @@ describe('BibliotecaView', () => {
   })
 
   it('shows root folders with nested resource counts', async () => {
-    const wrapper = mount(BibliotecaView)
+    const wrapper = mount(BibliotecaTab)
     await flushPromises()
 
     expect(wrapper.text()).toContain('Liderazgo')
@@ -92,7 +92,7 @@ describe('BibliotecaView', () => {
   })
 
   it('navigates into a folder and shows only its own resources, plus its subfolders', async () => {
-    const wrapper = mount(BibliotecaView)
+    const wrapper = mount(BibliotecaTab)
     await flushPromises()
 
     const carpetaCard = wrapper.findAll('button').find((b) => b.text().includes('Liderazgo'))
@@ -121,7 +121,7 @@ describe('BibliotecaView', () => {
     }
     vi.mocked(getMisRecursos).mockResolvedValue([recursoEnRaiz, recursoEnSub, recursoSuelto])
 
-    const wrapper = mount(BibliotecaView)
+    const wrapper = mount(BibliotecaTab)
     await flushPromises()
 
     expect(wrapper.text()).toContain('Compartidos contigo directamente')
@@ -133,7 +133,7 @@ describe('BibliotecaView', () => {
     const recursoVideo: Recurso = { ...recursoEnRaiz, id: 'r-video', titulo: 'Charla en video', categoria: 'video' }
     vi.mocked(getMisRecursos).mockResolvedValue([recursoTexto, recursoVideo])
 
-    const wrapper = mount(BibliotecaView)
+    const wrapper = mount(BibliotecaTab)
     await flushPromises()
     const carpetaCard = wrapper.findAll('button').find((b) => b.text().includes('Liderazgo'))
     await carpetaCard!.trigger('click')
@@ -150,7 +150,7 @@ describe('BibliotecaView', () => {
   })
 
   it('opens a resource and loads its aprendizajes', async () => {
-    const wrapper = mount(BibliotecaView)
+    const wrapper = mount(BibliotecaTab)
     await flushPromises()
 
     const carpetaCard = wrapper.findAll('button').find((b) => b.text().includes('Liderazgo'))
@@ -170,7 +170,7 @@ describe('BibliotecaView', () => {
     // El modal se teletransporta a <body>; el test previo que abre un recurso no desmonta, así
     // que se limpia acá para no encontrar inputs de un modal viejo.
     document.body.innerHTML = ''
-    const wrapper = mount(BibliotecaView, { attachTo: document.body })
+    const wrapper = mount(BibliotecaTab, { attachTo: document.body })
     await flushPromises()
     await wrapper.findAll('button').find((b) => b.text().includes('Liderazgo'))!.trigger('click')
     await flushPromises()

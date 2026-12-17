@@ -108,7 +108,7 @@ const resumenAria = computed(() =>
   >
     <SectionCard
       title="Rueda de la vida"
-      icon="objetivo"
+      icon="rueda"
     >
       <p class="mb-4 text-sm text-[var(--color-muted)]">
         ¿Qué tan satisfecho estás hoy en cada área? 1 es "nada" y 10 es "plenamente". No hay

@@ -26,27 +26,27 @@ function elegir(valor: number) {
 <template>
   <div>
     <div
-    role="group"
-    :aria-label="label"
-    class="flex flex-wrap gap-1.5"
-  >
-    <button
-      v-for="valor in valores"
-      :key="valor"
-      type="button"
-      :aria-pressed="modelValue === valor"
-      :aria-label="`${valor} de ${max}`"
-      class="h-11 min-w-11 rounded-lg border text-sm font-medium transition-colors"
-      :class="modelValue === valor
-        ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-on-primary)]'
-        : invalid
-          ? 'border-[var(--color-danger)] hover:bg-[var(--color-parchment)]/60'
-          : 'border-[var(--color-line)] hover:bg-[var(--color-parchment)]/60'"
-      @click="elegir(valor)"
+      role="group"
+      :aria-label="label"
+      class="flex flex-wrap gap-1.5"
     >
-      {{ valor }}
-    </button>
-  </div>
+      <button
+        v-for="valor in valores"
+        :key="valor"
+        type="button"
+        :aria-pressed="modelValue === valor"
+        :aria-label="`${valor} de ${max}`"
+        class="h-11 min-w-11 rounded-lg border text-sm font-medium transition-colors"
+        :class="modelValue === valor
+          ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-on-primary)]'
+          : invalid
+            ? 'border-[var(--color-danger)] hover:bg-[var(--color-parchment)]/60'
+            : 'border-[var(--color-line)] hover:bg-[var(--color-parchment)]/60'"
+        @click="elegir(valor)"
+      >
+        {{ valor }}
+      </button>
+    </div>
     <ul
       v-if="leyendasOrdenadas.length > 0"
       class="mt-1.5 space-y-0.5 text-xs text-[var(--color-muted)]"

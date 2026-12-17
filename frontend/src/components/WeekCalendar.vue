@@ -373,7 +373,10 @@ const esHoy = (d: Date) => esMismoDia(d, new Date())
             class="rounded-lg border border-[var(--color-line)] px-2 py-1 hover:bg-[var(--color-parchment)]/50"
             @click="semanaAnterior"
           >
-            <NavIcon name="flecha-izquierda" :size="16" />
+            <NavIcon
+              name="flecha-izquierda"
+              :size="16"
+            />
           </button>
           <button
             class="rounded-lg border border-[var(--color-line)] px-2 py-1 hover:bg-[var(--color-parchment)]/50"
@@ -385,7 +388,10 @@ const esHoy = (d: Date) => esMismoDia(d, new Date())
             class="rounded-lg border border-[var(--color-line)] px-2 py-1 hover:bg-[var(--color-parchment)]/50"
             @click="semanaSiguiente"
           >
-            <NavIcon name="flecha-derecha" :size="16" />
+            <NavIcon
+              name="flecha-derecha"
+              :size="16"
+            />
           </button>
         </div>
         <button

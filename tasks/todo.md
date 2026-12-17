@@ -2791,3 +2791,8 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Coachee de prueba Richard Muñoz (jefe de proyectos) con plan, descriptor, sesiones, compromisos, check-ins y rueda.
 - [x] Check-in visible al coach con consentimiento propio del coachee (apagado por defecto).
 - [x] Propuesta de Emociones y Estilos: tasks/propuesta-entrenamiento-emociones-estilos.md
+
+## Ronda 3b — "Aprender" (Biblioteca + Entrenamiento) e íconos (2026-12-17)
+- [x] Biblioteca y Entrenamiento unidos en `/coachee/aprender` (AprenderView): fila Material (Biblioteca) y fila Práctica (Quiz, Flashcards, Mapas, Mis mapas, Pizarra, Rueda, Conversaciones, Test de Estilo). Redirects de `/coachee/biblioteca` y `/coachee/playground` conservan enlaces viejos.
+- [x] Íconos revisados con hoja de muestra: rehechos biblioteca (libros), recursos (carpeta), pizarra (nota), estilo (paleta); nuevo `rueda`; menú usa `formacion` para Aprender.
+- [ ] Pendiente: recapturar `frontend/public/manual/biblioteca.jpg` y `playground.jpg` (muestran la versión anterior).

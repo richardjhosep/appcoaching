@@ -153,7 +153,12 @@ async function enviar() {
       class="mb-4 text-sm text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:underline"
       @click="cerrar"
     >
-      <NavIcon name="flecha-izquierda" :size="14" class="inline-block align-[-0.15em]" aria-hidden="true" /> Volver a Quiz
+      <NavIcon
+        name="flecha-izquierda"
+        :size="14"
+        class="inline-block align-[-0.15em]"
+        aria-hidden="true"
+      /> Volver a Quiz
     </button>
 
     <div

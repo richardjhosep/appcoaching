@@ -40,7 +40,7 @@ export function hitosCoachee(f: FuentesHitos): Hito[] {
     {
       id: 'primer-apunte',
       titulo: 'Primer aprendizaje',
-      detalle: f.apuntes >= 1 ? 'Ya empezaste a registrar lo que aprendes.' : 'Escribe tu primer apunte en la Biblioteca.',
+      detalle: f.apuntes >= 1 ? 'Ya empezaste a registrar lo que aprendes.' : 'Escribe tu primer apunte en Aprender → Biblioteca.',
       logrado: f.apuntes >= 1,
     },
     {
@@ -58,7 +58,7 @@ export function hitosCoachee(f: FuentesHitos): Hito[] {
     {
       id: 'primer-quiz',
       titulo: 'A prueba',
-      detalle: f.quizzesRespondidos >= 1 ? 'Respondiste tu primer quiz.' : 'Responde tu primer quiz en Entrenamiento.',
+      detalle: f.quizzesRespondidos >= 1 ? 'Respondiste tu primer quiz.' : 'Responde tu primer quiz en Aprender → Quiz.',
       logrado: f.quizzesRespondidos >= 1,
     },
   ]

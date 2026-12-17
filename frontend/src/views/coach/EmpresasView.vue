@@ -805,7 +805,13 @@ async function eliminar(empresa: Empresa) {
             </p>
             <p class="cifra text-xl font-semibold">
               {{ kpisSatisfaccion.satisfaccionPromedio !== null ? kpisSatisfaccion.satisfaccionPromedio : '—' }}
-              <NavIcon name="estrella" :size="16" class="inline-block align-[-0.12em]" aria-label="de 5"  v-if="kpisSatisfaccion.satisfaccionPromedio !== null" />
+              <NavIcon
+                v-if="kpisSatisfaccion.satisfaccionPromedio !== null"
+                name="estrella"
+                :size="16"
+                class="inline-block align-[-0.12em]"
+                aria-label="de 5"
+              />
             </p>
           </div>
           <div class="rounded-xl border border-[var(--color-line)] p-3">

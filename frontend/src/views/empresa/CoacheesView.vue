@@ -621,7 +621,12 @@ function cerrarModalCertificados() {
             variant="secondary"
             @click="certificadoPreview = null"
           >
-            <NavIcon name="flecha-izquierda" :size="14" class="inline-block align-[-0.15em]" aria-hidden="true" /> Volver
+            <NavIcon
+              name="flecha-izquierda"
+              :size="14"
+              class="inline-block align-[-0.15em]"
+              aria-hidden="true"
+            /> Volver
           </AppButton>
           <RouterLink
             v-slot="{ navigate }"

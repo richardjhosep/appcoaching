@@ -68,9 +68,8 @@ import { getOwnPlan } from '../../api/planesDesarrollo'
 const router = createRouter({
   history: createMemoryHistory(),
   routes: [
-    { path: '/coachee/playground', name: 'coachee-playground', component: { template: '<div />' } },
+    { path: '/coachee/aprender', name: 'coachee-aprender', component: { template: '<div />' } },
     { path: '/coachee/sesiones', name: 'coachee-sesiones', component: { template: '<div />' } },
-    { path: '/coachee/biblioteca', name: 'coachee-biblioteca', component: { template: '<div />' } },
     { path: '/coachee/plan', name: 'coachee-plan', component: { template: '<div />' } },
     { path: '/coachee/progreso', name: 'coachee-progreso', component: { template: '<div />' } },
     { path: '/coachee/resumen', name: 'coachee-resumen', component: { template: '<div />' } },
@@ -169,7 +168,7 @@ describe('MiAprendizajeView', () => {
     const btn = wrapper.findAll('button').find((b) => b.text() === 'Ir a Quiz')
     await btn!.trigger('click')
 
-    expect(push).toHaveBeenCalledWith({ name: 'coachee-playground', query: { tab: 'quiz' } })
+    expect(push).toHaveBeenCalledWith({ name: 'coachee-aprender', query: { tab: 'quiz' } })
   })
 
   it('shows an actividad pendiente in "Tareas pendientes" and navigates to the plan on click', async () => {

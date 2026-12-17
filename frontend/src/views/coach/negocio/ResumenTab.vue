@@ -193,7 +193,13 @@ function exportarExcel() {
         </p>
         <p class="cifra text-2xl font-semibold">
           {{ resumen.satisfaccionPromedio !== null ? resumen.satisfaccionPromedio : '—' }}
-          <NavIcon name="estrella" :size="18" class="inline-block align-[-0.12em]" aria-label="de 5"  v-if="resumen.satisfaccionPromedio !== null" />
+          <NavIcon
+            v-if="resumen.satisfaccionPromedio !== null"
+            name="estrella"
+            :size="18"
+            class="inline-block align-[-0.12em]"
+            aria-label="de 5"
+          />
         </p>
       </div>
     </div>

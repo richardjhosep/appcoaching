@@ -164,14 +164,14 @@ const tabDeTarea: Partial<Record<TipoTarea, string>> = {
 
 function irATarea(tipo: TipoTarea) {
   if (tipo === 'actividad') return ir('coachee-plan')
-  if (tipo === 'recurso') return ir('coachee-biblioteca')
-  return ir('coachee-playground', { tab: tabDeTarea[tipo]! })
+  if (tipo === 'recurso') return ir('coachee-aprender', { tab: 'biblioteca' })
+  return ir('coachee-aprender', { tab: tabDeTarea[tipo]! })
 }
 
 function alVerDesdePortada(destino: 'sesiones' | 'solicitar' | 'tareas' | 'flashcards') {
   if (destino === 'sesiones') return ir('coachee-sesiones')
   if (destino === 'solicitar') return ir('coachee-sesiones', { tab: 'solicitar' })
-  if (destino === 'flashcards') return ir('coachee-playground', { tab: 'flashcards' })
+  if (destino === 'flashcards') return ir('coachee-aprender', { tab: 'flashcards' })
   document.getElementById('tareas-pendientes')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
@@ -367,7 +367,7 @@ function formatFecha(fecha: string): string {
               class="mt-3"
               variant="secondary"
               size="sm"
-              @click="ir('coachee-biblioteca')"
+              @click="ir('coachee-aprender', { tab: 'biblioteca' })"
             >
               Ir a Biblioteca
             </AppButton>
@@ -390,7 +390,7 @@ function formatFecha(fecha: string): string {
               class="mt-3"
               variant="secondary"
               size="sm"
-              @click="ir('coachee-playground', { tab: 'quiz' })"
+              @click="ir('coachee-aprender', { tab: 'quiz' })"
             >
               Ir a Quiz
             </AppButton>
@@ -413,7 +413,7 @@ function formatFecha(fecha: string): string {
               class="mt-3"
               variant="secondary"
               size="sm"
-              @click="ir('coachee-playground', { tab: 'flashcards' })"
+              @click="ir('coachee-aprender', { tab: 'flashcards' })"
             >
               Ir a Flashcards
             </AppButton>
@@ -430,7 +430,7 @@ function formatFecha(fecha: string): string {
               class="mt-3"
               variant="secondary"
               size="sm"
-              @click="ir('coachee-playground', { tab: 'mapas' })"
+              @click="ir('coachee-aprender', { tab: 'mapas' })"
             >
               Ir a Mapas mentales
             </AppButton>
@@ -453,7 +453,7 @@ function formatFecha(fecha: string): string {
               class="mt-3"
               variant="secondary"
               size="sm"
-              @click="ir('coachee-playground', { tab: 'ejercicios' })"
+              @click="ir('coachee-aprender', { tab: 'ejercicios' })"
             >
               Ir a Ejercicios
             </AppButton>
@@ -476,7 +476,7 @@ function formatFecha(fecha: string): string {
               class="mt-3"
               variant="secondary"
               size="sm"
-              @click="ir('coachee-playground', { tab: 'test-estilo' })"
+              @click="ir('coachee-aprender', { tab: 'test-estilo' })"
             >
               Ir a Test de Estilo
             </AppButton>

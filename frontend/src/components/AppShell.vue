@@ -75,7 +75,7 @@ interface NavGroup {
 // Agrupado por rol, mismo criterio que coachNavGroups: Mi Aprendizaje es el resumen
 // (sin grupo, primero), "Mi proceso" es la relación de coaching en sí (plan/sesiones/
 // progreso), "Estudiar" es todo el material y las herramientas de práctica — Biblioteca
-// entra ahí también, es material de estudio igual que Quiz/Flashcards/Mapas, no "proceso".
+// y práctica son una sola entrada.
 const coacheeNavGroups: NavGroup[] = [
   { items: [{ to: '/coachee/mi-aprendizaje', label: 'Mi Aprendizaje', icon: 'dashboard' }] },
   {
@@ -90,11 +90,9 @@ const coacheeNavGroups: NavGroup[] = [
   {
     label: 'Estudiar',
     items: [
-      { to: '/coachee/biblioteca', label: 'Biblioteca', icon: 'biblioteca' },
-      // Quiz/Flashcards/Mapas/Ejercicios/Test de Estilo eran 5 ítems propios acá — ahora
-      // conviven en /coachee/playground como pestañas (ver PlaygroundView.vue). Biblioteca
-      // queda aparte: es material compartido por el coach, no una herramienta de práctica.
-      { to: '/coachee/playground', label: 'Entrenamiento', icon: 'playground' },
+      // Biblioteca (material del coach) y todo el entrenamiento (quiz, flashcards, mapas, rueda
+      // de la vida…) viven juntos en /coachee/aprender como pestañas (ver AprenderView.vue).
+      { to: '/coachee/aprender', label: 'Aprender', icon: 'formacion' },
     ],
   },
   // Perfil y cuenta (documentos, inversión, contraseña) no son parte del "proceso" de

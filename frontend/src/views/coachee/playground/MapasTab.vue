@@ -83,7 +83,12 @@ function cerrar() {
       class="mb-4 text-sm text-[var(--color-muted)] hover:text-[var(--color-ink)] hover:underline"
       @click="cerrar"
     >
-      <NavIcon name="flecha-izquierda" :size="14" class="inline-block align-[-0.15em]" aria-hidden="true" /> Volver a Mapas mentales
+      <NavIcon
+        name="flecha-izquierda"
+        :size="14"
+        class="inline-block align-[-0.15em]"
+        aria-hidden="true"
+      /> Volver a Mapas mentales
     </button>
     <h2 class="mb-3 font-[family-name:var(--font-heading)] text-lg font-semibold">
       {{ mapaAbierto.titulo }}

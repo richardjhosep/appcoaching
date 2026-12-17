@@ -179,9 +179,14 @@ const notasAntiguas = computed(() =>
         </ul>
         <button
           class="mt-3 text-xs text-[var(--color-sage)] hover:underline"
-          @click="router.push({ name: 'coachee-biblioteca' })"
+          @click="router.push({ name: 'coachee-aprender', query: { tab: 'biblioteca' } })"
         >
-          Ir a Biblioteca <NavIcon name="flecha-derecha" :size="14" class="inline-block align-[-0.15em]" aria-hidden="true" />
+          Ir a Biblioteca <NavIcon
+            name="flecha-derecha"
+            :size="14"
+            class="inline-block align-[-0.15em]"
+            aria-hidden="true"
+          />
         </button>
       </SectionCard>
 
@@ -202,7 +207,12 @@ const notasAntiguas = computed(() =>
           class="mt-3 text-xs text-[var(--color-sage)] hover:underline"
           @click="router.push({ name: 'coachee-quiz' })"
         >
-          Ir a Quiz <NavIcon name="flecha-derecha" :size="14" class="inline-block align-[-0.15em]" aria-hidden="true" />
+          Ir a Quiz <NavIcon
+            name="flecha-derecha"
+            :size="14"
+            class="inline-block align-[-0.15em]"
+            aria-hidden="true"
+          />
         </button>
       </SectionCard>
 
@@ -218,7 +228,12 @@ const notasAntiguas = computed(() =>
           class="mt-3 text-xs text-[var(--color-sage)] hover:underline"
           @click="router.push({ name: 'coachee-flashcards' })"
         >
-          Ir a Flashcards <NavIcon name="flecha-derecha" :size="14" class="inline-block align-[-0.15em]" aria-hidden="true" />
+          Ir a Flashcards <NavIcon
+            name="flecha-derecha"
+            :size="14"
+            class="inline-block align-[-0.15em]"
+            aria-hidden="true"
+          />
         </button>
       </SectionCard>
 
@@ -239,7 +254,12 @@ const notasAntiguas = computed(() =>
           class="mt-3 text-xs text-[var(--color-sage)] hover:underline"
           @click="router.push({ name: 'coachee-mapas' })"
         >
-          Ir a Mapas mentales <NavIcon name="flecha-derecha" :size="14" class="inline-block align-[-0.15em]" aria-hidden="true" />
+          Ir a Mapas mentales <NavIcon
+            name="flecha-derecha"
+            :size="14"
+            class="inline-block align-[-0.15em]"
+            aria-hidden="true"
+          />
         </button>
       </SectionCard>
     </template>

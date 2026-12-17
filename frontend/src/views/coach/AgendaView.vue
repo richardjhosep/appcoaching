@@ -414,17 +414,17 @@ async function crearNuevaSesion() {
       </SectionCard>
 
       <div id="agenda-calendario">
-      <WeekCalendar
-        :sesiones="sesiones"
-        mostrar-coachee
-        puede-agendar
-        puede-editar
-        @reagendar="abrirReagendar"
-        @reagendada="onReagendada"
-        @eliminada="onSesionEliminada"
-        @nueva-sesion="abrirNuevaSesion()"
-        @crear-en="abrirNuevaSesion"
-      />
+        <WeekCalendar
+          :sesiones="sesiones"
+          mostrar-coachee
+          puede-agendar
+          puede-editar
+          @reagendar="abrirReagendar"
+          @reagendada="onReagendada"
+          @eliminada="onSesionEliminada"
+          @nueva-sesion="abrirNuevaSesion()"
+          @crear-en="abrirNuevaSesion"
+        />
       </div>
 
       <SectionCard

@@ -738,7 +738,12 @@ const mostrarPrimerosPasos = computed(
             v-if="nadaUrgente"
             class="text-sm text-[var(--color-sage)]"
           >
-            <NavIcon name="check" :size="14" class="inline-block align-[-0.15em]" aria-hidden="true" /> Nada urgente ahora mismo.
+            <NavIcon
+              name="check"
+              :size="14"
+              class="inline-block align-[-0.15em]"
+              aria-hidden="true"
+            /> Nada urgente ahora mismo.
           </p>
           <div
             v-else-if="atencion"
@@ -806,7 +811,12 @@ const mostrarPrimerosPasos = computed(
               to="/coach/negocio"
               class="text-xs text-[var(--color-sage)] hover:underline"
             >
-              Ver detalle completo <NavIcon name="flecha-derecha" :size="14" class="inline-block align-[-0.15em]" aria-hidden="true" />
+              Ver detalle completo <NavIcon
+                name="flecha-derecha"
+                :size="14"
+                class="inline-block align-[-0.15em]"
+                aria-hidden="true"
+              />
             </RouterLink>
           </div>
           <div
@@ -912,7 +922,12 @@ const mostrarPrimerosPasos = computed(
               to="/coach/agenda"
               class="text-xs text-[var(--color-sage)] hover:underline"
             >
-              Ver mi agenda completa <NavIcon name="flecha-derecha" :size="14" class="inline-block align-[-0.15em]" aria-hidden="true" />
+              Ver mi agenda completa <NavIcon
+                name="flecha-derecha"
+                :size="14"
+                class="inline-block align-[-0.15em]"
+                aria-hidden="true"
+              />
             </RouterLink>
           </div>
           <p
@@ -1049,7 +1064,12 @@ const mostrarPrimerosPasos = computed(
               v-if="coacheesAtencion.length === 0"
               class="text-sm text-[var(--color-sage)]"
             >
-              <NavIcon name="check" :size="14" class="inline-block align-[-0.15em]" aria-hidden="true" /> Todo al día — ningún coachee necesita algo de ti ahora mismo.
+              <NavIcon
+                name="check"
+                :size="14"
+                class="inline-block align-[-0.15em]"
+                aria-hidden="true"
+              /> Todo al día — ningún coachee necesita algo de ti ahora mismo.
             </p>
             <!-- Lista plana (sin tarjeta por coachee ni chips con fondo): cada fila es avatar +
                nombre + banderas como texto con un punto de color, y una sola acción como enlace.
@@ -1142,7 +1162,12 @@ const mostrarPrimerosPasos = computed(
               v-if="empresasLegalPendientes.length === 0"
               class="text-sm text-[var(--color-sage)]"
             >
-              <NavIcon name="check" :size="14" class="inline-block align-[-0.15em]" aria-hidden="true" /> Todo al día — sin contratos ni NDA pendientes.
+              <NavIcon
+                name="check"
+                :size="14"
+                class="inline-block align-[-0.15em]"
+                aria-hidden="true"
+              /> Todo al día — sin contratos ni NDA pendientes.
             </p>
             <!-- Mismo lenguaje visual que la lista de coachees: fila plana con ícono, el estado de
                cada documento como texto + punto de color, y la acción como enlace. -->
@@ -1268,7 +1293,12 @@ const mostrarPrimerosPasos = computed(
               v-if="prospectosPorSeguir.length === 0"
               class="text-sm text-[var(--color-sage)]"
             >
-              <NavIcon name="check" :size="14" class="inline-block align-[-0.15em]" aria-hidden="true" /> Ningún prospecto necesita seguimiento ahora mismo.
+              <NavIcon
+                name="check"
+                :size="14"
+                class="inline-block align-[-0.15em]"
+                aria-hidden="true"
+              /> Ningún prospecto necesita seguimiento ahora mismo.
             </p>
             <ul
               v-else

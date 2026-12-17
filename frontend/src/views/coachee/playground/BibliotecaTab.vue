@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import AppShell from '../../components/AppShell.vue'
-import AppModal from '../../components/AppModal.vue'
-import RecursoIcono from '../../components/RecursoIcono.vue'
-import EmptyState from '../../components/EmptyState.vue'
-import SkeletonBlock from '../../components/SkeletonBlock.vue'
-import { getMisCarpetas, type Carpeta } from '../../api/carpetas'
+import AppModal from '../../../components/AppModal.vue'
+import RecursoIcono from '../../../components/RecursoIcono.vue'
+import EmptyState from '../../../components/EmptyState.vue'
+import SkeletonBlock from '../../../components/SkeletonBlock.vue'
+import { getMisCarpetas, type Carpeta } from '../../../api/carpetas'
 import {
   getMisRecursos,
   addAprendizaje,
@@ -15,11 +14,11 @@ import {
   type Recurso,
   type Aprendizaje,
   type CategoriaRecurso,
-} from '../../api/recursos'
-import { ApiError } from '../../api/client'
-import { buildArbol, breadcrumbDe, idsDescendientes } from '../../lib/carpetaArbol'
-import { formatearFechaLimite } from '../../lib/fechaLimite'
-import NavIcon from '../../components/NavIcon.vue'
+} from '../../../api/recursos'
+import { ApiError } from '../../../api/client'
+import { buildArbol, breadcrumbDe, idsDescendientes } from '../../../lib/carpetaArbol'
+import { formatearFechaLimite } from '../../../lib/fechaLimite'
+import NavIcon from '../../../components/NavIcon.vue'
 
 const loading = ref(true)
 const error = ref<string | null>(null)
@@ -171,10 +170,7 @@ async function descargar(r: Recurso) {
 </script>
 
 <template>
-  <AppShell>
-    <h1 class="mb-4 font-[family-name:var(--font-heading)] text-xl font-semibold">
-      Biblioteca de recursos
-    </h1>
+  <div>
     <p
       v-if="error"
       class="mb-3 text-sm text-[var(--color-danger)]"
@@ -539,5 +535,5 @@ async function descargar(r: Recurso) {
         </form>
       </div>
     </AppModal>
-  </AppShell>
+  </div>
 </template>

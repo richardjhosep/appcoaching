@@ -66,21 +66,22 @@ const pasos: Paso[] = [
   {
     numero: 6,
     id: 'biblioteca',
-    titulo: 'Biblioteca',
+    titulo: 'Aprender: Biblioteca',
     descripcion:
-      'El material que tu coach va compartiendo contigo — textos, audios y videos — organizado por carpetas. Al principio puede estar vacía; se va llenando a medida que tu coach comparte contenido pensado para tu proceso.',
+      'En el menú "Aprender", la pestaña Biblioteca reúne el material que tu coach va compartiendo contigo — textos, audios y videos — organizado por carpetas. Al principio puede estar vacía; se va llenando a medida que tu coach comparte contenido pensado para tu proceso.',
     imagen: '/manual/biblioteca.jpg',
   },
   {
     numero: 7,
     id: 'playground',
-    titulo: 'Entrenamiento',
+    titulo: 'Aprender: Práctica',
     descripcion:
-      'Tu espacio para practicar lo que trabajas en sesión: quiz, flashcards, mapas mentales, ejercicios y tu test de estilo. Tu coach publica el contenido y tú lo trabajas a tu ritmo, cuando quieras.',
+      'En el mismo menú "Aprender", la fila Práctica es tu espacio para entrenar lo que trabajas en sesión: quiz, flashcards, mapas mentales, ejercicios, tu rueda de la vida y tu test de estilo. Tu coach publica el contenido y tú lo trabajas a tu ritmo, cuando quieras.',
     bullets: [
       'Quiz y ejercicios: los completas y quedan registrados para que tu coach vea tus respuestas.',
       'Flashcards: son para repasar — no se corrigen ni se califican.',
       'Mapas mentales: los explora tu coach contigo; también tienes tu propio espacio de "Mis mapas" y una pizarra 100% personal.',
+      'Rueda de la vida: puntúas 8 áreas de tu vida de 1 a 10 y ves cómo cambian con el tiempo. Solo tú la ves.',
       'Test de estilo: te ayuda a ti y a tu coach a entender mejor tu forma de trabajar bajo presión.',
     ],
     imagen: '/manual/playground.jpg',
@@ -175,7 +176,9 @@ const pasos: Paso[] = [
 
       <footer class="mt-16 border-t border-[var(--color-line)] pt-6 text-center text-xs text-[var(--color-muted)]">
         <p>© {{ new Date().getFullYear() }} CoachNexus · Gestiona tu práctica. Multiplica tu impacto.</p>
-        <p class="mt-1">Si tienes dudas sobre cómo usar la plataforma, consúltalas directamente con tu coach.</p>
+        <p class="mt-1">
+          Si tienes dudas sobre cómo usar la plataforma, consúltalas directamente con tu coach.
+        </p>
       </footer>
     </main>
   </div>

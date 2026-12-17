@@ -78,24 +78,22 @@ const routes: RouteRecordRaw[] = [
     meta: { roles: ['coachee'] },
   },
   {
-    path: '/coachee/biblioteca',
-    name: 'coachee-biblioteca',
-    component: () => import('../views/coachee/BibliotecaView.vue'),
+    path: '/coachee/aprender',
+    name: 'coachee-aprender',
+    component: () => import('../views/coachee/AprenderView.vue'),
     meta: { roles: ['coachee'] },
   },
-  {
-    path: '/coachee/playground',
-    name: 'coachee-playground',
-    component: () => import('../views/coachee/PlaygroundView.vue'),
-    meta: { roles: ['coachee'] },
-  },
+  // Biblioteca y Entrenamiento se unieron en "Aprender" (pestañas); los enlaces viejos siguen
+  // funcionando — correos, guía y marcadores.
+  { path: '/coachee/biblioteca', redirect: '/coachee/aprender?tab=biblioteca' },
+  { path: '/coachee/playground', redirect: (to) => ({ path: '/coachee/aprender', query: to.query }) },
   // Quiz/Flashcards/Mapas/Ejercicios/Test de Estilo eran 5 rutas propias, consolidadas en
   // /coachee/playground con pestañas — mismo patrón de redirect que el lado coach.
-  { path: '/coachee/quiz', redirect: '/coachee/playground?tab=quiz' },
-  { path: '/coachee/flashcards', redirect: '/coachee/playground?tab=flashcards' },
-  { path: '/coachee/mapas', redirect: '/coachee/playground?tab=mapas' },
-  { path: '/coachee/ejercicios', redirect: '/coachee/playground?tab=ejercicios' },
-  { path: '/coachee/test-estilo', redirect: '/coachee/playground?tab=test-estilo' },
+  { path: '/coachee/quiz', redirect: '/coachee/aprender?tab=quiz' },
+  { path: '/coachee/flashcards', redirect: '/coachee/aprender?tab=flashcards' },
+  { path: '/coachee/mapas', redirect: '/coachee/aprender?tab=mapas' },
+  { path: '/coachee/ejercicios', redirect: '/coachee/aprender?tab=ejercicios' },
+  { path: '/coachee/test-estilo', redirect: '/coachee/aprender?tab=test-estilo' },
   {
     path: '/coachee/ciclos/:cicloId/certificado',
     name: 'coachee-certificado',

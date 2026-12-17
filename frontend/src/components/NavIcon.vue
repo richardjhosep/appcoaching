@@ -45,7 +45,7 @@ withDefaults(defineProps<{ name: string; size?: number }>(), { size: 18 })
       <path d="M6 3h9l4 4v14H6z" /><path d="M9 12h6M9 16h6M9 8h3" />
     </template>
     <template v-else-if="name === 'recursos'">
-      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z" /><path d="M4 19V5.5" />
+      <path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
     </template>
     <template v-else-if="name === 'negocio'">
       <path d="M4 20V10M11 20V4M18 20v-7" />
@@ -105,7 +105,19 @@ withDefaults(defineProps<{ name: string; size?: number }>(), { size: 18 })
       <path d="M4 17l5-5 4 4 7-8" /><path d="M15 8h5v5" />
     </template>
     <template v-else-if="name === 'biblioteca'">
-      <path d="M4 4.5v15l4-2 4 2 4-2 4 2v-15l-4-2-4 2-4-2z" />
+      <path d="M4 21h16" /><rect
+        x="4.5"
+        y="4"
+        width="4"
+        height="17"
+        rx="1"
+      /><rect
+        x="10.5"
+        y="7"
+        width="4"
+        height="14"
+        rx="1"
+      /><path d="M17 21 15.8 6.2l3.9-.7L21 21" />
     </template>
     <template v-else-if="name === 'prospectos'">
       <path d="M4 4h16l-6 8v6l-4 2v-8z" />
@@ -171,6 +183,17 @@ withDefaults(defineProps<{ name: string; size?: number }>(), { size: 18 })
         r="2"
       /><path d="M6 16.5a2.5 2.5 0 0 1 5 0M13 10h5M13 14h3" />
     </template>
+    <template v-else-if="name === 'rueda'">
+      <circle
+        cx="12"
+        cy="12"
+        r="9"
+      /><circle
+        cx="12"
+        cy="12"
+        r="2"
+      /><path d="M12 3v7M12 14v7M3 12h7M14 12h7M5.6 5.6l4.9 4.9M13.5 13.5l4.9 4.9M18.4 5.6l-4.9 4.9M10.5 13.5l-4.9 4.9" />
+    </template>
     <template v-else-if="name === 'objetivo'">
       <circle
         cx="12"
@@ -229,13 +252,7 @@ withDefaults(defineProps<{ name: string; size?: number }>(), { size: 18 })
       />
     </template>
     <template v-else-if="name === 'pizarra'">
-      <rect
-        x="3"
-        y="4"
-        width="18"
-        height="13"
-        rx="1.5"
-      /><path d="M8 21h8M12 17v4" />
+      <path d="M5 4h14v10l-6 6H5z" /><path d="M19 14h-6v6" /><path d="M8.5 9h7M8.5 12.5h4" />
     </template>
     <template v-else-if="name === 'mapa'">
       <circle
@@ -274,10 +291,22 @@ withDefaults(defineProps<{ name: string; size?: number }>(), { size: 18 })
       />
     </template>
     <template v-else-if="name === 'estilo'">
-      <path d="M4 12h16M4 12l4-4M4 12l4 4M20 12l-4-4M20 12l-4 4" /><circle
-        cx="12"
-        cy="12"
-        r="1.8"
+      <path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z" /><circle
+        cx="7.5"
+        cy="11"
+        r="1"
+        fill="currentColor"
+        stroke="none"
+      /><circle
+        cx="10"
+        cy="7"
+        r="1"
+        fill="currentColor"
+        stroke="none"
+      /><circle
+        cx="14.5"
+        cy="7"
+        r="1"
         fill="currentColor"
         stroke="none"
       />
