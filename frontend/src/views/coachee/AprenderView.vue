@@ -91,8 +91,6 @@ const { tolerar, recargar } = useCarga(async () => {
 })
 onMounted(recargar)
 
-// Dos filas: "Material" es lo que el coach comparte; "Práctica" es lo que el coachee trabaja.
-// Comparten la pestaña activa: la fila que no la contiene simplemente no marca ninguna.
 const SINGULAR_PLURAL: Record<TabKey, [string, string]> = {
   biblioteca: ['recurso', 'recursos'],
   quiz: ['quiz', 'quizzes'],
@@ -112,8 +110,6 @@ const conDetalle = computed(() =>
     return { ...t, detalle: n ? `${n} ${n === 1 ? uno : varios}` : null }
   }),
 )
-const tabsMaterial = computed(() => conDetalle.value.filter((t) => t.key === 'biblioteca'))
-const tabsPractica = computed(() => conDetalle.value.filter((t) => t.key !== 'biblioteca'))
 </script>
 
 <template>
@@ -125,22 +121,12 @@ const tabsPractica = computed(() => conDetalle.value.filter((t) => t.key !== 'bi
       Todo tu material y tu práctica en un solo lugar: lo que tu coach comparte contigo y lo que entrenas por tu cuenta.
     </p>
 
-    <div class="mb-6 grid gap-4 lg:grid-cols-[14rem_1fr]">
-      <AprenderNav
-        titulo="Material"
-        :items="tabsMaterial"
-        :model-value="activeTab"
-        columnas="grid-cols-1"
-        @update:model-value="irATab"
-      />
-      <AprenderNav
-        titulo="Práctica"
-        :items="tabsPractica"
-        :model-value="activeTab"
-        columnas="grid-cols-2 sm:grid-cols-4"
-        @update:model-value="irATab"
-      />
-    </div>
+    <AprenderNav
+      class="mb-6"
+      :items="conDetalle"
+      :model-value="activeTab"
+      @update:model-value="irATab"
+    />
 
     <BibliotecaTab v-if="activeTab === 'biblioteca'" />
     <QuizTab v-else-if="activeTab === 'quiz'" />

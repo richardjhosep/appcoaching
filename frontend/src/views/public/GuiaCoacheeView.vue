@@ -68,7 +68,7 @@ const pasos: Paso[] = [
     id: 'biblioteca',
     titulo: 'Aprender: Biblioteca',
     descripcion:
-      'En el menú "Aprender", la pestaña Biblioteca reúne el material que tu coach va compartiendo contigo — textos, audios y videos — organizado por carpetas. Al principio puede estar vacía; se va llenando a medida que tu coach comparte contenido pensado para tu proceso.',
+      'En el menú "Aprender", la tarjeta Biblioteca reúne el material que tu coach va compartiendo contigo — textos, audios y videos — organizado por carpetas. Al principio puede estar vacía; se va llenando a medida que tu coach comparte contenido pensado para tu proceso.',
     imagen: '/manual/biblioteca.jpg',
   },
   {
@@ -76,7 +76,7 @@ const pasos: Paso[] = [
     id: 'playground',
     titulo: 'Aprender: Práctica',
     descripcion:
-      'En el mismo menú "Aprender", la fila Práctica es tu espacio para entrenar lo que trabajas en sesión: quiz, flashcards, mapas mentales, ejercicios, tu rueda de la vida y tu test de estilo. Tu coach publica el contenido y tú lo trabajas a tu ritmo, cuando quieras.',
+      'En el mismo menú "Aprender", el resto de las tarjetas es tu espacio para entrenar lo que trabajas en sesión: quiz, flashcards, mapas mentales, ejercicios, tu rueda de la vida y tu test de estilo. Tu coach publica el contenido y tú lo trabajas a tu ritmo, cuando quieras.',
     bullets: [
       'Quiz y ejercicios: los completas y quedan registrados para que tu coach vea tus respuestas.',
       'Flashcards: son para repasar — no se corrigen ni se califican.',

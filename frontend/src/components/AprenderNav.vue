@@ -12,20 +12,23 @@ export interface ItemAprender<K> {
   detalle?: string | null
 }
 
-defineProps<{ titulo: string; items: ItemAprender<T>[]; modelValue: T; columnas?: string }>()
+defineProps<{ titulo?: string; items: ItemAprender<T>[]; modelValue: T; columnas?: string }>()
 defineEmits<{ 'update:modelValue': [T] }>()
 </script>
 
 <template>
   <section>
-    <h2 class="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)]">
+    <h2
+      v-if="titulo"
+      class="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)]"
+    >
       {{ titulo }}
     </h2>
     <div
       role="tablist"
-      :aria-label="titulo"
+      :aria-label="titulo ?? 'Secciones de Aprender'"
       class="grid gap-2"
-      :class="columnas ?? 'grid-cols-2 sm:grid-cols-4'"
+      :class="columnas ?? 'grid-cols-2 lg:grid-cols-3'"
     >
       <button
         v-for="i in items"

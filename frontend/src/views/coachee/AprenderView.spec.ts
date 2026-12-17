@@ -180,8 +180,9 @@ describe('AprenderView', () => {
     const wrapper = mount(AprenderView, { global: { plugins: [router], stubs } })
     await flushPromises()
 
-    // Dos filas (Material y Práctica) comparten una sola pestaña activa.
-    expect(wrapper.findAll('[role="tablist"]')).toHaveLength(2)
+    // Una sola cuadrícula con las 9 secciones.
+    expect(wrapper.findAll('[role="tablist"]')).toHaveLength(1)
+    expect(wrapper.findAll('[role="tab"]')).toHaveLength(9)
     const seleccionadas = wrapper.findAll('[role="tab"][aria-selected="true"]')
     expect(seleccionadas).toHaveLength(1)
     expect(seleccionadas[0].text()).toContain('Biblioteca')

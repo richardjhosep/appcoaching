@@ -2797,3 +2797,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Íconos revisados con hoja de muestra: rehechos biblioteca (libros), recursos (carpeta), pizarra (nota), estilo (paleta); nuevo `rueda`; menú usa `formacion` para Aprender.
 - [ ] Pendiente: recapturar `frontend/public/manual/biblioteca.jpg` y `playground.jpg` (muestran la versión anterior).
 - [x] Aprender: navegación rediseñada como tarjetas (AprenderNav) en vez de dos barras de pestañas; detalle solo cuando hay conteo, sin "0".
+- [x] Aprender: una sola cuadrícula 3×3 sin separar Material/Práctica.
