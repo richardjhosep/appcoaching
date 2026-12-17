@@ -125,7 +125,9 @@ const fecha = (iso: string) => new Date(iso).toLocaleDateString('es-CL', { day: 
                 class="flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs"
                 :class="borrador(r.id).nivel === n
                   ? 'border-[var(--color-primary)] bg-[var(--color-primary)]/10 font-medium'
-                  : 'border-[var(--color-line)]'"
+                  : r.ultima?.nivel === n
+                    ? 'border-dashed border-[var(--color-bronze)]'
+                    : 'border-[var(--color-line)]'"
               >
                 <input
                   v-model="borrador(r.id).nivel"
@@ -135,10 +137,17 @@ const fecha = (iso: string) => new Date(iso).toLocaleDateString('es-CL', { day: 
                   :value="n"
                 >
                 {{ n }} · {{ descriptor.niveles[n] }}
+                <span
+                  v-if="r.ultima?.nivel === n && borrador(r.id).nivel !== n"
+                  class="text-[var(--color-bronze)]"
+                >(última)</span>
               </label>
             </div>
           </fieldset>
-          <label class="mt-2 block text-xs">
+          <label
+            v-if="borrador(r.id).nivel !== null"
+            class="mt-2 block text-xs"
+          >
             Comentario (opcional)
             <input
               v-model="borrador(r.id).comentario"

@@ -48,6 +48,17 @@ describe('MiCargoTab', () => {
     expect(texto).toContain('Última: 3/5')
   })
 
+  it('marca la última autoevaluación y muestra el comentario solo al elegir un nivel', async () => {
+    vi.mocked(getMiDescriptor).mockResolvedValue(descriptor)
+    const wrapper = mount(MiCargoTab)
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('(última)')
+    expect(wrapper.findAll('input[type="text"]')).toHaveLength(0)
+    await wrapper.findAll('input[type="radio"]')[0].setValue(true)
+    expect(wrapper.findAll('input[type="text"]')).toHaveLength(1)
+  })
+
   it('keeps the save button disabled until a nivel is chosen, then records it and clears the form', async () => {
     vi.mocked(getMiDescriptor).mockResolvedValue(descriptor)
     vi.mocked(autoevaluarResponsabilidad).mockResolvedValue({

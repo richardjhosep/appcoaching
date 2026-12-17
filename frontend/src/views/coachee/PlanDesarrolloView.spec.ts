@@ -13,12 +13,12 @@ vi.mock('../../api/competencias', async () => {
 })
 vi.mock('../../api/ciclos', async () => {
   const actual = await vi.importActual<typeof import('../../api/ciclos')>('../../api/ciclos')
-  return { ...actual, getMiCicloActual: vi.fn() }
+  return { ...actual, getMiCicloActual: vi.fn(), getMisCiclos: vi.fn() }
 })
 
 import { getOwnPlan } from '../../api/planesDesarrollo'
 import { listCompetenciasParaMiPlan } from '../../api/competencias'
-import { getMiCicloActual } from '../../api/ciclos'
+import { getMiCicloActual, getMisCiclos } from '../../api/ciclos'
 
 const stubs = {
   CicloStepper: true,
@@ -33,6 +33,7 @@ describe('PlanDesarrolloView (coachee)', () => {
     vi.mocked(getOwnPlan).mockResolvedValue({ id: 'p1', estado: 'sin_enviar', updatedAt: '2026-01-01T00:00:00.000Z', competencia: null } as never)
     vi.mocked(listCompetenciasParaMiPlan).mockResolvedValue([])
     vi.mocked(getMiCicloActual).mockResolvedValue(null)
+    vi.mocked(getMisCiclos).mockResolvedValue([])
   })
 
   it('renders the sections as an accessible tablist and switches between them', async () => {
@@ -48,6 +49,22 @@ describe('PlanDesarrolloView (coachee)', () => {
     await tabs[1].trigger('click')
     expect(wrapper.find('[data-test="habito"]').exists()).toBe(true)
     expect(wrapper.findAll('[role="tab"]')[1].attributes('aria-selected')).toBe('true')
+  })
+
+  it('con el ciclo ya cerrado avisa dónde están el certificado y la retroalimentación', async () => {
+    vi.mocked(getMisCiclos).mockResolvedValue([{ id: 'c1', fechaCierre: '2026-12-17T12:00:00.000Z' } as never])
+    const wrapper = mount(PlanDesarrolloView, { global: { stubs: { ...stubs, RouterLink: { template: '<a><slot /></a>' } } } })
+    await flushPromises()
+    expect(wrapper.text()).toContain('Tu proceso terminó')
+    expect(wrapper.text()).toContain('Progreso')
+  })
+
+  it('con un ciclo abierto no muestra ese aviso', async () => {
+    vi.mocked(getMiCicloActual).mockResolvedValue({ id: 'c2', fechaCierre: null } as never)
+    vi.mocked(getMisCiclos).mockResolvedValue([{ id: 'c1', fechaCierre: '2026-01-01T12:00:00.000Z' } as never])
+    const wrapper = mount(PlanDesarrolloView, { global: { stubs } })
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('Tu proceso terminó')
   })
 
   it('shows an error state with retry when the plan fails to load', async () => {

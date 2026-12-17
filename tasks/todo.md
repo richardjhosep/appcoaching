@@ -2805,3 +2805,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Revisión coachee completa: corregido texto 'empezaremos a dibujar' (regresión v-if), botón del plan según estado y etapa 'Plan aprobado'. Datos de ejemplo de Richard completos (real + clon).
 - [x] Aprender: buscador en Biblioteca, icono propio y fecha en Mis mapas, tarjetas sin cortes en móvil.
 - [x] Mi cuenta: iconos distintos por tarjeta y 'Sin monto en este período' en vez de $0; certificado verificado con ciclo cerrado en la copia.
+- [x] Plan: aviso con enlace al certificado si el ciclo cerró; Mi cargo: última marcada y comentario al elegir nivel; portada móvil en 2 columnas.
