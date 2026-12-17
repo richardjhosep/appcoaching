@@ -483,6 +483,7 @@ function formatFecha(fecha: string): string {
           </SectionCard>
 
           <SectionCard
+            class="col-span-2"
             title="Apuntes recientes"
             icon="diario"
           >
@@ -496,23 +497,37 @@ function formatFecha(fecha: string): string {
               v-else
               class="space-y-2"
             >
+              <!-- Color por origen: bronce = diario propio, verde = nota de lectura de la Biblioteca. -->
               <li
                 v-for="(apunte, i) in resumen!.apuntesRecientes"
                 :key="i"
-                class="text-sm"
+                class="flex gap-3 rounded-xl border-l-4 p-3"
+                :class="apunte.origenLabel
+                  ? 'border-[var(--color-sage)] bg-[var(--color-sage)]/10'
+                  : 'border-[var(--color-bronze)] bg-[var(--color-bronze)]/10'"
               >
-                <p class="line-clamp-2 whitespace-pre-line text-[var(--color-ink)]/80">
-                  {{ apunte.contenido }}
-                </p>
-                <p class="text-xs text-[var(--color-muted)]">
-                  {{ formatFecha(apunte.fecha) }}
-                  <template v-if="apunte.origenLabel">
-                    · {{ apunte.origenLabel }}
-                  </template>
-                  <template v-else>
-                    · Diario
-                  </template>
-                </p>
+                <span
+                  class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white"
+                  :class="apunte.origenLabel ? 'text-[var(--color-sage)]' : 'text-[var(--color-bronze)]'"
+                >
+                  <NavIcon
+                    :name="apunte.origenLabel ? 'biblioteca' : 'diario'"
+                    :size="16"
+                    aria-hidden="true"
+                  />
+                </span>
+                <div class="min-w-0">
+                  <p class="line-clamp-3 whitespace-pre-line text-sm text-[var(--color-ink)]/85">
+                    {{ apunte.contenido }}
+                  </p>
+                  <p class="mt-1 truncate text-xs text-[var(--color-muted)]">
+                    <span
+                      class="font-medium"
+                      :class="apunte.origenLabel ? 'text-[var(--color-sage)]' : 'text-[var(--color-bronze)]'"
+                    >{{ apunte.origenLabel || 'Diario' }}</span>
+                    · {{ formatFecha(apunte.fecha) }}
+                  </p>
+                </div>
               </li>
             </ul>
           </SectionCard>

@@ -2807,3 +2807,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Mi cuenta: iconos distintos por tarjeta y 'Sin monto en este período' en vez de $0; certificado verificado con ciclo cerrado en la copia.
 - [x] Plan: aviso con enlace al certificado si el ciclo cerró; Mi cargo: última marcada y comentario al elegir nivel; portada móvil en 2 columnas.
 - [x] Formación: 4 tarjetas -> un mosaico 2x2, formulario de materiales plegado; Plan sin estado vacío redundante con ciclo cerrado.
+- [x] Apuntes recientes: filas con color por origen (diario bronce / lectura verde), ícono y tarjeta más ancha.
