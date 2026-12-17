@@ -426,6 +426,93 @@ export class EmailService {
     });
   }
 
+  async sendRecordatorioCompromisos(options: {
+    to: string;
+    nombreCoachee: string;
+    compromisos: string[];
+    verUrl: string;
+  }): Promise<void> {
+    const subject = '¿Cómo vas con tus compromisos?';
+    const nombre = escapeHtml(options.nombreCoachee);
+    const lista = `<ul style="margin:0 0 16px;padding-left:20px;font-size:15px;line-height:1.6;">${options.compromisos.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}</ul>`;
+    const lineas = ['', ...options.compromisos.map((c) => `- ${c}`)];
+    const body = `
+      <h1 style="margin:0 0 16px;font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:24px;color:#121212;">¿Cómo vas con lo que te propusiste?</h1>
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">Hola ${nombre}, hace unos días anotaste estos compromisos. ¿Cómo van? Si ya lo lograste, márcalo como cumplido; si no, no pasa nada: puedes retomarlo en tu próxima sesión.</p>
+      ${lista}
+      ${renderButton(options.verUrl, 'Ver mis compromisos')}
+      ${renderFallbackLink(options.verUrl)}
+    `;
+    const text = [
+      '¿Cómo vas con lo que te propusiste?',
+      '',
+      `Hola ${options.nombreCoachee}, hace unos días anotaste estos compromisos. ¿Cómo van? Si ya lo lograste, márcalo como cumplido; si no, no pasa nada: puedes retomarlo en tu próxima sesión.`,
+      ...lineas,
+      '',
+      `Ver mis compromisos: ${options.verUrl}`,
+      '',
+      'Este es un mensaje automático enviado desde una casilla no-reply — por favor no respondas a este correo.',
+    ].join('\n');
+
+    await this.send({
+      to: options.to,
+      subject,
+      html: renderEmailLayout(body),
+      text,
+    });
+  }
+
+  async sendResumenSemanal(options: {
+    to: string;
+    nombreCoachee: string;
+    proximaSesion: string | null;
+    compromisosAbiertos: string[];
+    verUrl: string;
+  }): Promise<void> {
+    const subject = 'Tu semana en CoachNexus';
+    const nombre = escapeHtml(options.nombreCoachee);
+    const proxima = options.proximaSesion
+      ? `tu próxima sesión es ${escapeHtml(options.proximaSesion)}.`
+      : 'aún no tienes una sesión agendada; puedes pedir una desde la plataforma.';
+    const proximaTexto = options.proximaSesion
+      ? `tu próxima sesión es ${options.proximaSesion}.`
+      : 'aún no tienes una sesión agendada; puedes pedir una desde la plataforma.';
+    const abiertos = options.compromisosAbiertos.length
+      ? 'Estos son tus compromisos abiertos:'
+      : '¡Sin compromisos pendientes! Esta semana puedes anotar cómo te sientes en tu portada.';
+    const abiertosTexto = abiertos;
+    const lista = options.compromisosAbiertos.length
+      ? `<ul style="margin:0 0 16px;padding-left:20px;font-size:15px;line-height:1.6;">${options.compromisosAbiertos.map((c) => `<li>${escapeHtml(c)}</li>`).join('')}</ul>`
+      : '';
+    const lineas = options.compromisosAbiertos.length
+      ? ['', ...options.compromisosAbiertos.map((c) => `- ${c}`)]
+      : [];
+    const body = `
+      <h1 style="margin:0 0 16px;font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:24px;color:#121212;">Tu semana de coaching</h1>
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">Hola ${nombre}, ${proxima} ${abiertos}</p>
+      ${lista}
+      ${renderButton(options.verUrl, 'Abrir mi portada')}
+      ${renderFallbackLink(options.verUrl)}
+    `;
+    const text = [
+      'Tu semana de coaching',
+      '',
+      `Hola ${options.nombreCoachee}, ${proximaTexto} ${abiertosTexto}`,
+      ...lineas,
+      '',
+      `Abrir mi portada: ${options.verUrl}`,
+      '',
+      'Este es un mensaje automático enviado desde una casilla no-reply — por favor no respondas a este correo.',
+    ].join('\n');
+
+    await this.send({
+      to: options.to,
+      subject,
+      html: renderEmailLayout(body),
+      text,
+    });
+  }
+
   async sendRecordatorioLogro(options: {
     to: string;
     nombreCoachee: string;

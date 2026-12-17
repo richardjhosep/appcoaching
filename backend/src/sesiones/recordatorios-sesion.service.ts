@@ -12,6 +12,8 @@ import { Coachee } from '../coachees/entities/coachee.entity';
 import { NotificacionesService } from '../notificaciones/notificaciones.service';
 import { TipoNotificacion } from '../notificaciones/enums/tipo-notificacion.enum';
 import { EmailService } from '../email/email.service';
+import { ConfiguracionService } from '../configuracion/configuracion.service';
+import { AVISO_RECORDATORIO_SESION } from '../configuracion/configuracion.seed-data';
 
 const HORAS_DE_ANTICIPACION = 24;
 const CADA_MS = 60 * 60 * 1000;
@@ -46,6 +48,7 @@ export class RecordatoriosSesionService
     private readonly notificaciones: NotificacionesService,
     private readonly email: EmailService,
     private readonly config: ConfigService,
+    private readonly configuracion: ConfiguracionService,
   ) {}
 
   onModuleInit(): void {
@@ -63,6 +66,9 @@ export class RecordatoriosSesionService
   /** Devuelve cuántos recordatorios envió. Nunca lanza: un fallo no debe tumbar el proceso. */
   async ejecutar(ahora: Date = new Date()): Promise<number> {
     try {
+      if (!(await this.configuracion.avisoActivo(AVISO_RECORDATORIO_SESION))) {
+        return 0;
+      }
       const hasta = new Date(
         ahora.getTime() + HORAS_DE_ANTICIPACION * 3_600_000,
       );

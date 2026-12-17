@@ -10,6 +10,7 @@ import { CompromisoCoachee } from './entities/compromiso-coachee.entity';
 import { CompromisosService } from './compromisos.service';
 import { CompromisosController } from './compromisos.controller';
 import { RecordatoriosSesionService } from './recordatorios-sesion.service';
+import { AvisosSemanalesService } from './avisos-semanales.service';
 import { Coachee } from '../coachees/entities/coachee.entity';
 import { CicloCoaching } from '../ciclos/entities/ciclo-coaching.entity';
 import { SesionesService } from './sesiones.service';
@@ -25,6 +26,7 @@ import { CoacheesModule } from '../coachees/coachees.module';
 import { UsersModule } from '../users/users.module';
 import { NotificacionesModule } from '../notificaciones/notificaciones.module';
 import { EmailModule } from '../email/email.module';
+import { ConfiguracionModule } from '../configuracion/configuracion.module';
 
 @Module({
   imports: [
@@ -43,12 +45,14 @@ import { EmailModule } from '../email/email.module';
     UsersModule,
     NotificacionesModule,
     EmailModule,
+    ConfiguracionModule,
   ],
   providers: [
     SesionesService,
     PostSesionesService,
     CompromisosService,
     RecordatoriosSesionService,
+    AvisosSemanalesService,
     SolicitudesReagendamientoService,
     DisponibilidadService,
     SolicitudesSesionService,

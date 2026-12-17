@@ -2783,3 +2783,10 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Textos de Sesiones con voz de acompañamiento.
 - [ ] Menú reducido: NO se hizo — ya tiene 9 ítems en 4 grupos y en móvil hay barra inferior; recortar más oculta secciones útiles.
 - Límite conocido: si el coachee reescribe la redacción de un compromiso ya cumplido, vuelve a quedar abierto (se identifica por texto).
+
+## Ronda 3 — interruptores, avisos semanales, rueda de la vida (2026-12-17)
+- [x] Grupo `AVISOS_AUTOMATICOS` en `parametros_configuracion` (nace APAGADO): recordatorio_sesion, recordatorio_compromisos, resumen_semanal; `ConfiguracionService.avisoActivo`; panel de interruptores en Configuración.
+- [x] `RecordatoriosSesionService` condicionado al interruptor; nuevo `AvisosSemanalesService` (compromisos abiertos >7 días, resumen los lunes 08:00 Chile), idempotente con `ultimo_*_en`.
+- [x] Pestaña "Rueda de la vida" en Entrenamiento (radar ECharts, historial, comparación con la anterior), privada del coachee.
+- [x] Coachee de prueba Richard Muñoz (jefe de proyectos) con plan, descriptor, sesiones, compromisos, check-ins y rueda.
+- [ ] Pendiente: check-in visible al coach (requiere consentimiento del coachee; sin decidir).

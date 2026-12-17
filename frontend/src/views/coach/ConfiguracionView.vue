@@ -4,6 +4,7 @@ import AppShell from '../../components/AppShell.vue'
 import AppModal from '../../components/AppModal.vue'
 import IconButton from '../../components/IconButton.vue'
 import StatusToggle from '../../components/StatusToggle.vue'
+import AvisosAutomaticosPanel from '../../components/AvisosAutomaticosPanel.vue'
 import SectionCard from '../../components/SectionCard.vue'
 import SkeletonBlock from '../../components/SkeletonBlock.vue'
 import ErrorState from '../../components/ErrorState.vue'
@@ -36,10 +37,29 @@ onMounted(recargar)
 // Un grupo puede ser un "índice" (su valor apunta a otro grupo, como RETROALIMENTACION_BLOQUES)
 // o una hoja con los propios parámetros — se listan juntos, agrupados, en el orden en que
 // aparecen por primera vez (mismo orden clave ASC que ya trae el backend).
-const grupos = computed(() => [...new Set(parametros.value.map((p) => p.grupo))])
+// Los avisos automáticos tienen su propio panel (interruptores): no se repiten en la lista genérica.
+const GRUPO_AVISOS = 'AVISOS_AUTOMATICOS'
+const avisos = computed(() => parametros.value.filter((p) => p.grupo === GRUPO_AVISOS))
+const catalogo = computed(() => parametros.value.filter((p) => p.grupo !== GRUPO_AVISOS))
+const guardandoAviso = ref<string | null>(null)
+
+async function cambiarAviso(aviso: ParametroConfiguracion) {
+  guardandoAviso.value = aviso.id
+  try {
+    await actualizarParametro(aviso.id, { estado: !aviso.estado })
+    await recargar()
+    await notifySuccess(aviso.estado ? 'Aviso apagado' : 'Aviso encendido')
+  } catch (err) {
+    await notifyError('No se pudo cambiar el aviso', err instanceof ApiError ? err.message : 'Ocurrió un error inesperado.')
+  } finally {
+    guardandoAviso.value = null
+  }
+}
+
+const grupos = computed(() => [...new Set(catalogo.value.map((p) => p.grupo))])
 
 const filtrados = computed(() =>
-  filtroGrupo.value ? parametros.value.filter((p) => p.grupo === filtroGrupo.value) : parametros.value,
+  filtroGrupo.value ? catalogo.value.filter((p) => p.grupo === filtroGrupo.value) : catalogo.value,
 )
 
 const agrupados = computed(() => {
@@ -191,6 +211,13 @@ async function eliminar(parametro: ParametroConfiguracion) {
       v-else
       class="space-y-4"
     >
+      <AvisosAutomaticosPanel
+        v-if="avisos.length"
+        :avisos="avisos"
+        :guardando="guardandoAviso"
+        @cambiar="cambiarAviso"
+      />
+
       <div class="flex flex-wrap items-center gap-2">
         <select
           v-model="filtroGrupo"

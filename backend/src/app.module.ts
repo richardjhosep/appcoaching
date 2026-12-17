@@ -20,6 +20,7 @@ import { CompetenciasModule } from './competencias/competencias.module';
 import { PlanesDesarrolloModule } from './planes-desarrollo/planes-desarrollo.module';
 import { SeguimientoModule } from './seguimiento/seguimiento.module';
 import { CheckinsModule } from './checkins/checkins.module';
+import { RuedaVidaModule } from './rueda-vida/rueda-vida.module';
 import { RecursosModule } from './recursos/recursos.module';
 import { CiclosModule } from './ciclos/ciclos.module';
 import { NegocioModule } from './negocio/negocio.module';
@@ -84,6 +85,7 @@ import { ProspectosModule } from './prospectos/prospectos.module';
     PlanesDesarrolloModule,
     SeguimientoModule,
     CheckinsModule,
+    RuedaVidaModule,
     RecursosModule,
     CiclosModule,
     NegocioModule,

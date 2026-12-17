@@ -18,3 +18,7 @@ En el análisis de "app atractiva" dije que faltaba feedback al guardar y que lo
 
 ## Jobs en el proceso, sin dependencia nueva (2026-12-17)
 Para recordatorios no hizo falta `@nestjs/schedule`: un `setInterval` (con `unref`) en un servicio + una columna "enviado_en" para idempotencia. Se desactiva con `NODE_ENV=test`. Marcar la fila ANTES de enviar el correo evita reenvíos cada hora si el SMTP falla.
+
+- **Un correo = un rol.** Antes de crear un usuario "como coachee" con el correo del propio coach, comprobar `users` por email: ya existía como coach. Usar alias `+coachee` (llega al mismo buzón) y decirlo.
+- **Todo aviso automático nuevo nace apagado y detrás de un interruptor en Configuración**; desplegar un job que escribe a usuarios reales sin interruptor ya notificó a dos coachees.
+- **Finder "* 2"**: antes de borrar, mirar si están vacíos (`find -empty`); los directorios duplicados eran vacíos, no copias.

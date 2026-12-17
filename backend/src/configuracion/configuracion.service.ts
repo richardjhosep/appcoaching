@@ -10,7 +10,10 @@ import { QueryFailedError, Repository } from 'typeorm';
 import { ParametroConfiguracion } from './entities/parametro-configuracion.entity';
 import { CreateParametroDto } from './dto/create-parametro.dto';
 import { UpdateParametroDto } from './dto/update-parametro.dto';
-import { PARAMETROS_SEED } from './configuracion.seed-data';
+import {
+  GRUPO_AVISOS_AUTOMATICOS,
+  PARAMETROS_SEED,
+} from './configuracion.seed-data';
 import { assignDefined } from '../common/assign-defined.util';
 
 export interface PreguntaRetroalimentacion {
@@ -94,6 +97,22 @@ export class ConfiguracionService implements OnApplicationBootstrap {
       GRUPO_SATISFACCION_CATEGORIAS,
     );
     return categorias.map((c) => c.valor);
+  }
+
+  /**
+   * ¿Está encendido este aviso automático? Si la fila no existe (base sin sembrar) o falla la
+   * lectura, responde que NO: ante la duda, un coachee nunca recibe un aviso que nadie encendió.
+   */
+  async avisoActivo(clave: string): Promise<boolean> {
+    try {
+      const fila = await this.parametros.findOne({
+        where: { grupo: GRUPO_AVISOS_AUTOMATICOS, clave },
+      });
+      return fila?.estado === true;
+    } catch (error) {
+      this.logger.warn(`No se pudo leer el aviso "${clave}": ${String(error)}`);
+      return false;
+    }
   }
 
   async crear(dto: CreateParametroDto): Promise<ParametroConfiguracion> {

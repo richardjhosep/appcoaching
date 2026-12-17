@@ -8,5 +8,6 @@ import { ConfiguracionController } from './configuracion.controller';
   imports: [TypeOrmModule.forFeature([ParametroConfiguracion])],
   providers: [ConfiguracionService],
   controllers: [ConfiguracionController],
+  exports: [ConfiguracionService],
 })
 export class ConfiguracionModule {}

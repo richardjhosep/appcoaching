@@ -27,7 +27,36 @@ const GRUPO_SATISFACCION_CATEGORIAS = 'SATISFACCION_CATEGORIAS';
 // igual que las categorías de satisfacción.
 const GRUPO_FUENTES_PROSPECTO = 'FUENTES_PROSPECTO';
 
+// Avisos automáticos a los coachees (correo + campana). Cada fila es un interruptor: `estado`
+// activa o apaga el aviso y `valor` es la descripción que ve el coach. Nacen APAGADOS a propósito:
+// nada le llega a un coachee hasta que el administrador lo encienda desde Configuración.
+export const GRUPO_AVISOS_AUTOMATICOS = 'AVISOS_AUTOMATICOS';
+export const AVISO_RECORDATORIO_SESION = 'recordatorio_sesion';
+export const AVISO_RECORDATORIO_COMPROMISOS = 'recordatorio_compromisos';
+export const AVISO_RESUMEN_SEMANAL = 'resumen_semanal';
+
 export const PARAMETROS_SEED: ParametroSeed[] = [
+  {
+    grupo: GRUPO_AVISOS_AUTOMATICOS,
+    clave: AVISO_RECORDATORIO_SESION,
+    valor:
+      'Recordatorio de sesión: avisa al coachee cuando le faltan menos de 24 horas.',
+    estado: false,
+  },
+  {
+    grupo: GRUPO_AVISOS_AUTOMATICOS,
+    clave: AVISO_RECORDATORIO_COMPROMISOS,
+    valor:
+      'Recordatorio de compromisos: pregunta por los compromisos abiertos hace más de 7 días (máximo uno por semana).',
+    estado: false,
+  },
+  {
+    grupo: GRUPO_AVISOS_AUTOMATICOS,
+    clave: AVISO_RESUMEN_SEMANAL,
+    valor:
+      'Resumen semanal: un correo los lunes con la próxima sesión y los compromisos abiertos.',
+    estado: false,
+  },
   {
     grupo: 'RETROALIMENTACION_BLOQUES',
     clave: '1',

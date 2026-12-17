@@ -8,6 +8,7 @@ import { Sesion } from './entities/sesion.entity';
 import { Coachee } from '../coachees/entities/coachee.entity';
 import { NotificacionesService } from '../notificaciones/notificaciones.service';
 import { EmailService } from '../email/email.service';
+import { ConfiguracionService } from '../configuracion/configuracion.service';
 
 describe('cuandoEsSesion', () => {
   // 15-dic-2026 es verano en Chile: UTC-3.
@@ -30,6 +31,7 @@ describe('RecordatoriosSesionService', () => {
   let coachees: { findOne: jest.Mock };
   let notificaciones: { crear: jest.Mock };
   let email: { sendRecordatorioSesionProxima: jest.Mock };
+  let configuracion: { avisoActivo: jest.Mock };
   let service: RecordatoriosSesionService;
 
   beforeEach(() => {
@@ -55,12 +57,14 @@ describe('RecordatoriosSesionService', () => {
     email = {
       sendRecordatorioSesionProxima: jest.fn().mockResolvedValue(undefined),
     };
+    configuracion = { avisoActivo: jest.fn().mockResolvedValue(true) };
     service = new RecordatoriosSesionService(
       sesiones as unknown as Repository<Sesion>,
       coachees as unknown as Repository<Coachee>,
       notificaciones as unknown as NotificacionesService,
       email as unknown as EmailService,
       { get: () => 'https://app.test' } as unknown as ConfigService,
+      configuracion as unknown as ConfiguracionService,
     );
   });
 
@@ -116,6 +120,14 @@ describe('RecordatoriosSesionService', () => {
 
     await expect(service.ejecutar(ahora)).resolves.toBe(1);
     expect(notificaciones.crear).toHaveBeenCalledTimes(1);
+  });
+
+  it('con el aviso apagado en Configuración no consulta ni envía nada', async () => {
+    configuracion.avisoActivo.mockResolvedValue(false);
+    await expect(service.ejecutar(ahora)).resolves.toBe(0);
+    expect(sesiones.find).not.toHaveBeenCalled();
+    expect(notificaciones.crear).not.toHaveBeenCalled();
+    expect(email.sendRecordatorioSesionProxima).not.toHaveBeenCalled();
   });
 
   it('devuelve 0 si la consulta falla', async () => {

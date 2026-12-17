@@ -78,6 +78,21 @@ export class Coachee {
   @Column({ type: 'boolean', default: true })
   activo: boolean;
 
+  // Avisos automáticos: cuándo se le avisó por última vez (null = nunca). Evitan repetir.
+  @Column({
+    name: 'ultimo_aviso_compromisos_en',
+    type: 'timestamp',
+    nullable: true,
+  })
+  ultimoAvisoCompromisosEn: Date | null;
+
+  @Column({
+    name: 'ultimo_resumen_semanal_en',
+    type: 'timestamp',
+    nullable: true,
+  })
+  ultimoResumenSemanalEn: Date | null;
+
   // Presentación personal del propio coachee — distinta de `consentimientoInformado`
   // (consentimiento legal del proceso de coaching, aceptado por link de correo). Esto es
   // información que el coachee agrega voluntariamente sobre sí mismo.

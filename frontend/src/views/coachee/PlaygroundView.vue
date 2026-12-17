@@ -10,6 +10,7 @@ import MisMapasTab from './playground/MisMapasTab.vue'
 import EjerciciosTab from './playground/EjerciciosTab.vue'
 import TestEstiloTab from './playground/TestEstiloTab.vue'
 import PizarraTab from './playground/PizarraTab.vue'
+import RuedaVidaTab from './playground/RuedaVidaTab.vue'
 import { listQuizzesDisponibles } from '../../api/quiz'
 import { listFlashcardsDisponibles } from '../../api/flashcards'
 import { listMapasDisponibles } from '../../api/mapas'
@@ -22,7 +23,7 @@ import { useCarga } from '../../lib/useCarga'
 const route = useRoute()
 const router = useRouter()
 
-type TabKey = 'quiz' | 'flashcards' | 'mapas' | 'mis-mapas' | 'ejercicios' | 'test-estilo' | 'pizarra'
+type TabKey = 'quiz' | 'flashcards' | 'mapas' | 'mis-mapas' | 'ejercicios' | 'test-estilo' | 'pizarra' | 'rueda'
 
 // Mismo patrón que HerramientasView.vue (coach): antes eran 5 ítems de menú aparte, ahora una
 // barra de pestañas (TabBar, con scroll horizontal en móvil) — mismo mecanismo `?tab=`. "Mapas mentales" es lo
@@ -33,6 +34,7 @@ const tabs: Array<{ key: TabKey; label: string; icon: string; badge?: number | n
   { key: 'flashcards', label: 'Flashcards', icon: 'flashcards' },
   { key: 'mapas', label: 'Mapas mentales', icon: 'mapa' },
   { key: 'mis-mapas', label: 'Mis mapas', icon: 'mapa' },
+  { key: 'rueda', label: 'Rueda de la vida', icon: 'objetivo' },
   { key: 'pizarra', label: 'Mi pizarra', icon: 'pizarra' },
   { key: 'ejercicios', label: 'Conversaciones difíciles', icon: 'ejercicios' },
   { key: 'test-estilo', label: 'Test de Estilo', icon: 'estilo' },
@@ -53,6 +55,7 @@ const conteos = ref<Record<TabKey, number | null>>({
   mapas: null,
   'mis-mapas': null,
   pizarra: null,
+  rueda: null,
   ejercicios: null,
   'test-estilo': null,
 })
@@ -75,6 +78,7 @@ const { tolerar, recargar } = useCarga(async () => {
     mapas: mapas?.length ?? null,
     'mis-mapas': misMapas?.length ?? null,
     pizarra: notas?.length ?? null,
+    rueda: null,
     ejercicios: ejercicios?.length ?? null,
     'test-estilo': tests?.length ?? null,
   }
@@ -90,7 +94,7 @@ const tabsConConteo = computed(() => tabs.map((t) => ({ ...t, badge: conteos.val
       Entrenamiento
     </h1>
     <p class="mb-4 text-sm text-[var(--color-muted)]">
-      Tu espacio para practicar — quiz, flashcards, mapas mentales, conversaciones difíciles y tu test de estilo.
+      Tu espacio para practicar — quiz, flashcards, mapas mentales, tu rueda de la vida, conversaciones difíciles y tu test de estilo.
     </p>
 
     <div class="mb-5 max-w-full overflow-x-auto">
@@ -107,6 +111,7 @@ const tabsConConteo = computed(() => tabs.map((t) => ({ ...t, badge: conteos.val
     <MapasTab v-else-if="activeTab === 'mapas'" />
     <MisMapasTab v-else-if="activeTab === 'mis-mapas'" />
     <PizarraTab v-else-if="activeTab === 'pizarra'" />
+    <RuedaVidaTab v-else-if="activeTab === 'rueda'" />
     <EjerciciosTab v-else-if="activeTab === 'ejercicios'" />
     <TestEstiloTab v-else-if="activeTab === 'test-estilo'" />
   </AppShell>
