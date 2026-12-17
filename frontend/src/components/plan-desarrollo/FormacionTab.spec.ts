@@ -232,6 +232,8 @@ describe('FormacionTab', () => {
       })
       await flushPromises()
 
+      expect(wrapper.find('input[placeholder="Título"]').exists()).toBe(false)
+      await wrapper.findAll('button').find((b) => b.text() === '+ Agregar material')!.trigger('click')
       const selects = wrapper.findAll('select')
       const categoriaSelect = selects[selects.length - 1]
       await categoriaSelect.setValue('video')
@@ -248,6 +250,8 @@ describe('FormacionTab', () => {
         notas: undefined,
       })
       expect(wrapper.text()).toContain('Charla TED sobre feedback')
+      // Tras agregar, el formulario vuelve a plegarse.
+      expect(wrapper.find('input[placeholder="Título"]').exists()).toBe(false)
     })
   })
 })

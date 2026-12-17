@@ -57,6 +57,8 @@ describe('PlanDesarrolloView (coachee)', () => {
     await flushPromises()
     expect(wrapper.text()).toContain('Tu proceso terminó')
     expect(wrapper.text()).toContain('Progreso')
+    // El aviso reemplaza al estado vacío "no hay ciclo abierto" (decían casi lo mismo y ocupaban alto).
+    expect(wrapper.findComponent({ name: 'CicloStepper' }).exists()).toBe(false)
   })
 
   it('con un ciclo abierto no muestra ese aviso', async () => {

@@ -88,6 +88,7 @@ function handleUpdated(updated: PlanDesarrollo) {
         <span class="font-medium text-[var(--color-sage)]">Ver en Progreso →</span>
       </RouterLink>
       <CicloStepper
+        v-if="!ultimoCerrado"
         class="mb-4"
         :ciclo="cicloActual"
         :plan="plan"

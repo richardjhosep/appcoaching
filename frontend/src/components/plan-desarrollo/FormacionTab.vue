@@ -67,6 +67,7 @@ const categoriaLabel = (c: CategoriaRecursoPersonal) => CATEGORIAS.find((o) => o
 
 const nuevoRecurso = reactive({ categoria: '' as CategoriaRecursoPersonal | '', titulo: '', url: '', notas: '' })
 const guardandoRecurso = ref(false)
+const mostrarFormulario = ref(false)
 const errorRecurso = ref<string | null>(null)
 
 async function agregarRecursoPersonal() {
@@ -85,6 +86,7 @@ async function agregarRecursoPersonal() {
     nuevoRecurso.titulo = ''
     nuevoRecurso.url = ''
     nuevoRecurso.notas = ''
+    mostrarFormulario.value = false
   } catch (err) {
     errorRecurso.value = err instanceof ApiError ? err.message : 'No se pudo agregar el material.'
     await notifyError('No se pudo agregar el material', errorRecurso.value)
@@ -106,6 +108,31 @@ const formacion = computed(() =>
     mapas: mapas.value,
   }),
 )
+
+const mosaico = computed(() => [
+  {
+    key: 'recursos', titulo: 'Recursos', icon: 'biblioteca', tab: 'biblioteca', enlace: 'Ir a Biblioteca',
+    total: formacion.value.recursos.length, vacio: 'Sin recursos todavía.',
+    items: formacion.value.recursos.map((r) => ({ id: r.id, titulo: r.titulo, recurso: r })),
+  },
+  {
+    key: 'quiz', titulo: 'Quiz', icon: 'quiz', tab: 'quiz', enlace: 'Ir a Quiz',
+    total: formacion.value.quizzes.length, vacio: 'Sin quiz todavía.',
+    items: formacion.value.quizzes.map((q) => ({ id: q.id, titulo: q.titulo, recurso: null })),
+  },
+  {
+    key: 'flashcards', titulo: 'Flashcards', icon: 'flashcards', tab: 'flashcards', enlace: 'Ir a Flashcards',
+    total: formacion.value.flashcards.length, vacio: 'Sin flashcards todavía.',
+    items: formacion.value.flashcards.length
+      ? [{ id: 'f', titulo: `${formacion.value.flashcards.length} flashcard${formacion.value.flashcards.length === 1 ? '' : 's'} de esta competencia`, recurso: null }]
+      : [],
+  },
+  {
+    key: 'mapas', titulo: 'Mapas mentales', icon: 'mapa', tab: 'mapas', enlace: 'Ir a Mapas mentales',
+    total: formacion.value.mapas.length, vacio: 'Sin mapas todavía.',
+    items: formacion.value.mapas.map((m) => ({ id: m.id, titulo: m.titulo, recurso: null })),
+  },
+])
 
 const nombreCompetencia = computed(
   () => competencias.value.find((c) => c.id === props.plan.competenciaId)?.nombre ?? null,
@@ -158,111 +185,74 @@ const notasAntiguas = computed(() =>
         : 'Cuando tu coach agregue recursos, quiz, flashcards o mapas mentales de esta competencia, van a aparecer acá.'"
     />
 
-    <template v-else>
-      <SectionCard
-        v-if="formacion.recursos.length"
-        title="Recursos"
-        icon="biblioteca"
-      >
-        <ul class="space-y-2">
-          <li
-            v-for="r in formacion.recursos"
-            :key="r.id"
-            class="flex items-center gap-2 text-sm"
+    <SectionCard
+      v-else
+      :title="`Material de ${nombreCompetencia ?? 'tu competencia'}`"
+      icon="formacion"
+    >
+      <!-- Un solo panel con una mosaico de 2×2: todo el material de la competencia se ve sin scroll. -->
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div
+          v-for="m in mosaico"
+          :key="m.key"
+          class="flex flex-col rounded-xl border border-[var(--color-line)] p-3"
+        >
+          <div class="mb-1.5 flex items-center gap-2">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-sage)]/10 text-[var(--color-sage)]">
+              <NavIcon
+                :name="m.icon"
+                :size="16"
+              />
+            </span>
+            <p class="text-sm font-semibold">
+              {{ m.titulo }}
+            </p>
+            <span class="ml-auto rounded-full bg-[var(--color-parchment)] px-2 py-0.5 text-xs text-[var(--color-muted)]">{{ m.total }}</span>
+          </div>
+          <ul
+            v-if="m.items.length"
+            class="space-y-1 text-sm"
           >
-            <RecursoIcono
-              :recurso="r"
-              size="xs"
+            <li
+              v-for="i in m.items.slice(0, 3)"
+              :key="i.id"
+              class="flex items-center gap-2"
+            >
+              <RecursoIcono
+                v-if="i.recurso"
+                :recurso="i.recurso"
+                size="xs"
+              />
+              <span class="truncate">{{ i.titulo }}</span>
+            </li>
+            <li
+              v-if="m.items.length > 3"
+              class="text-xs text-[var(--color-muted)]"
+            >
+              y {{ m.items.length - 3 }} más
+            </li>
+          </ul>
+          <p
+            v-else
+            class="text-sm text-[var(--color-muted)]"
+          >
+            {{ m.vacio }}
+          </p>
+          <button
+            v-if="m.total"
+            class="mt-auto pt-2 text-left text-xs text-[var(--color-sage)] hover:underline"
+            @click="router.push({ name: 'coachee-aprender', query: { tab: m.tab } })"
+          >
+            {{ m.enlace }} <NavIcon
+              name="flecha-derecha"
+              :size="14"
+              class="inline-block align-[-0.15em]"
+              aria-hidden="true"
             />
-            {{ r.titulo }}
-          </li>
-        </ul>
-        <button
-          class="mt-3 text-xs text-[var(--color-sage)] hover:underline"
-          @click="router.push({ name: 'coachee-aprender', query: { tab: 'biblioteca' } })"
-        >
-          Ir a Biblioteca <NavIcon
-            name="flecha-derecha"
-            :size="14"
-            class="inline-block align-[-0.15em]"
-            aria-hidden="true"
-          />
-        </button>
-      </SectionCard>
-
-      <SectionCard
-        v-if="formacion.quizzes.length"
-        title="Quiz"
-        icon="quiz"
-      >
-        <ul class="space-y-1 text-sm">
-          <li
-            v-for="q in formacion.quizzes"
-            :key="q.id"
-          >
-            {{ q.titulo }}
-          </li>
-        </ul>
-        <button
-          class="mt-3 text-xs text-[var(--color-sage)] hover:underline"
-          @click="router.push({ name: 'coachee-quiz' })"
-        >
-          Ir a Quiz <NavIcon
-            name="flecha-derecha"
-            :size="14"
-            class="inline-block align-[-0.15em]"
-            aria-hidden="true"
-          />
-        </button>
-      </SectionCard>
-
-      <SectionCard
-        v-if="formacion.flashcards.length"
-        title="Flashcards"
-        icon="flashcards"
-      >
-        <p class="text-sm text-[var(--color-ink)]/70">
-          {{ formacion.flashcards.length }} flashcard{{ formacion.flashcards.length === 1 ? '' : 's' }} de esta competencia.
-        </p>
-        <button
-          class="mt-3 text-xs text-[var(--color-sage)] hover:underline"
-          @click="router.push({ name: 'coachee-flashcards' })"
-        >
-          Ir a Flashcards <NavIcon
-            name="flecha-derecha"
-            :size="14"
-            class="inline-block align-[-0.15em]"
-            aria-hidden="true"
-          />
-        </button>
-      </SectionCard>
-
-      <SectionCard
-        v-if="formacion.mapas.length"
-        title="Mapas mentales"
-        icon="mapa"
-      >
-        <ul class="space-y-1 text-sm">
-          <li
-            v-for="m in formacion.mapas"
-            :key="m.id"
-          >
-            {{ m.titulo }}
-          </li>
-        </ul>
-        <button
-          class="mt-3 text-xs text-[var(--color-sage)] hover:underline"
-          @click="router.push({ name: 'coachee-mapas' })"
-        >
-          Ir a Mapas mentales <NavIcon
-            name="flecha-derecha"
-            :size="14"
-            class="inline-block align-[-0.15em]"
-            aria-hidden="true"
-          />
-        </button>
-      </SectionCard>
-    </template>
+          </button>
+        </div>
+      </div>
+    </SectionCard>
 
     <SectionCard
       v-if="!loading"
@@ -323,7 +313,17 @@ const notasAntiguas = computed(() =>
         </li>
       </ul>
 
-      <div class="grid gap-2 sm:grid-cols-2">
+      <button
+        v-if="!mostrarFormulario"
+        class="rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm hover:bg-[var(--color-parchment)]/50"
+        @click="mostrarFormulario = true"
+      >
+        + Agregar material
+      </button>
+      <div
+        v-else
+        class="grid gap-2 sm:grid-cols-2"
+      >
         <select
           v-model="nuevoRecurso.categoria"
           class="rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
@@ -366,6 +366,12 @@ const notasAntiguas = computed(() =>
           @click="agregarRecursoPersonal"
         >
           {{ guardandoRecurso ? 'Guardando…' : 'Agregar' }}
+        </button>
+        <button
+          class="w-fit px-3 py-2 text-sm text-[var(--color-muted)] hover:underline sm:col-span-2"
+          @click="mostrarFormulario = false"
+        >
+          Cancelar
         </button>
       </div>
     </SectionCard>
