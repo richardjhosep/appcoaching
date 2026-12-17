@@ -36,7 +36,7 @@ const tabs: Array<{ key: TabKey; label: string; icon: string; badge?: number | n
   { key: 'quiz', label: 'Quiz', icon: 'quiz' },
   { key: 'flashcards', label: 'Flashcards', icon: 'flashcards' },
   { key: 'mapas', label: 'Mapas mentales', icon: 'mapa' },
-  { key: 'mis-mapas', label: 'Mis mapas', icon: 'mapa' },
+  { key: 'mis-mapas', label: 'Mis mapas', icon: 'mapa-propio' },
   { key: 'rueda', label: 'Rueda de la vida', icon: 'rueda' },
   { key: 'pizarra', label: 'Mi pizarra', icon: 'pizarra' },
   { key: 'ejercicios', label: 'Conversaciones difíciles', icon: 'ejercicios' },

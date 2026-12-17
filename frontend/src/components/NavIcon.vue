@@ -272,6 +272,25 @@ withDefaults(defineProps<{ name: string; size?: number }>(), { size: 18 })
         r="2.6"
       /><path d="M8.4 10.8L14.6 7.2M8.4 13.2L14.6 16.8" />
     </template>
+    <template v-else-if="name === 'mapa-propio'">
+      <circle
+        cx="12"
+        cy="12"
+        r="2.6"
+      /><circle
+        cx="5"
+        cy="5.5"
+        r="2"
+      /><circle
+        cx="19"
+        cy="5.5"
+        r="2"
+      /><circle
+        cx="12"
+        cy="20"
+        r="2"
+      /><path d="M10.2 10.2 6.4 7M13.8 10.2 17.6 7M12 14.6V18" />
+    </template>
     <template v-else-if="name === 'ejercicios'">
       <path d="M4 5h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9l-4 4v-4H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" /><circle
         cx="9"

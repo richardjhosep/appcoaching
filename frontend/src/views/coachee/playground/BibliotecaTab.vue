@@ -55,6 +55,17 @@ const FILTROS_CATEGORIA: { value: CategoriaRecurso | null; label: string }[] = [
 ]
 const categoriaFiltro = ref<CategoriaRecurso | null>(null)
 
+// Buscador por título: cuando hay texto, se ignoran las carpetas y se listan los resultados de todas.
+const busqueda = ref('')
+const textoBusqueda = computed(() => busqueda.value.trim().toLowerCase())
+const resultadosBusqueda = computed(() =>
+  textoBusqueda.value
+    ? misRecursos.value.filter(
+        (r) => r.titulo.toLowerCase().includes(textoBusqueda.value) && (!categoriaFiltro.value || r.categoria === categoriaFiltro.value),
+      )
+    : [],
+)
+
 const recursosDeCarpeta = computed(() => {
   if (!seleccionadaId.value) return []
   return misRecursos.value.filter(
@@ -195,7 +206,43 @@ async function descargar(r: Recurso) {
         </button>
       </div>
 
-      <template v-if="!carpetaActual">
+      <input
+        v-model="busqueda"
+        type="search"
+        placeholder="Buscar un recurso por su título"
+        aria-label="Buscar un recurso por su título"
+        class="mb-4 w-full rounded-xl border border-[var(--color-line)] bg-white px-3 py-2 text-sm"
+      >
+
+      <template v-if="textoBusqueda">
+        <EmptyState
+          v-if="resultadosBusqueda.length === 0"
+          icon="biblioteca"
+          title="No encontré recursos con ese nombre"
+          description="Prueba con otra palabra o borra la búsqueda para ver tus carpetas."
+        />
+        <div
+          v-else
+          class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
+        >
+          <button
+            v-for="r in resultadosBusqueda"
+            :key="r.id"
+            class="flex flex-col items-center gap-2 rounded-2xl border border-[var(--color-line)] bg-white p-4 text-center transition-all hover:-translate-y-0.5 hover:border-[var(--color-sage)] hover:shadow-md"
+            @click="abrirRecurso(r)"
+          >
+            <RecursoIcono
+              :recurso="r"
+              size="lg"
+            />
+            <p class="line-clamp-2 text-xs font-medium">
+              {{ r.titulo }}
+            </p>
+          </button>
+        </div>
+      </template>
+
+      <template v-else-if="!carpetaActual">
         <EmptyState
           v-if="arbol.length === 0 && recursosSueltos.length === 0"
           icon="biblioteca"

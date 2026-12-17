@@ -214,6 +214,9 @@ async function eliminarNodo() {
           <p class="text-sm font-medium">
             {{ mapa.titulo }}
           </p>
+          <p class="mt-0.5 text-xs text-[var(--color-muted)]">
+            Actualizado el {{ new Date(mapa.updatedAt).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' }) }}
+          </p>
         </button>
         <div class="mt-1 flex justify-end">
           <button

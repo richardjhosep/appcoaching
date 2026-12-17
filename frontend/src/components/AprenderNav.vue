@@ -36,14 +36,14 @@ defineEmits<{ 'update:modelValue': [T] }>()
         type="button"
         role="tab"
         :aria-selected="modelValue === i.key"
-        class="group flex min-h-14 items-center gap-3 rounded-xl border px-3 py-2 text-left transition hover:-translate-y-px hover:shadow-sm"
+        class="group flex min-h-14 items-center gap-2 rounded-xl border px-2.5 py-2 sm:gap-3 sm:px-3 text-left transition hover:-translate-y-px hover:shadow-sm"
         :class="modelValue === i.key
           ? 'border-[var(--color-sage)] bg-[var(--color-sage)] text-white shadow-sm'
           : 'border-[var(--color-line)] bg-white hover:border-[var(--color-sage)]/50'"
         @click="$emit('update:modelValue', i.key)"
       >
         <span
-          class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full sm:h-9 sm:w-9"
           :class="modelValue === i.key ? 'bg-white/20 text-white' : 'bg-[var(--color-sage)]/10 text-[var(--color-sage)]'"
         >
           <NavIcon
@@ -52,7 +52,7 @@ defineEmits<{ 'update:modelValue': [T] }>()
           />
         </span>
         <span class="min-w-0">
-          <span class="block line-clamp-2 text-sm font-medium leading-tight">{{ i.label }}</span>{{ ' ' }}
+          <span class="block line-clamp-2 break-words text-[13px] font-medium leading-tight sm:text-sm">{{ i.label }}</span>{{ ' ' }}
           <span
             v-if="i.detalle"
             class="block truncate text-xs leading-tight"

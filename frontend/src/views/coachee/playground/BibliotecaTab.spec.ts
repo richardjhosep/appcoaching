@@ -91,6 +91,21 @@ describe('BibliotecaTab', () => {
     expect(wrapper.text()).toContain('2 recursos')
   })
 
+  it('busca por título en todas las carpetas e ignora la navegación mientras hay texto', async () => {
+    const wrapper = mount(BibliotecaTab)
+    await flushPromises()
+
+    await wrapper.find('input[type="search"]').setValue('subcarpeta')
+    expect(wrapper.text()).toContain('Recurso en subcarpeta')
+    expect(wrapper.text()).not.toContain('Recurso en la raíz')
+
+    await wrapper.find('input[type="search"]').setValue('zzz')
+    expect(wrapper.text()).toContain('No encontré recursos con ese nombre')
+
+    await wrapper.find('input[type="search"]').setValue('')
+    expect(wrapper.text()).toContain('Liderazgo')
+  })
+
   it('navigates into a folder and shows only its own resources, plus its subfolders', async () => {
     const wrapper = mount(BibliotecaTab)
     await flushPromises()
