@@ -2789,4 +2789,5 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] `RecordatoriosSesionService` condicionado al interruptor; nuevo `AvisosSemanalesService` (compromisos abiertos >7 días, resumen los lunes 08:00 Chile), idempotente con `ultimo_*_en`.
 - [x] Pestaña "Rueda de la vida" en Entrenamiento (radar ECharts, historial, comparación con la anterior), privada del coachee.
 - [x] Coachee de prueba Richard Muñoz (jefe de proyectos) con plan, descriptor, sesiones, compromisos, check-ins y rueda.
-- [ ] Pendiente: check-in visible al coach (requiere consentimiento del coachee; sin decidir).
+- [x] Check-in visible al coach con consentimiento propio del coachee (apagado por defecto).
+- [x] Propuesta de Emociones y Estilos: tasks/propuesta-entrenamiento-emociones-estilos.md
