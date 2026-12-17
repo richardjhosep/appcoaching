@@ -2,6 +2,7 @@ import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { Repository } from 'typeorm';
 import { PostSesionesService } from './post-sesiones.service';
 import { PostSesion } from './entities/post-sesion.entity';
+import { CompromisosService } from './compromisos.service';
 import { SesionesService } from './sesiones.service';
 
 type PartialPostSesion = Partial<PostSesion>;
@@ -25,6 +26,7 @@ describe('PostSesionesService', () => {
     save: jest.Mock<Promise<PartialPostSesion>, [PartialPostSesion]>;
     createQueryBuilder: jest.Mock;
   };
+  let compromisos: { sincronizar: jest.Mock };
   let sesiones: {
     findOneOwnedByCoachee: jest.Mock;
     resolveCoacheeIdForActor: jest.Mock;
@@ -49,9 +51,11 @@ describe('PostSesionesService', () => {
       findOneOwnedByCoachee: jest.fn().mockResolvedValue(YA_REALIZADA),
       resolveCoacheeIdForActor: jest.fn().mockResolvedValue('coachee-1'),
     };
+    compromisos = { sincronizar: jest.fn().mockResolvedValue(undefined) };
     service = new PostSesionesService(
       repo as unknown as Repository<PostSesion>,
       sesiones as unknown as SesionesService,
+      compromisos as unknown as CompromisosService,
     );
   });
 
@@ -175,6 +179,11 @@ describe('PostSesionesService', () => {
         publicada: true,
         aprendizaje: 'aprendí',
       });
+      expect(compromisos.sincronizar).toHaveBeenCalledWith(
+        'coachee-1',
+        's1',
+        ' Hablar con Eduardo ',
+      );
     });
 
     it('clears them with an empty text', async () => {

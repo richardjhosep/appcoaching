@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import AppShell from '../../components/AppShell.vue'
 import ProgresoCamino from '../../components/ProgresoCamino.vue'
 import HistorialCiclos from '../../components/HistorialCiclos.vue'
+import CheckinSemanal from '../../components/CheckinSemanal.vue'
 import SectionCard from '../../components/SectionCard.vue'
 import EmptyState from '../../components/EmptyState.vue'
 import NavIcon from '../../components/NavIcon.vue'
@@ -353,6 +354,8 @@ async function guardarRetro() {
           </div>
         </div>
       </SectionCard>
+
+      <CheckinSemanal detalle />
 
       <SectionCard
         title="Logros"

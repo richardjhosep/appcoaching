@@ -6,6 +6,11 @@ import { SolicitudReagendamiento } from './entities/solicitud-reagendamiento.ent
 import { DisponibilidadCoach } from './entities/disponibilidad-coach.entity';
 import { SolicitudSesion } from './entities/solicitud-sesion.entity';
 import { MovimientoSesion } from './entities/movimiento-sesion.entity';
+import { CompromisoCoachee } from './entities/compromiso-coachee.entity';
+import { CompromisosService } from './compromisos.service';
+import { CompromisosController } from './compromisos.controller';
+import { RecordatoriosSesionService } from './recordatorios-sesion.service';
+import { Coachee } from '../coachees/entities/coachee.entity';
 import { CicloCoaching } from '../ciclos/entities/ciclo-coaching.entity';
 import { SesionesService } from './sesiones.service';
 import { PostSesionesService } from './post-sesiones.service';
@@ -30,6 +35,8 @@ import { EmailModule } from '../email/email.module';
       DisponibilidadCoach,
       SolicitudSesion,
       MovimientoSesion,
+      CompromisoCoachee,
+      Coachee,
       CicloCoaching,
     ]),
     CoacheesModule,
@@ -40,11 +47,14 @@ import { EmailModule } from '../email/email.module';
   providers: [
     SesionesService,
     PostSesionesService,
+    CompromisosService,
+    RecordatoriosSesionService,
     SolicitudesReagendamientoService,
     DisponibilidadService,
     SolicitudesSesionService,
   ],
   controllers: [
+    CompromisosController,
     SesionesController,
     SolicitudesReagendamientoController,
     DisponibilidadController,

@@ -138,10 +138,10 @@ export function inicioDelDiaChileAUtc(fechaSimple: string): Date {
  * Fecha calendario "YYYY-MM-DD" de hoy en horario de Chile — el locale en-CA formatea así de
  * forma nativa, evita armar el string a mano a partir de formatToParts.
  */
-export function fechaSimpleHoyChile(): string {
+export function fechaSimpleHoyChile(ahora: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: ZONA_HORARIA_COACH,
-  }).format(new Date());
+  }).format(ahora);
 }
 
 /**

@@ -68,6 +68,15 @@ export class Sesion {
   @Column({ type: 'boolean', default: false })
   confirmada: boolean;
 
+  // Cuándo se le avisó al coachee que la sesión está cerca (recordatorio automático); null =
+  // todavía no. Evita avisar dos veces.
+  @Column({
+    name: 'recordatorio_enviado_en',
+    type: 'timestamp',
+    nullable: true,
+  })
+  recordatorioEnviadoEn: Date | null;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

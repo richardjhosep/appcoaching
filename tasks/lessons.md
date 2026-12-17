@@ -15,3 +15,6 @@ TypeORM carga `migrations/*.{js,ts}`: una copia "Nombre 2.ts" duplica la clase y
 
 ## No afirmar una brecha sin comprobarla (2026-12-16)
 En el análisis de "app atractiva" dije que faltaba feedback al guardar y que los textos eran neutros; al revisar, ya existían avisos (`notifySuccess`) y estados vacíos cálidos. Regla: antes de listar una carencia en un análisis, grep del código; si no se verificó, decirlo como hipótesis.
+
+## Jobs en el proceso, sin dependencia nueva (2026-12-17)
+Para recordatorios no hizo falta `@nestjs/schedule`: un `setInterval` (con `unref`) en un servicio + una columna "enviado_en" para idempotencia. Se desactiva con `NODE_ENV=test`. Marcar la fila ANTES de enviar el correo evita reenvíos cada hora si el SMTP falla.

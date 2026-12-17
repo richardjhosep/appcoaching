@@ -728,7 +728,7 @@ async function guardarMisCompromisos(sesion: Sesion) {
                   name="lista"
                   :size="14"
                 />
-                Post-sesión (una vez publicado no se puede editar)
+                Tu reflexión de esta sesión (al publicarla queda cerrada)
               </p>
               <p
                 v-if="errorPorSesion[sesion.id]"
@@ -826,7 +826,7 @@ async function guardarMisCompromisos(sesion: Sesion) {
                 </template>
               </FormField>
               <p class="text-xs text-[var(--color-muted)]">
-                Para publicar son obligatorios el aprendizaje, la utilidad y la cercanía al objetivo. Tu recomendación y el tema a tratar se comparten con tu coach; el aprendizaje queda solo para ti.
+                Para publicarla necesitamos tu aprendizaje, qué tan útil fue la sesión y qué tan cerca estás de tu objetivo. Tu recomendación y el tema para la próxima sesión los verá tu coach; tu aprendizaje es solo tuyo.
               </p>
               <div class="flex flex-wrap gap-2">
                 <AppButton
@@ -847,7 +847,7 @@ async function guardarMisCompromisos(sesion: Sesion) {
             <div class="mt-3 space-y-2 rounded-xl border border-[var(--color-line)]/60 p-4">
               <FormField
                 label="Mis compromisos y tareas de esta sesión"
-                hint="Solo tú los ves. Puedes actualizarlos cuando quieras."
+                hint="Escribe uno por línea: después podrás marcarlos como cumplidos desde tu portada. Solo tú los ves."
               >
                 <template #default="{ id, describedby }">
                   <textarea

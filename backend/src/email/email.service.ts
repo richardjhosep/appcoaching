@@ -390,6 +390,42 @@ export class EmailService {
     });
   }
 
+  async sendRecordatorioSesionProxima(options: {
+    to: string;
+    nombreCoachee: string;
+    cuando: string;
+    verUrl: string;
+  }): Promise<void> {
+    const subject = 'Tu próxima sesión de coaching se acerca';
+    const nombreCoachee = escapeHtml(options.nombreCoachee);
+    const cuando = escapeHtml(options.cuando);
+    const intro = `Hola ${nombreCoachee}, te recordamos que tu próxima sesión es ${cuando}. Si no puedes asistir, solicita un reagendamiento con tiempo desde la plataforma.`;
+
+    const body = `
+      <h1 style="margin:0 0 16px;font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:24px;color:#121212;">Tu sesión se acerca</h1>
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">${intro}</p>
+      ${renderButton(options.verUrl, 'Ver mi sesión')}
+      ${renderFallbackLink(options.verUrl)}
+    `;
+
+    const text = [
+      'Tu sesión se acerca',
+      '',
+      `Hola ${options.nombreCoachee}, te recordamos que tu próxima sesión es ${options.cuando}. Si no puedes asistir, solicita un reagendamiento con tiempo desde la plataforma.`,
+      '',
+      `Ver mi sesión: ${options.verUrl}`,
+      '',
+      'Este es un mensaje automático enviado desde una casilla no-reply — por favor no respondas a este correo.',
+    ].join('\n');
+
+    await this.send({
+      to: options.to,
+      subject,
+      html: renderEmailLayout(body),
+      text,
+    });
+  }
+
   async sendRecordatorioLogro(options: {
     to: string;
     nombreCoachee: string;

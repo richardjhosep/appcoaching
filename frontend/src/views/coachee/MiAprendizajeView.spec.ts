@@ -4,6 +4,14 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import MiAprendizajeView from './MiAprendizajeView.vue'
 
+vi.mock('../../api/compromisos', () => ({
+  getMisCompromisos: vi.fn().mockResolvedValue({ abiertos: [], cumplidos: 0 }),
+  marcarCompromiso: vi.fn(),
+}))
+vi.mock('../../api/checkins', () => ({
+  getMisCheckins: vi.fn().mockResolvedValue({ estaSemana: null, historial: [] }),
+  registrarCheckin: vi.fn(),
+}))
 vi.mock('../../api/sesiones', async () => {
   const actual = await vi.importActual<typeof import('../../api/sesiones')>('../../api/sesiones')
   return { ...actual, getMisSesiones: vi.fn() }
@@ -277,6 +285,32 @@ describe('MiAprendizajeView', () => {
 
     await wrapper.findAll('button').find((b) => b.text() === 'Ocultar esta lista')!.trigger('click')
     expect(wrapper.text()).not.toContain('Primeros pasos')
+  })
+
+  it('shows the welcome only on the first visit of a coachee who is just starting, and remembers it', async () => {
+    mockEmptySources()
+    vi.mocked(getMyCoachee).mockResolvedValue({ nombre: 'Ana Pérez', consentimientoInformado: false, telefono: null, bio: null, fotoPath: null } as never)
+    vi.mocked(getOwnPlan).mockResolvedValue({ estado: 'sin_enviar', objetivoGeneral: null, actividades: [] } as never)
+
+    const wrapper = mount(MiAprendizajeView, { global: { plugins: [router], stubs: { teleport: true } } })
+    await flushPromises()
+    expect(wrapper.text()).toContain('Te damos la bienvenida, Ana')
+
+    await wrapper.findAll('button').find((b) => b.text() === 'Siguiente')!.trigger('click')
+    await wrapper.findAll('button').find((b) => b.text() === 'Siguiente')!.trigger('click')
+    await wrapper.findAll('button').find((b) => b.text() === 'Explorar por mi cuenta')!.trigger('click')
+    expect(wrapper.text()).not.toContain('Te damos la bienvenida')
+    expect(localStorage.getItem('coachee-bienvenida-vista')).toBe('1')
+  })
+
+  it('does not show the welcome again once it was seen', async () => {
+    mockEmptySources()
+    localStorage.setItem('coachee-bienvenida-vista', '1')
+    vi.mocked(getMyCoachee).mockResolvedValue({ nombre: 'Ana', consentimientoInformado: false, telefono: null, bio: null, fotoPath: null } as never)
+
+    const wrapper = mount(MiAprendizajeView, { global: { plugins: [router], stubs: { teleport: true } } })
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('Te damos la bienvenida')
   })
 
   it('puts "Primeros pasos" after the tareas pendientes, at the bottom of the page', async () => {

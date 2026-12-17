@@ -2774,3 +2774,12 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Capturas de la guía recapturadas (nombre "Entrenamiento", portada nueva).
 - [ ] Revisión local por el usuario → subir rama y merge a `main`.
 - Abiertos fuera de código: contenido de Entrenamiento (Fernando), nombres de niveles de "Mi cargo", si la empresa ve autoevaluaciones, legal (pausa), referencias visuales de quien comentó.
+
+### Ronda 2 — de "carpeta de proceso" a acompañamiento (2026-12-17)
+- [x] Compromisos como filas (`compromisos_coachee`, sincronizados desde el texto de la sesión; migración con relleno) + tarjeta "Mis compromisos" en la portada con "Cumplido"; el hito pasa a "Compromiso cumplido".
+- [x] Recordatorios automáticos: job horario en el backend (sin dependencias nuevas) avisa por campana + correo cuando faltan <24 h; `sesiones.recordatorio_enviado_en` evita repetir; valor de enum `sesion_proxima`.
+- [x] Check-in semanal 1-10 (`checkins_semanales`, un registro por semana de Chile, privado) en portada y con evolución en Progreso.
+- [x] Bienvenida guiada de 3 pasos en el primer ingreso (localStorage, no en "Ver como").
+- [x] Textos de Sesiones con voz de acompañamiento.
+- [ ] Menú reducido: NO se hizo — ya tiene 9 ítems en 4 grupos y en móvil hay barra inferior; recortar más oculta secciones útiles.
+- Límite conocido: si el coachee reescribe la redacción de un compromiso ya cumplido, vuelve a quedar abierto (se identifica por texto).

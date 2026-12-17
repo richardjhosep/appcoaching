@@ -7,6 +7,10 @@ import type { Ciclo } from '../../api/ciclos'
 import type { Coachee } from '../../api/coachees'
 import type { PlanDesarrollo } from '../../api/planesDesarrollo'
 
+vi.mock('../../api/checkins', () => ({
+  getMisCheckins: vi.fn().mockResolvedValue({ estaSemana: null, historial: [] }),
+  registrarCheckin: vi.fn(),
+}))
 vi.mock('../../api/seguimiento', async () => {
   const actual = await vi.importActual<typeof import('../../api/seguimiento')>('../../api/seguimiento')
   return {

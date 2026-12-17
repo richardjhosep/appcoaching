@@ -10,6 +10,7 @@ import { Sesion } from './entities/sesion.entity';
 import { UpdatePostSesionDto } from './dto/update-post-sesion.dto';
 import { SesionesService } from './sesiones.service';
 import { assignDefined } from '../common/assign-defined.util';
+import { CompromisosService } from './compromisos.service';
 
 @Injectable()
 export class PostSesionesService {
@@ -17,6 +18,7 @@ export class PostSesionesService {
     @InjectRepository(PostSesion)
     private readonly postSesiones: Repository<PostSesion>,
     private readonly sesiones: SesionesService,
+    private readonly compromisos: CompromisosService,
   ) {}
 
   private async findOrCreate(sesionId: string): Promise<PostSesion> {
@@ -90,7 +92,9 @@ export class PostSesionesService {
     this.assertYaRealizada(sesion);
     const postSesion = await this.findOrCreate(sesionId);
     postSesion.compromisos = compromisos.trim() || null;
-    return this.postSesiones.save(postSesion);
+    const guardado = await this.postSesiones.save(postSesion);
+    await this.compromisos.sincronizar(sesion.coacheeId, sesionId, compromisos);
+    return guardado;
   }
 
   async publicarOwn(

@@ -4,4 +4,5 @@ export enum TipoNotificacion {
   SOLICITUD_SESION_CREADA = 'solicitud_sesion_creada',
   SOLICITUD_SESION_RESUELTA = 'solicitud_sesion_resuelta',
   SUPRESION_SOLICITADA = 'supresion_solicitada',
+  SESION_PROXIMA = 'sesion_proxima',
 }

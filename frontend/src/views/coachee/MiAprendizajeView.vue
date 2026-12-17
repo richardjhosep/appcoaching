@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { useAuthStore } from '../../stores/auth'
 import AppShell from '../../components/AppShell.vue'
 import AppButton from '../../components/AppButton.vue'
 import ErrorState from '../../components/ErrorState.vue'
@@ -11,7 +12,11 @@ import CoachSaludo from '../../components/CoachSaludo.vue'
 import ProgresoCamino from '../../components/ProgresoCamino.vue'
 import PortadaHero from '../../components/PortadaHero.vue'
 import HitosCoachee from '../../components/HitosCoachee.vue'
-import { hitosCoachee, type Hito } from '../../lib/hitos'
+import MisCompromisosCard from '../../components/MisCompromisosCard.vue'
+import BienvenidaCoachee from '../../components/BienvenidaCoachee.vue'
+import CheckinSemanal from '../../components/CheckinSemanal.vue'
+import { getMisCompromisos, type Compromiso } from '../../api/compromisos'
+import { hitosCoachee, type FuentesHitos } from '../../lib/hitos'
 import { getMisSesiones } from '../../api/sesiones'
 import { getMisRecursos, listMisAprendizajes } from '../../api/recursos'
 import { listQuizzesDisponibles } from '../../api/quiz'
@@ -28,14 +33,47 @@ import { useCarga } from '../../lib/useCarga'
 import NavIcon from '../../components/NavIcon.vue'
 
 const router = useRouter()
+const auth = useAuthStore()
 const resumen = ref<ResumenAprendizaje | null>(null)
 const puntos = ref<PuntoProgreso[]>([])
 const coachee = ref<Coachee | null>(null)
 const pasos = ref<PrimerPaso[]>([])
-const hitos = ref<Hito[]>([])
+const baseHitos = ref<Omit<FuentesHitos, 'compromisosCumplidos'> | null>(null)
+const compromisosAbiertos = ref<Compromiso[]>([])
+const compromisosCumplidos = ref(0)
+const hitos = computed(() =>
+  baseHitos.value ? hitosCoachee({ ...baseHitos.value, compromisosCumplidos: compromisosCumplidos.value }) : [],
+)
 const sesionesRealizadas = ref(0)
 
+function alCumplirCompromiso() {
+  compromisosCumplidos.value += 1
+}
+
 const CLAVE_PASOS_DESCARTADOS = 'coachee-primeros-pasos-descartados'
+const CLAVE_BIENVENIDA = 'coachee-bienvenida-vista'
+const bienvenidaVista = ref(true)
+try {
+  bienvenidaVista.value = localStorage.getItem(CLAVE_BIENVENIDA) === '1'
+} catch {
+  // Sin localStorage no podemos recordarla: mejor no mostrarla nunca que en cada visita.
+}
+// Solo en el primer ingreso real: sin sesiones realizadas y con el checklist de inicio aún pendiente.
+const mostrarBienvenida = computed(
+  () => !bienvenidaVista.value && !auth.enVerComo && sesionesRealizadas.value === 0 && mostrarPasos.value,
+)
+function cerrarBienvenida() {
+  bienvenidaVista.value = true
+  try {
+    localStorage.setItem(CLAVE_BIENVENIDA, '1')
+  } catch {
+    // ignorar
+  }
+}
+function irDesdeBienvenida(destino: 'perfil' | 'plan' | 'sesiones') {
+  cerrarBienvenida()
+  ir(destino === 'perfil' ? 'coachee-perfil' : destino === 'plan' ? 'coachee-plan' : 'coachee-sesiones')
+}
 const pasosDescartados = ref(false)
 try {
   pasosDescartados.value = localStorage.getItem(CLAVE_PASOS_DESCARTADOS) === '1'
@@ -66,7 +104,7 @@ const consentimientoPendiente = computed(() => coachee.value !== null && !coache
 const { loading, error, fallos, recargar, tolerar } = useCarga(async () => {
   // El plan y las sesiones son críticos (sin ellos el resumen sería engañoso): si fallan, se
   // muestra el error con "Reintentar". El resto se tolera y se avisa si faltó algo.
-  const [plan, sesiones, recursos, aprendizajes, quizzes, flashcards, mapas, ejercicios, testEstilo, diario, p, co] =
+  const [plan, sesiones, recursos, aprendizajes, quizzes, flashcards, mapas, ejercicios, testEstilo, diario, p, co, compromisos] =
     await Promise.all([
       getOwnPlan(),
       getMisSesiones(),
@@ -80,6 +118,7 @@ const { loading, error, fallos, recargar, tolerar } = useCarga(async () => {
       tolerar(getMisEntradasDiario()),
       tolerar(getMiLineaProgreso()),
       tolerar(getMyCoachee()),
+      tolerar(getMisCompromisos()),
     ])
   resumen.value = resumenAprendizaje({
     sesiones,
@@ -100,13 +139,14 @@ const { loading, error, fallos, recargar, tolerar } = useCarga(async () => {
   sesionesRealizadas.value = sesiones.filter(
     (x) => new Date(x.fechaHora).getTime() < ahora && x.asistio !== false,
   ).length
-  hitos.value = hitosCoachee({
+  baseHitos.value = {
     sesionesRealizadas: sesionesRealizadas.value,
     planEstado: plan.estado,
     apuntes: (aprendizajes ?? []).length + (diario ?? []).length,
     quizzesRespondidos: (quizzes ?? []).filter((q) => q.mejorPuntaje !== null).length,
-    sesionesConCompromisos: sesiones.filter((x) => x.postSesion?.compromisos?.trim()).length,
-  })
+  }
+  compromisosAbiertos.value = compromisos?.abiertos ?? []
+  compromisosCumplidos.value = compromisos?.cumplidos ?? 0
   pasos.value = primerosPasos({ coachee: coachee.value, plan, totalSesiones: sesiones.length })
 })
 
@@ -152,6 +192,13 @@ function formatFecha(fecha: string): string {
       </RouterLink>
     </div>
 
+    <BienvenidaCoachee
+      v-if="mostrarBienvenida"
+      :nombre="coachee?.nombre?.trim().split(/\s+/)[0]"
+      @cerrar="cerrarBienvenida"
+      @ir="irDesdeBienvenida"
+    />
+
     <SkeletonBlock v-if="loading" />
 
     <ErrorState
@@ -170,6 +217,15 @@ function formatFecha(fecha: string): string {
         :sesiones-realizadas="sesionesRealizadas"
         @ver="alVerDesdePortada"
       />
+
+      <div class="mb-4 grid items-start gap-4 lg:grid-cols-2">
+        <MisCompromisosCard
+          :abiertos="compromisosAbiertos"
+          :cumplidos="compromisosCumplidos"
+          @cumplido="alCumplirCompromiso"
+        />
+        <CheckinSemanal />
+      </div>
 
       <p
         v-if="fallos > 0"
