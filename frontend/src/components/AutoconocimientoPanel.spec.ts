@@ -45,6 +45,21 @@ describe('AutoconocimientoPanel', () => {
     expect(secciones.filter((s) => s.text().includes('Solo yo'))).toHaveLength(8)
   })
 
+  it('cuenta las secciones con contenido y marca cuáles ya están escritas', async () => {
+    const wrapper = await montar()
+
+    expect(wrapper.text()).toContain('1 de 9 secciones con contenido')
+    expect(wrapper.find('[role="progressbar"]').attributes('aria-valuenow')).toBe('1')
+    expect(wrapper.find('[data-seccion="valores"]').text()).toContain('Escrita')
+    expect(wrapper.find('[data-seccion="proposito"]').text()).not.toContain('Escrita')
+
+    const seccion = wrapper.find('[data-seccion="proposito"]')
+    await seccion.find('textarea').setValue('Formar equipos')
+    await seccion.find('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.text()).toContain('2 de 9 secciones con contenido')
+  })
+
   it('guarda solo el texto de la sección, sin tocar la privacidad', async () => {
     const wrapper = await montar()
     const seccion = wrapper.find('[data-seccion="proposito"]')

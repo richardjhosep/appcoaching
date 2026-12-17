@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { onMounted, reactive } from 'vue'
+import { computed, onMounted, reactive } from 'vue'
 import SectionCard from './SectionCard.vue'
 import SkeletonBlock from './SkeletonBlock.vue'
 import ErrorState from './ErrorState.vue'
 import AppButton from './AppButton.vue'
 import FormField from './FormField.vue'
+import NavIcon from './NavIcon.vue'
 import { useCarga } from '../lib/useCarga'
 import { notifyError, notifySuccess } from '../lib/notify'
 import { ApiError } from '../api/client'
@@ -59,6 +60,8 @@ function tieneTexto(key: SeccionAutoconocimiento): boolean {
   return estados[key].guardado !== VACIA
 }
 
+const completadas = computed(() => SECCIONES_AUTOCONOCIMIENTO.filter((d) => estados[d.key] && tieneTexto(d.key)).length)
+
 function mensajeDe(err: unknown): string {
   return err instanceof ApiError ? err.message : 'Ocurrió un error inesperado.'
 }
@@ -111,6 +114,27 @@ async function alternarCompartir(def: DefinicionSeccion) {
       Estás en «Ver como»: aquí solo aparece lo que esta persona comparte con su coach.
     </p>
 
+    <div
+      v-if="!loading && !error"
+      class="mb-4"
+    >
+      <p class="mb-1 text-xs font-medium text-[var(--color-muted)]">
+        {{ completadas }} de {{ SECCIONES_AUTOCONOCIMIENTO.length }} secciones con contenido
+      </p>
+      <div
+        class="h-1.5 overflow-hidden rounded-full bg-[var(--color-parchment)]"
+        role="progressbar"
+        aria-label="Secciones de Conocerme con contenido"
+        :aria-valuenow="completadas"
+        aria-valuemin="0"
+        :aria-valuemax="SECCIONES_AUTOCONOCIMIENTO.length"
+      >
+        <div
+          class="h-full rounded-full bg-[var(--color-sage)] transition-all"
+          :style="{ width: `${(completadas / SECCIONES_AUTOCONOCIMIENTO.length) * 100}%` }"
+        />
+      </div>
+    </div>
     <SkeletonBlock v-if="loading" />
     <ErrorState
       v-else-if="error"
@@ -141,6 +165,17 @@ async function alternarCompartir(def: DefinicionSeccion) {
             class="shrink-0 text-[var(--color-muted)] transition-transform group-open:rotate-90"
           ><path d="m9 6 6 6-6 6" /></svg>
           <span class="text-sm font-medium text-[var(--color-ink)]">{{ def.titulo }}</span>
+          <span
+            v-if="tieneTexto(def.key)"
+            class="inline-flex items-center gap-1 rounded-full bg-[var(--color-sage)]/12 px-2 py-0.5 text-xs text-[var(--color-sage)]"
+          >
+            <NavIcon
+              name="check"
+              :size="12"
+              aria-hidden="true"
+            />
+            Escrita
+          </span>
           <span
             v-if="def.etiqueta && !tieneTexto(def.key)"
             class="text-xs text-[var(--color-bronze)]"

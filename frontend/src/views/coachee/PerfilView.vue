@@ -153,23 +153,22 @@ async function onFotoChange(e: Event) {
           class="space-y-3"
           @submit.prevent="guardar"
         >
-          <FormField
-            label="Nombre"
-            hint="Lo define tu coach — escríbele si necesitas corregirlo."
-          >
-            <template #default="{ id, describedby }">
-              <input
-                :id="id"
-                :value="coachee.nombre"
-                type="text"
-                disabled
-                class="field-input bg-[var(--color-parchment)]/40 text-[var(--color-muted)]"
-                :aria-describedby="describedby"
-              >
-            </template>
-          </FormField>
-
-          <div class="grid gap-3 sm:grid-cols-2">
+          <div class="grid gap-3 lg:grid-cols-3">
+            <FormField
+              label="Nombre"
+              hint="Lo define tu coach — escríbele si necesitas corregirlo."
+            >
+              <template #default="{ id, describedby }">
+                <input
+                  :id="id"
+                  :value="coachee.nombre"
+                  type="text"
+                  disabled
+                  class="field-input bg-[var(--color-parchment)]/40 text-[var(--color-muted)]"
+                  :aria-describedby="describedby"
+                >
+              </template>
+            </FormField>
             <FormField label="Teléfono">
               <template #default="{ id }">
                 <input
