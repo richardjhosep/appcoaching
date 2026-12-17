@@ -270,7 +270,7 @@ describe('SesionesView', () => {
     const wrapper = mount(SesionesView)
     await flushPromises()
 
-    const slotBtn = wrapper.find('button[title="Pedir esta hora"]')
+    const slotBtn = wrapper.find('button[aria-label^="Pedir la hora de"]')
     expect(slotBtn.exists()).toBe(true)
     await slotBtn.trigger('click')
     await flushPromises()

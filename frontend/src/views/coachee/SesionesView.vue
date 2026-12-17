@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AppShell from '../../components/AppShell.vue'
 import AppModal from '../../components/AppModal.vue'
@@ -130,6 +130,29 @@ async function responderContrapropuesta(solicitud: SolicitudSesion, aceptar: boo
   }
 }
 
+// La próxima hora libre puede estar más allá de la semana que se está mirando: se busca en los
+// próximos 28 días, una sola vez al abrir la pestaña.
+const proximaLibre = ref<string | null>(null)
+function fechaCalendario(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+async function cargarProximaLibre() {
+  const hoy = new Date()
+  const hasta = new Date(hoy)
+  hasta.setDate(hasta.getDate() + 28)
+  try {
+    const slots = await getSlotsLibres(fechaCalendario(hoy), fechaCalendario(hasta))
+    const ahora = Date.now()
+    proximaLibre.value =
+      [...slots].filter((iso) => new Date(iso).getTime() > ahora).sort((a, b) => new Date(a).getTime() - new Date(b).getTime())[0] ?? null
+  } catch {
+    proximaLibre.value = null
+  }
+}
+watch(activeTab, (t) => {
+  if (t === 'solicitar') void cargarProximaLibre()
+}, { immediate: true })
+
 async function onCambioSemanaDisponibilidad(desde: string, hasta: string) {
   slotsLibres.value = await getSlotsLibres(desde, hasta)
 }
@@ -155,6 +178,7 @@ async function enviarSolicitudSesion() {
     solicitarSesionModalOpen.value = false
     // El slot recién pedido deja de estar disponible hasta que el coach responda.
     slotsLibres.value = slotsLibres.value.filter((s) => s !== iso)
+    if (proximaLibre.value === iso) void cargarProximaLibre()
     await notifySuccess('Solicitud enviada', 'Tu coach recibió tu pedido de sesión.')
   } catch (err) {
     await notifyError(
@@ -400,6 +424,7 @@ async function guardarMisCompromisos(sesion: Sesion) {
       </p>
       <DisponibilidadCalendar
         :slots="slotsLibres"
+        :proxima="proximaLibre"
         @cambio-semana="onCambioSemanaDisponibilidad"
         @solicitar="abrirSolicitarSesion"
       />
@@ -511,7 +536,7 @@ async function guardarMisCompromisos(sesion: Sesion) {
             size="sm"
             @click="activeTab = 'solicitar'"
           >
-            Solicitar una sesión
+            Solicitar sesión
           </AppButton>
           <AppButton
             v-if="proximasSesiones.length > MAX_PROXIMAS"
