@@ -5,6 +5,8 @@ import ProgresoCamino from '../../components/ProgresoCamino.vue'
 import HistorialCiclos from '../../components/HistorialCiclos.vue'
 import CheckinSemanal from '../../components/CheckinSemanal.vue'
 import SectionCard from '../../components/SectionCard.vue'
+import PanelKpi from '../../components/PanelKpi.vue'
+import TabBar from '../../components/TabBar.vue'
 import EmptyState from '../../components/EmptyState.vue'
 import NavIcon from '../../components/NavIcon.vue'
 import AppModal from '../../components/AppModal.vue'
@@ -44,6 +46,8 @@ import {
 
 const loading = ref(true)
 const avance = ref<number | null>(null)
+// Logros y diario comparten una sola tarjeta con dos pestañas.
+const bitacora = ref<'logros' | 'diario'>('logros')
 const puntos = ref<PuntoProgreso[]>([])
 const logros = ref<Logro[]>([])
 const ciclos = ref<Ciclo[]>([])
@@ -95,6 +99,22 @@ async function load() {
   preguntasRetro.value = pr
   loading.value = false
 }
+
+const columnasResumen = computed(() => [
+  {
+    key: 'objetivo',
+    etiqueta: 'Mi objetivo general',
+    valor: plan.value?.objetivoGeneral ?? 'Todavía no has definido tu objetivo general.',
+    grande: false,
+  },
+  { key: 'autoevaluaciones', etiqueta: 'Autoevaluaciones', valor: puntos.value.length, detalle: 'una por sesión publicada' },
+  { key: 'logros', etiqueta: 'Logros', valor: logros.value.length, tono: logros.value.length > 0 ? ('sage' as const) : null },
+  { key: 'reflexiones', etiqueta: 'Reflexiones', valor: diarioEntradas.value.length },
+])
+const tabsBitacora = computed(() => [
+  { key: 'logros' as const, label: 'Logros', icon: 'trofeo', badge: logros.value.length },
+  { key: 'diario' as const, label: 'Diario de reflexión', icon: 'diario', badge: diarioEntradas.value.length },
+])
 
 onMounted(load)
 
@@ -226,29 +246,20 @@ async function guardarRetro() {
         {{ error }}
       </p>
 
-      <SectionCard
-        title="Mi objetivo general"
-        icon="objetivo"
+      <PanelKpi
+        :columnas="columnasResumen"
+        etiqueta-aria="Resumen de mi progreso"
       >
-        <p
-          v-if="plan?.objetivoGeneral"
-          class="whitespace-pre-line text-sm"
-        >
-          {{ plan.objetivoGeneral }}
-        </p>
-        <p
-          v-else
-          class="text-sm text-[var(--color-muted)]"
-        >
-          Todavía no has definido tu objetivo general.
+        <template #objetivo>
           <RouterLink
+            v-if="!plan?.objetivoGeneral"
             :to="{ name: 'coachee-plan' }"
-            class="text-[var(--color-saltup-ink)] underline"
+            class="text-xs text-[var(--color-saltup-ink)] underline"
           >
             Definirlo en mi plan
           </RouterLink>
-        </p>
-      </SectionCard>
+        </template>
+      </PanelKpi>
 
       <SectionCard
         title="Tu camino de crecimiento"
@@ -358,122 +369,125 @@ async function guardarRetro() {
       <CheckinSemanal detalle />
 
       <SectionCard
-        title="Logros"
-        icon="trofeo"
-      >
-        <TransitionGroup
-          name="fade-slide"
-          tag="ul"
-          class="mb-3 space-y-2"
-        >
-          <li
-            v-for="logro in logros"
-            :key="logro.id"
-            class="flex items-start justify-between gap-2 text-sm"
-          >
-            <span class="flex items-start gap-1.5">
-              <NavIcon
-                name="trofeo"
-                :size="14"
-                class="mt-0.5 shrink-0 text-[var(--color-spark)]"
-              />
-              <span>
-                <span class="cifra text-[var(--color-muted)]">{{ logro.fecha }}</span>
-                — {{ logro.descripcion }}
-                <span
-                  v-if="logro.situacion"
-                  class="block text-xs text-[var(--color-muted)]"
-                >
-                  Situación: {{ logro.situacion }}
-                </span>
-              </span>
-            </span>
-            <button
-              type="button"
-              class="inline-flex min-h-11 shrink-0 items-center px-2 text-xs text-[var(--color-bronze)] hover:underline sm:min-h-0 sm:px-0"
-              :aria-label="`Quitar el logro: ${logro.descripcion}`"
-              @click="borrarLogro(logro.id)"
-            >
-              Quitar
-            </button>
-          </li>
-        </TransitionGroup>
-        <div class="flex flex-col gap-2">
-          <div class="flex flex-col gap-2 sm:flex-row">
-            <input
-              v-model="nuevaFecha"
-              type="date"
-              aria-label="Fecha del logro"
-              class="field-input sm:w-auto"
-            >
-            <input
-              v-model="nuevaSituacion"
-              type="text"
-              aria-label="Situación que lo gatilló (opcional)"
-              placeholder="¿Qué situación lo gatilló? (opcional)"
-              class="field-input flex-1"
-            >
-          </div>
-          <div class="flex flex-col gap-2 sm:flex-row">
-            <input
-              v-model="nuevaDescripcion"
-              type="text"
-              aria-label="Descripción del logro"
-              placeholder="Describe tu logro"
-              class="field-input flex-1"
-              @keyup.enter="agregarLogro"
-            >
-            <AppButton
-              variant="secondary"
-              @click="agregarLogro"
-            >
-              Agregar
-            </AppButton>
-          </div>
-        </div>
-      </SectionCard>
-
-      <SectionCard
-        title="Diario de reflexión"
+        title="Mi bitácora"
         icon="diario"
       >
-        <EmptyState
-          v-if="diarioEntradas.length === 0"
-          icon="diario"
-          title="Todavía no has escrito ninguna reflexión"
-          description="Usa este espacio para anotar lo que vas descubriendo entre sesiones."
+        <TabBar
+          v-model="bitacora"
+          class="mb-4"
+          :tabs="tabsBitacora"
         />
-        <ul
-          v-else
-          class="mb-4 space-y-2"
-        >
-          <li
-            v-for="entrada in diarioEntradas"
-            :key="entrada.id"
-            class="rounded-xl border border-[var(--color-line)]/60 bg-[var(--color-parchment)]/40 p-3 text-sm"
+        <div v-if="bitacora === 'logros'">
+          <TransitionGroup
+            name="fade-slide"
+            tag="ul"
+            class="mb-3 space-y-2"
           >
-            <p class="mb-1 cifra text-xs text-[var(--color-muted)]">
-              {{ new Date(entrada.createdAt).toLocaleString('es-CL', { dateStyle: 'medium', timeStyle: 'short' }) }}
-            </p>
-            <p class="whitespace-pre-wrap">
-              {{ entrada.contenido }}
-            </p>
-          </li>
-        </ul>
-        <textarea
-          v-model="nuevaEntradaDiario"
-          rows="4"
-          aria-label="Nueva reflexión"
-          placeholder="Escribe una nueva reflexión…"
-          class="field-input mb-3"
-        />
-        <AppButton
-          :loading="guardandoDiario"
-          :disabled="!nuevaEntradaDiario.trim()"
-          @click="agregarEntradaDiario"
-        >
-          {{ guardandoDiario ? 'Guardando…' : 'Guardar' }}
-        </AppButton>
+            <li
+              v-for="logro in logros"
+              :key="logro.id"
+              class="flex items-start justify-between gap-2 text-sm"
+            >
+              <span class="flex items-start gap-1.5">
+                <NavIcon
+                  name="trofeo"
+                  :size="14"
+                  class="mt-0.5 shrink-0 text-[var(--color-spark)]"
+                />
+                <span>
+                  <span class="cifra text-[var(--color-muted)]">{{ logro.fecha }}</span>
+                  — {{ logro.descripcion }}
+                  <span
+                    v-if="logro.situacion"
+                    class="block text-xs text-[var(--color-muted)]"
+                  >
+                    Situación: {{ logro.situacion }}
+                  </span>
+                </span>
+              </span>
+              <button
+                type="button"
+                class="inline-flex min-h-11 shrink-0 items-center px-2 text-xs text-[var(--color-bronze)] hover:underline sm:min-h-0 sm:px-0"
+                :aria-label="`Quitar el logro: ${logro.descripcion}`"
+                @click="borrarLogro(logro.id)"
+              >
+                Quitar
+              </button>
+            </li>
+          </TransitionGroup>
+          <div class="flex flex-col gap-2">
+            <div class="flex flex-col gap-2 sm:flex-row">
+              <input
+                v-model="nuevaFecha"
+                type="date"
+                aria-label="Fecha del logro"
+                class="field-input sm:w-auto"
+              >
+              <input
+                v-model="nuevaSituacion"
+                type="text"
+                aria-label="Situación que lo gatilló (opcional)"
+                placeholder="¿Qué situación lo gatilló? (opcional)"
+                class="field-input flex-1"
+              >
+            </div>
+            <div class="flex flex-col gap-2 sm:flex-row">
+              <input
+                v-model="nuevaDescripcion"
+                type="text"
+                aria-label="Descripción del logro"
+                placeholder="Describe tu logro"
+                class="field-input flex-1"
+                @keyup.enter="agregarLogro"
+              >
+              <AppButton
+                variant="secondary"
+                @click="agregarLogro"
+              >
+                Agregar
+              </AppButton>
+            </div>
+          </div>
+        </div>
+        <div v-else>
+          <EmptyState
+            v-if="diarioEntradas.length === 0"
+            icon="diario"
+            title="Todavía no has escrito ninguna reflexión"
+            description="Usa este espacio para anotar lo que vas descubriendo entre sesiones."
+          />
+          <ul
+            v-else
+            class="mb-4 space-y-2"
+          >
+            <li
+              v-for="entrada in diarioEntradas"
+              :key="entrada.id"
+              class="rounded-xl border border-[var(--color-line)]/60 bg-[var(--color-parchment)]/40 p-3 text-sm"
+            >
+              <p class="mb-1 cifra text-xs text-[var(--color-muted)]">
+                {{ new Date(entrada.createdAt).toLocaleString('es-CL', { dateStyle: 'medium', timeStyle: 'short' }) }}
+              </p>
+              <p class="whitespace-pre-wrap">
+                {{ entrada.contenido }}
+              </p>
+            </li>
+          </ul>
+          <textarea
+            v-model="nuevaEntradaDiario"
+            rows="4"
+            aria-label="Nueva reflexión"
+            placeholder="Escribe una nueva reflexión…"
+            class="field-input mb-3"
+          />
+          <AppButton
+            :loading="guardandoDiario"
+            :disabled="!nuevaEntradaDiario.trim()"
+            @click="agregarEntradaDiario"
+          >
+            {{ guardandoDiario ? 'Guardando…' : 'Guardar' }}
+          </AppButton>
+        </div>
       </SectionCard>
     </div>
 

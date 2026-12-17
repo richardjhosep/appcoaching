@@ -179,248 +179,252 @@ function objetivoDescripcion(objetivoId: string): string {
       {{ error }}
     </p>
 
-    <SectionCard
-      title="Hábito a incorporar o cambiar"
-      icon="habito"
-    >
-      <div class="grid gap-3 sm:grid-cols-2">
-        <label class="text-sm">
-          Cuándo (el detonante del hábito)
-          <textarea
-            v-model="form.habitoCuando"
-            rows="2"
-            class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
-          />
-        </label>
-        <label class="text-sm">
-          En vez de (tu hábito actual)
-          <textarea
-            v-model="form.habitoEnVezDe"
-            rows="2"
-            class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
-          />
-        </label>
-        <label class="text-sm sm:col-span-2">
-          Voy a (tu nuevo hábito)
-          <textarea
-            v-model="form.habitoVoyA"
-            rows="2"
-            class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
-          />
-        </label>
-        <label class="text-sm">
-          Cómo hacerlo Obvio
-          <textarea
-            v-model="form.habitoObvio"
-            rows="2"
-            class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
-          />
-        </label>
-        <label class="text-sm">
-          Cómo hacerlo Sencillo
-          <textarea
-            v-model="form.habitoSencillo"
-            rows="2"
-            class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
-          />
-        </label>
-        <label class="text-sm">
-          Cómo hacerlo Atractivo
-          <textarea
-            v-model="form.habitoAtractivo"
-            rows="2"
-            class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
-          />
-        </label>
-        <label class="text-sm">
-          Cómo hacerlo Satisfactorio
-          <textarea
-            v-model="form.habitoSatisfactorio"
-            rows="2"
-            class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
-          />
-        </label>
-        <button
-          class="w-fit rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm text-[var(--color-on-primary)] disabled:opacity-60 sm:col-span-2"
-          :disabled="saving"
-          @click="guardarHabito"
-        >
-          {{ saving ? 'Guardando…' : 'Guardar hábito' }}
-        </button>
-      </div>
-    </SectionCard>
-
-    <SectionCard
-      title="Plan de ejecución"
-      icon="lista"
-    >
-      <button
-        type="button"
-        class="mb-3 rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-on-primary)]"
-        @click="irANuevaActividad"
+    <div class="divide-y divide-[var(--color-line)] overflow-hidden rounded-2xl border border-[var(--color-line)] bg-white">
+      <SectionCard
+        plano
+        title="Hábito a incorporar o cambiar"
+        icon="habito"
       >
-        + Nueva actividad
-      </button>
-      <ul class="mb-3 space-y-2">
-        <li
-          v-for="a in plan.actividades"
-          :key="a.id"
-          class="rounded-lg border border-[var(--color-line)] p-2 text-sm"
-        >
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <p>{{ a.actividad }}</p>
-            <span
-              class="shrink-0 rounded-full px-2.5 py-0.5 cifra text-xs font-semibold"
-              :class="rangoFechas(a.fechaInicio, a.fechaFin)
-                ? 'bg-[var(--color-sage)]/15 text-[var(--color-sage)]'
-                : 'bg-[var(--color-ink)]/5 text-[var(--color-muted)]'"
-            >
-              {{ rangoFechas(a.fechaInicio, a.fechaFin) ?? 'Sin fechas' }}
-            </span>
-          </div>
-          <p class="text-xs text-[var(--color-muted)]">
-            Objetivo: {{ objetivoDescripcion(a.objetivoId) }}
-          </p>
-          <div class="mt-1 flex flex-wrap gap-3 text-xs text-[var(--color-muted)]">
-            <label class="flex items-center gap-1">
-              Inicio
-              <input
-                type="date"
-                :value="a.fechaInicio ?? ''"
-                :min="fechaAperturaCiclo ?? undefined"
-                class="rounded border border-[var(--color-line)] px-1.5 py-0.5 text-xs"
-                @change="cambiarFecha(a.id, 'fechaInicio', ($event.target as HTMLInputElement).value)"
-              >
-            </label>
-            <label class="flex items-center gap-1">
-              Término
-              <input
-                type="date"
-                :value="a.fechaFin ?? ''"
-                :min="a.fechaInicio || fechaAperturaCiclo || undefined"
-                class="rounded border border-[var(--color-line)] px-1.5 py-0.5 text-xs"
-                @change="cambiarFecha(a.id, 'fechaFin', ($event.target as HTMLInputElement).value)"
-              >
-            </label>
-          </div>
-          <div class="mt-1 flex items-center gap-2">
-            <select
-              :value="a.estado"
-              class="rounded border border-[var(--color-line)] px-2 py-1 text-xs"
-              @change="cambiarEstado(a.id, ($event.target as HTMLSelectElement).value as EstadoActividad)"
-            >
-              <option value="pendiente">
-                Pendiente
-              </option>
-              <option value="en_curso">
-                En curso
-              </option>
-              <option value="completada">
-                Completada
-              </option>
-            </select>
-            <button
-              class="text-xs text-[var(--color-bronze)] hover:underline"
-              @click="borrarActividad(a.id)"
-            >
-              Quitar
-            </button>
-          </div>
-          <label class="mt-2 block text-xs">
-            Observaciones — ¿qué pasó al ejecutar esta actividad?
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="text-sm">
+            Cuándo (el detonante del hábito)
             <textarea
-              v-model="observacionesEdit[a.id]"
+              v-model="form.habitoCuando"
               rows="2"
-              class="mt-1 w-full rounded border border-[var(--color-line)] px-2 py-1 text-xs"
+              class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
+            />
+          </label>
+          <label class="text-sm">
+            En vez de (tu hábito actual)
+            <textarea
+              v-model="form.habitoEnVezDe"
+              rows="2"
+              class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
+            />
+          </label>
+          <label class="text-sm sm:col-span-2">
+            Voy a (tu nuevo hábito)
+            <textarea
+              v-model="form.habitoVoyA"
+              rows="2"
+              class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
+            />
+          </label>
+          <label class="text-sm">
+            Cómo hacerlo Obvio
+            <textarea
+              v-model="form.habitoObvio"
+              rows="2"
+              class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
+            />
+          </label>
+          <label class="text-sm">
+            Cómo hacerlo Sencillo
+            <textarea
+              v-model="form.habitoSencillo"
+              rows="2"
+              class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
+            />
+          </label>
+          <label class="text-sm">
+            Cómo hacerlo Atractivo
+            <textarea
+              v-model="form.habitoAtractivo"
+              rows="2"
+              class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
+            />
+          </label>
+          <label class="text-sm">
+            Cómo hacerlo Satisfactorio
+            <textarea
+              v-model="form.habitoSatisfactorio"
+              rows="2"
+              class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
             />
           </label>
           <button
-            class="mt-1 rounded-lg border border-[var(--color-line)] px-3 py-1.5 text-xs hover:bg-[var(--color-parchment)]/50 disabled:opacity-60"
-            :disabled="guardandoObservacion === a.id"
-            @click="guardarObservacion(a.id)"
+            class="w-fit rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm text-[var(--color-on-primary)] disabled:opacity-60 sm:col-span-2"
+            :disabled="saving"
+            @click="guardarHabito"
           >
-            {{ guardandoObservacion === a.id ? 'Guardando…' : 'Guardar observación' }}
+            {{ saving ? 'Guardando…' : 'Guardar hábito' }}
           </button>
-        </li>
-      </ul>
+        </div>
+      </SectionCard>
 
-      <div
-        id="form-nueva-actividad"
-        class="grid scroll-mt-4 gap-2 sm:grid-cols-2"
+      <SectionCard
+        plano
+        title="Plan de ejecución"
+        icon="lista"
       >
-        <select
-          v-model="nuevaActividad.objetivoId"
-          aria-label="Objetivo específico de la actividad"
-          :aria-invalid="erroresActividad.objetivo ? true : undefined"
-          class="rounded-lg border px-3 py-2 text-sm sm:col-span-2"
-          :class="erroresActividad.objetivo ? 'border-[var(--color-danger)]' : 'border-[var(--color-line)]'"
-          @change="erroresActividad.objetivo = ''"
-        >
-          <option
-            value=""
-            disabled
-          >
-            Vincular a un objetivo específico
-          </option>
-          <option
-            v-for="o in plan.objetivos"
-            :key="o.id"
-            :value="o.id"
-          >
-            {{ o.descripcion }}
-          </option>
-        </select>
-        <p
-          v-if="erroresActividad.objetivo"
-          role="alert"
-          class="text-xs text-[var(--color-danger)] sm:col-span-2"
-        >
-          {{ erroresActividad.objetivo }}
-        </p>
-        <input
-          v-model="nuevaActividad.actividad"
-          type="text"
-          placeholder="Actividad"
-          aria-label="Actividad"
-          :aria-invalid="erroresActividad.actividad ? true : undefined"
-          class="rounded-lg border px-3 py-2 text-sm sm:col-span-2"
-          :class="erroresActividad.actividad ? 'border-[var(--color-danger)]' : 'border-[var(--color-line)]'"
-          @input="erroresActividad.actividad = ''"
-        >
-        <p
-          v-if="erroresActividad.actividad"
-          role="alert"
-          class="text-xs text-[var(--color-danger)] sm:col-span-2"
-        >
-          {{ erroresActividad.actividad }}
-        </p>
-        <label class="text-sm">
-          Inicio
-          <input
-            v-model="nuevaActividad.fechaInicio"
-            data-nueva-actividad
-            type="date"
-            :min="fechaAperturaCiclo ?? undefined"
-            class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
-          >
-        </label>
-        <label class="text-sm">
-          Término
-          <input
-            v-model="nuevaActividad.fechaFin"
-            data-nueva-actividad
-            type="date"
-            :min="nuevaActividad.fechaInicio || fechaAperturaCiclo || undefined"
-            class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
-          >
-        </label>
         <button
-          class="w-fit rounded-lg bg-[var(--color-sage)] px-4 py-2 text-sm font-medium text-white sm:col-span-2"
-          @click="agregarActividad"
+          type="button"
+          class="mb-3 rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--color-on-primary)]"
+          @click="irANuevaActividad"
         >
-          Agregar actividad
+          + Nueva actividad
         </button>
-      </div>
-    </SectionCard>
+        <ul class="mb-3 space-y-2">
+          <li
+            v-for="a in plan.actividades"
+            :key="a.id"
+            class="rounded-lg border border-[var(--color-line)] p-2 text-sm"
+          >
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <p>{{ a.actividad }}</p>
+              <span
+                class="shrink-0 rounded-full px-2.5 py-0.5 cifra text-xs font-semibold"
+                :class="rangoFechas(a.fechaInicio, a.fechaFin)
+                  ? 'bg-[var(--color-sage)]/15 text-[var(--color-sage)]'
+                  : 'bg-[var(--color-ink)]/5 text-[var(--color-muted)]'"
+              >
+                {{ rangoFechas(a.fechaInicio, a.fechaFin) ?? 'Sin fechas' }}
+              </span>
+            </div>
+            <p class="text-xs text-[var(--color-muted)]">
+              Objetivo: {{ objetivoDescripcion(a.objetivoId) }}
+            </p>
+            <div class="mt-1 flex flex-wrap gap-3 text-xs text-[var(--color-muted)]">
+              <label class="flex items-center gap-1">
+                Inicio
+                <input
+                  type="date"
+                  :value="a.fechaInicio ?? ''"
+                  :min="fechaAperturaCiclo ?? undefined"
+                  class="rounded border border-[var(--color-line)] px-1.5 py-0.5 text-xs"
+                  @change="cambiarFecha(a.id, 'fechaInicio', ($event.target as HTMLInputElement).value)"
+                >
+              </label>
+              <label class="flex items-center gap-1">
+                Término
+                <input
+                  type="date"
+                  :value="a.fechaFin ?? ''"
+                  :min="a.fechaInicio || fechaAperturaCiclo || undefined"
+                  class="rounded border border-[var(--color-line)] px-1.5 py-0.5 text-xs"
+                  @change="cambiarFecha(a.id, 'fechaFin', ($event.target as HTMLInputElement).value)"
+                >
+              </label>
+            </div>
+            <div class="mt-1 flex items-center gap-2">
+              <select
+                :value="a.estado"
+                class="rounded border border-[var(--color-line)] px-2 py-1 text-xs"
+                @change="cambiarEstado(a.id, ($event.target as HTMLSelectElement).value as EstadoActividad)"
+              >
+                <option value="pendiente">
+                  Pendiente
+                </option>
+                <option value="en_curso">
+                  En curso
+                </option>
+                <option value="completada">
+                  Completada
+                </option>
+              </select>
+              <button
+                class="text-xs text-[var(--color-bronze)] hover:underline"
+                @click="borrarActividad(a.id)"
+              >
+                Quitar
+              </button>
+            </div>
+            <label class="mt-2 block text-xs">
+              Observaciones — ¿qué pasó al ejecutar esta actividad?
+              <textarea
+                v-model="observacionesEdit[a.id]"
+                rows="2"
+                class="mt-1 w-full rounded border border-[var(--color-line)] px-2 py-1 text-xs"
+              />
+            </label>
+            <button
+              class="mt-1 rounded-lg border border-[var(--color-line)] px-3 py-1.5 text-xs hover:bg-[var(--color-parchment)]/50 disabled:opacity-60"
+              :disabled="guardandoObservacion === a.id"
+              @click="guardarObservacion(a.id)"
+            >
+              {{ guardandoObservacion === a.id ? 'Guardando…' : 'Guardar observación' }}
+            </button>
+          </li>
+        </ul>
+
+        <div
+          id="form-nueva-actividad"
+          class="grid scroll-mt-4 gap-2 sm:grid-cols-2"
+        >
+          <select
+            v-model="nuevaActividad.objetivoId"
+            aria-label="Objetivo específico de la actividad"
+            :aria-invalid="erroresActividad.objetivo ? true : undefined"
+            class="rounded-lg border px-3 py-2 text-sm sm:col-span-2"
+            :class="erroresActividad.objetivo ? 'border-[var(--color-danger)]' : 'border-[var(--color-line)]'"
+            @change="erroresActividad.objetivo = ''"
+          >
+            <option
+              value=""
+              disabled
+            >
+              Vincular a un objetivo específico
+            </option>
+            <option
+              v-for="o in plan.objetivos"
+              :key="o.id"
+              :value="o.id"
+            >
+              {{ o.descripcion }}
+            </option>
+          </select>
+          <p
+            v-if="erroresActividad.objetivo"
+            role="alert"
+            class="text-xs text-[var(--color-danger)] sm:col-span-2"
+          >
+            {{ erroresActividad.objetivo }}
+          </p>
+          <input
+            v-model="nuevaActividad.actividad"
+            type="text"
+            placeholder="Actividad"
+            aria-label="Actividad"
+            :aria-invalid="erroresActividad.actividad ? true : undefined"
+            class="rounded-lg border px-3 py-2 text-sm sm:col-span-2"
+            :class="erroresActividad.actividad ? 'border-[var(--color-danger)]' : 'border-[var(--color-line)]'"
+            @input="erroresActividad.actividad = ''"
+          >
+          <p
+            v-if="erroresActividad.actividad"
+            role="alert"
+            class="text-xs text-[var(--color-danger)] sm:col-span-2"
+          >
+            {{ erroresActividad.actividad }}
+          </p>
+          <label class="text-sm">
+            Inicio
+            <input
+              v-model="nuevaActividad.fechaInicio"
+              data-nueva-actividad
+              type="date"
+              :min="fechaAperturaCiclo ?? undefined"
+              class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
+            >
+          </label>
+          <label class="text-sm">
+            Término
+            <input
+              v-model="nuevaActividad.fechaFin"
+              data-nueva-actividad
+              type="date"
+              :min="nuevaActividad.fechaInicio || fechaAperturaCiclo || undefined"
+              class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
+            >
+          </label>
+          <button
+            class="w-fit rounded-lg bg-[var(--color-sage)] px-4 py-2 text-sm font-medium text-white sm:col-span-2"
+            @click="agregarActividad"
+          >
+            Agregar actividad
+          </button>
+        </div>
+      </SectionCard>
+    </div>
   </div>
 </template>

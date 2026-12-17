@@ -3,6 +3,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import AppShell from '../../components/AppShell.vue'
 import AppModal from '../../components/AppModal.vue'
+import PanelKpi from '../../components/PanelKpi.vue'
 import TabBar from '../../components/TabBar.vue'
 import DisponibilidadCalendar from '../../components/DisponibilidadCalendar.vue'
 import EmptyState from '../../components/EmptyState.vue'
@@ -260,6 +261,14 @@ const indicadoresHoras = computed(() => {
     { etiqueta: 'Libres para agendar', valor: sesionesPorAgendar.value, destacar: sesionesPorAgendar.value > 0 },
   ]
 })
+const columnasHoras = computed(() =>
+  indicadoresHoras.value.map((i) => ({
+    key: i.etiqueta,
+    etiqueta: i.etiqueta,
+    valor: `${i.valor} h`,
+    tono: i.destacar ? ('bronze' as const) : null,
+  })),
+)
 const porcentajeRealizadas = computed(() => {
   const c = cicloActual.value
   return c && c.totalSesiones > 0 ? Math.min(100, Math.round((c.sesionesRealizadas / c.totalSesiones) * 100)) : 0
@@ -411,23 +420,11 @@ async function guardarMisCompromisos(sesion: Sesion) {
           class="mb-3"
           data-testid="horas-ciclo"
         >
-          <dl class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <div
-              v-for="ind in indicadoresHoras"
-              :key="ind.etiqueta"
-              class="rounded-xl bg-[var(--color-parchment)] px-3 py-2"
-            >
-              <dt class="text-xs text-[var(--color-muted)]">
-                {{ ind.etiqueta }}
-              </dt>
-              <dd
-                class="font-[family-name:var(--font-heading)] text-xl font-semibold"
-                :class="ind.destacar ? 'text-[var(--color-bronze)]' : ''"
-              >
-                {{ ind.valor }} h
-              </dd>
-            </div>
-          </dl>
+          <PanelKpi
+            plano
+            class="border-y border-[var(--color-line)]"
+            :columnas="columnasHoras"
+          />
           <div
             class="mt-3 h-2 overflow-hidden rounded-full bg-[var(--color-parchment)]"
             role="progressbar"
@@ -447,12 +444,12 @@ async function guardarMisCompromisos(sesion: Sesion) {
         </div>
         <ul
           v-if="proximasSesiones.length > 0"
-          class="space-y-2"
+          class="divide-y divide-[var(--color-line)]"
         >
           <li
             v-for="s in proximasVisibles"
             :key="s.id"
-            class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--color-line)]/60 px-3 py-2 text-sm"
+            class="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"
           >
             <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span class="font-medium">{{ formatoProxima(s.fechaHora) }}</span>

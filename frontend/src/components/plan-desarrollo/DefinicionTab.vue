@@ -178,256 +178,261 @@ async function enviar() {
       {{ error }}
     </p>
 
-    <SectionCard
-      title="Definición"
-      icon="objetivo"
-    >
-      <div class="grid gap-3 sm:grid-cols-2">
-        <label class="text-sm sm:col-span-2">
-          Objetivo general del proceso
-          <textarea
-            v-model="form.objetivoGeneral"
-            rows="3"
-            class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm disabled:bg-[var(--color-parchment)]/50"
-          />
-        </label>
+    <div class="divide-y divide-[var(--color-line)] overflow-hidden rounded-2xl border border-[var(--color-line)] bg-white">
+      <SectionCard
+        plano
+        title="Definición"
+        icon="objetivo"
+      >
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="text-sm sm:col-span-2">
+            Objetivo general del proceso
+            <textarea
+              v-model="form.objetivoGeneral"
+              rows="3"
+              class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm disabled:bg-[var(--color-parchment)]/50"
+            />
+          </label>
 
-        <div
-          v-if="!mostrarSelectorCompetencia && competenciaSeleccionada"
-          class="text-sm sm:col-span-2"
-        >
-          Competencia que trabajas
-          <div class="mt-1 flex flex-wrap items-center gap-3">
-            <span class="rounded-full bg-[var(--color-sage)]/15 px-3 py-1 text-sm font-medium text-[var(--color-sage)]">
-              {{ competenciaSeleccionada.nombre }}
-            </span>
-            <button
-              type="button"
-              class="text-xs text-[var(--color-saltup-ink)] hover:underline"
-              @click="cambiandoCompetencia = true"
-            >
-              Cambiar
-            </button>
+          <div
+            v-if="!mostrarSelectorCompetencia && competenciaSeleccionada"
+            class="text-sm sm:col-span-2"
+          >
+            Competencia que trabajas
+            <div class="mt-1 flex flex-wrap items-center gap-3">
+              <span class="rounded-full bg-[var(--color-sage)]/15 px-3 py-1 text-sm font-medium text-[var(--color-sage)]">
+                {{ competenciaSeleccionada.nombre }}
+              </span>
+              <button
+                type="button"
+                class="text-xs text-[var(--color-saltup-ink)] hover:underline"
+                @click="cambiandoCompetencia = true"
+              >
+                Cambiar
+              </button>
+            </div>
           </div>
+
+          <label
+            v-else
+            class="text-sm sm:col-span-2"
+          >
+            Competencia asociada al objetivo
+            <select
+              v-model="form.competenciaId"
+              class="mt-1 w-full rounded-lg border px-3 py-2 text-sm disabled:bg-[var(--color-parchment)]/50"
+              :class="serverErrors.competenciaId ? 'border-[var(--color-danger)]' : 'border-[var(--color-line)]'"
+            >
+              <option
+                value=""
+                disabled
+              >Elige una competencia</option>
+              <option
+                v-for="c in competencias"
+                :key="c.id"
+                :value="c.id"
+              >{{ c.nombre }}</option>
+            </select>
+            <span
+              v-if="serverErrors.competenciaId"
+              class="mt-1 block text-xs text-[var(--color-danger)]"
+            >{{ serverErrors.competenciaId }}</span>
+          </label>
+
+          <label
+            v-if="plan.trabajarNiveles"
+            class="text-sm"
+          >
+            Nivel actual (libre edición)
+            <input
+              v-model.number="form.nivelActual"
+              type="number"
+              min="1"
+              class="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
+              :class="serverErrors.nivelActual ? 'border-[var(--color-danger)]' : 'border-[var(--color-line)]'"
+            >
+            <span
+              v-if="serverErrors.nivelActual"
+              class="mt-1 block text-xs text-[var(--color-danger)]"
+            >{{ serverErrors.nivelActual }}</span>
+          </label>
+
+          <label
+            v-if="plan.trabajarNiveles"
+            class="text-sm"
+          >
+            Nivel objetivo
+            <input
+              v-model.number="form.nivelObjetivo"
+              type="number"
+              min="1"
+              class="mt-1 w-full rounded-lg border px-3 py-2 text-sm disabled:bg-[var(--color-parchment)]/50"
+              :class="serverErrors.nivelObjetivo ? 'border-[var(--color-danger)]' : 'border-[var(--color-line)]'"
+            >
+            <span
+              v-if="serverErrors.nivelObjetivo"
+              class="mt-1 block text-xs text-[var(--color-danger)]"
+            >{{ serverErrors.nivelObjetivo }}</span>
+            <span
+              v-if="nivelInfo(form.nivelObjetivo)"
+              class="mt-1 block text-xs text-[var(--color-muted)]"
+            >{{ nivelInfo(form.nivelObjetivo)!.descripcion }}</span>
+          </label>
+
+          <label class="text-sm sm:col-span-2">
+            {{ plan.trabajarNiveles ? 'Plazo a lograr el nuevo nivel (libre edición)' : 'Plazo (libre edición)' }}
+            <input
+              v-model="form.plazo"
+              type="text"
+              placeholder="ej. 3 meses"
+              class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
+            >
+          </label>
+
+          <label class="text-sm sm:col-span-2">
+            Descripción del estado actual (libre edición)
+            <textarea
+              v-model="form.descripcionEstadoActual"
+              rows="3"
+              class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
+            />
+          </label>
+
+          <button
+            class="w-fit rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm text-[var(--color-on-primary)] disabled:opacity-60 sm:col-span-2"
+            :disabled="saving"
+            @click="guardar"
+          >
+            {{ saving ? 'Guardando…' : 'Guardar definición' }}
+          </button>
         </div>
+      </SectionCard>
 
-        <label
-          v-else
-          class="text-sm sm:col-span-2"
-        >
-          Competencia asociada al objetivo
-          <select
-            v-model="form.competenciaId"
-            class="mt-1 w-full rounded-lg border px-3 py-2 text-sm disabled:bg-[var(--color-parchment)]/50"
-            :class="serverErrors.competenciaId ? 'border-[var(--color-danger)]' : 'border-[var(--color-line)]'"
+      <SectionCard
+        plano
+        title="Objetivos específicos"
+        icon="lista"
+      >
+        <ul class="mb-3 space-y-2">
+          <li
+            v-for="o in [...plan.objetivos].sort((a, b) => a.orden - b.orden)"
+            :key="o.id"
+            class="flex items-center gap-2 text-sm"
           >
-            <option
-              value=""
-              disabled
-            >Elige una competencia</option>
-            <option
-              v-for="c in competencias"
-              :key="c.id"
-              :value="c.id"
-            >{{ c.nombre }}</option>
-          </select>
-          <span
-            v-if="serverErrors.competenciaId"
-            class="mt-1 block text-xs text-[var(--color-danger)]"
-          >{{ serverErrors.competenciaId }}</span>
-        </label>
-
-        <label
-          v-if="plan.trabajarNiveles"
-          class="text-sm"
+            <span class="cifra text-[var(--color-muted)]">{{ o.orden }}.</span>
+            <input
+              :value="o.descripcion"
+              class="flex-1 rounded-lg border border-[var(--color-line)] px-2 py-1 text-sm disabled:bg-[var(--color-parchment)]/50"
+              @change="editarObjetivo(o.id, ($event.target as HTMLInputElement).value)"
+            >
+            <button
+              class="text-xs text-[var(--color-bronze)] hover:underline"
+              @click="borrarObjetivo(o.id)"
+            >
+              Quitar
+            </button>
+          </li>
+        </ul>
+        <div
+          class="flex gap-2"
         >
-          Nivel actual (libre edición)
           <input
-            v-model.number="form.nivelActual"
-            type="number"
-            min="1"
-            class="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
-            :class="serverErrors.nivelActual ? 'border-[var(--color-danger)]' : 'border-[var(--color-line)]'"
-          >
-          <span
-            v-if="serverErrors.nivelActual"
-            class="mt-1 block text-xs text-[var(--color-danger)]"
-          >{{ serverErrors.nivelActual }}</span>
-        </label>
-
-        <label
-          v-if="plan.trabajarNiveles"
-          class="text-sm"
-        >
-          Nivel objetivo
-          <input
-            v-model.number="form.nivelObjetivo"
-            type="number"
-            min="1"
-            class="mt-1 w-full rounded-lg border px-3 py-2 text-sm disabled:bg-[var(--color-parchment)]/50"
-            :class="serverErrors.nivelObjetivo ? 'border-[var(--color-danger)]' : 'border-[var(--color-line)]'"
-          >
-          <span
-            v-if="serverErrors.nivelObjetivo"
-            class="mt-1 block text-xs text-[var(--color-danger)]"
-          >{{ serverErrors.nivelObjetivo }}</span>
-          <span
-            v-if="nivelInfo(form.nivelObjetivo)"
-            class="mt-1 block text-xs text-[var(--color-muted)]"
-          >{{ nivelInfo(form.nivelObjetivo)!.descripcion }}</span>
-        </label>
-
-        <label class="text-sm sm:col-span-2">
-          {{ plan.trabajarNiveles ? 'Plazo a lograr el nuevo nivel (libre edición)' : 'Plazo (libre edición)' }}
-          <input
-            v-model="form.plazo"
+            v-model="nuevoObjetivo"
             type="text"
-            placeholder="ej. 3 meses"
-            class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
-          >
-        </label>
-
-        <label class="text-sm sm:col-span-2">
-          Descripción del estado actual (libre edición)
-          <textarea
-            v-model="form.descripcionEstadoActual"
-            rows="3"
-            class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
-          />
-        </label>
-
-        <button
-          class="w-fit rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm text-[var(--color-on-primary)] disabled:opacity-60 sm:col-span-2"
-          :disabled="saving"
-          @click="guardar"
-        >
-          {{ saving ? 'Guardando…' : 'Guardar definición' }}
-        </button>
-      </div>
-    </SectionCard>
-
-    <SectionCard
-      title="Objetivos específicos"
-      icon="lista"
-    >
-      <ul class="mb-3 space-y-2">
-        <li
-          v-for="o in [...plan.objetivos].sort((a, b) => a.orden - b.orden)"
-          :key="o.id"
-          class="flex items-center gap-2 text-sm"
-        >
-          <span class="cifra text-[var(--color-muted)]">{{ o.orden }}.</span>
-          <input
-            :value="o.descripcion"
-            class="flex-1 rounded-lg border border-[var(--color-line)] px-2 py-1 text-sm disabled:bg-[var(--color-parchment)]/50"
-            @change="editarObjetivo(o.id, ($event.target as HTMLInputElement).value)"
+            placeholder="Nuevo objetivo específico"
+            class="flex-1 rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
+            @keyup.enter="agregarObjetivo"
           >
           <button
-            class="text-xs text-[var(--color-bronze)] hover:underline"
-            @click="borrarObjetivo(o.id)"
+            class="rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm hover:bg-[var(--color-parchment)]/50"
+            @click="agregarObjetivo"
           >
-            Quitar
+            Agregar
           </button>
-        </li>
-      </ul>
-      <div
-        class="flex gap-2"
-      >
-        <input
-          v-model="nuevoObjetivo"
-          type="text"
-          placeholder="Nuevo objetivo específico"
-          class="flex-1 rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
-          @keyup.enter="agregarObjetivo"
-        >
-        <button
-          class="rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm hover:bg-[var(--color-parchment)]/50"
-          @click="agregarObjetivo"
-        >
-          Agregar
-        </button>
-      </div>
-    </SectionCard>
+        </div>
+      </SectionCard>
 
-    <SectionCard
-      v-if="competenciaSeleccionada && plan.trabajarNiveles"
-      title="Autoevaluación de competencia"
-      icon="objetivo"
-    >
-      <p class="mb-3 text-xs text-[var(--color-muted)]">
-        Compara los niveles de "{{ competenciaSeleccionada.nombre }}" y elige el que más te
-        identifica hoy. Esta autoevaluación no certifica un avance de nivel: la evaluación formal
-        corresponde a tu empresa.
-      </p>
-
-      <ul
-        v-if="autoevaluacionesDeLaCompetencia.length"
-        class="mb-4 space-y-2 text-sm"
+      <SectionCard
+        v-if="competenciaSeleccionada && plan.trabajarNiveles"
+        plano
+        title="Autoevaluación de competencia"
+        icon="objetivo"
       >
-        <li
-          v-for="a in autoevaluacionesDeLaCompetencia"
-          :key="a.id"
-          class="rounded-lg border border-[var(--color-line)] p-2"
-        >
-          <p class="text-xs text-[var(--color-muted)]">
-            {{ new Date(a.createdAt).toLocaleDateString('es-CL') }} — Nivel {{ a.nivel }}
-          </p>
-          <p>{{ a.ejemplo }}</p>
-        </li>
-      </ul>
+        <p class="mb-3 text-xs text-[var(--color-muted)]">
+          Compara los niveles de "{{ competenciaSeleccionada.nombre }}" y elige el que más te
+          identifica hoy. Esta autoevaluación no certifica un avance de nivel: la evaluación formal
+          corresponde a tu empresa.
+        </p>
 
-      <div
-        role="radiogroup"
-        :aria-label="`Niveles de ${competenciaSeleccionada.nombre}`"
-        class="mb-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4"
-      >
-        <button
-          v-for="n in competenciaSeleccionada.niveles"
-          :key="n.nivel"
-          type="button"
-          role="radio"
-          :aria-checked="nivelAutoeval === n.nivel"
-          class="rounded-xl border p-3 text-left text-xs transition-colors"
-          :class="nivelAutoeval === n.nivel
-            ? 'border-[var(--color-sage)] bg-[var(--color-sage)]/10'
-            : 'border-[var(--color-line)] hover:bg-[var(--color-parchment)]/50'"
-          @click="nivelAutoeval = n.nivel"
+        <ul
+          v-if="autoevaluacionesDeLaCompetencia.length"
+          class="mb-4 space-y-2 text-sm"
         >
-          <span class="block text-sm font-semibold">Nivel {{ n.nivel }}</span>
-          <span
-            v-if="n.descripcion"
-            class="mt-1 block text-[var(--color-ink)]/80"
-          >{{ n.descripcion }}</span>
-          <ul
-            v-if="n.comportamientos?.length"
-            class="mt-1.5 list-disc space-y-1 pl-4 text-[var(--color-ink)]/70"
+          <li
+            v-for="a in autoevaluacionesDeLaCompetencia"
+            :key="a.id"
+            class="rounded-lg border border-[var(--color-line)] p-2"
           >
-            <li
-              v-for="(c, i) in n.comportamientos"
-              :key="i"
-            >
-              {{ c }}
-            </li>
-          </ul>
-        </button>
-      </div>
+            <p class="text-xs text-[var(--color-muted)]">
+              {{ new Date(a.createdAt).toLocaleDateString('es-CL') }} — Nivel {{ a.nivel }}
+            </p>
+            <p>{{ a.ejemplo }}</p>
+          </li>
+        </ul>
 
-      <label class="mb-2 block text-sm">
-        Evidencia — ¿qué hechos concretos muestran que estás en ese nivel?
-        <textarea
-          v-model="ejemploAutoeval"
-          rows="3"
-          class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
-        />
-      </label>
-      <button
-        class="rounded-lg border border-[var(--color-line)] px-4 py-2 text-sm hover:bg-[var(--color-parchment)]/50 disabled:opacity-60"
-        :disabled="guardandoAutoeval || !nivelAutoeval || !ejemploAutoeval.trim()"
-        @click="guardarAutoevaluacion"
-      >
-        {{ guardandoAutoeval ? 'Guardando…' : 'Guardar autoevaluación' }}
-      </button>
-    </SectionCard>
+        <div
+          role="radiogroup"
+          :aria-label="`Niveles de ${competenciaSeleccionada.nombre}`"
+          class="mb-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          <button
+            v-for="n in competenciaSeleccionada.niveles"
+            :key="n.nivel"
+            type="button"
+            role="radio"
+            :aria-checked="nivelAutoeval === n.nivel"
+            class="rounded-xl border p-3 text-left text-xs transition-colors"
+            :class="nivelAutoeval === n.nivel
+              ? 'border-[var(--color-sage)] bg-[var(--color-sage)]/10'
+              : 'border-[var(--color-line)] hover:bg-[var(--color-parchment)]/50'"
+            @click="nivelAutoeval = n.nivel"
+          >
+            <span class="block text-sm font-semibold">Nivel {{ n.nivel }}</span>
+            <span
+              v-if="n.descripcion"
+              class="mt-1 block text-[var(--color-ink)]/80"
+            >{{ n.descripcion }}</span>
+            <ul
+              v-if="n.comportamientos?.length"
+              class="mt-1.5 list-disc space-y-1 pl-4 text-[var(--color-ink)]/70"
+            >
+              <li
+                v-for="(c, i) in n.comportamientos"
+                :key="i"
+              >
+                {{ c }}
+              </li>
+            </ul>
+          </button>
+        </div>
+
+        <label class="mb-2 block text-sm">
+          Evidencia — ¿qué hechos concretos muestran que estás en ese nivel?
+          <textarea
+            v-model="ejemploAutoeval"
+            rows="3"
+            class="mt-1 w-full rounded-lg border border-[var(--color-line)] px-3 py-2 text-sm"
+          />
+        </label>
+        <button
+          class="rounded-lg border border-[var(--color-line)] px-4 py-2 text-sm hover:bg-[var(--color-parchment)]/50 disabled:opacity-60"
+          :disabled="guardandoAutoeval || !nivelAutoeval || !ejemploAutoeval.trim()"
+          @click="guardarAutoevaluacion"
+        >
+          {{ guardandoAutoeval ? 'Guardando…' : 'Guardar autoevaluación' }}
+        </button>
+      </SectionCard>
+    </div>
 
     <button
       class="rounded-lg bg-[var(--color-sage)] px-4 py-2 text-sm font-medium text-white disabled:opacity-60"

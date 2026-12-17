@@ -2798,3 +2798,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [ ] Pendiente: recapturar `frontend/public/manual/biblioteca.jpg` y `playground.jpg` (muestran la versión anterior).
 - [x] Aprender: navegación rediseñada como tarjetas (AprenderNav) en vez de dos barras de pestañas; detalle solo cuando hay conteo, sin "0".
 - [x] Aprender: una sola cuadrícula 3×3 sin separar Material/Práctica.
+- [x] Rediseño con PanelKpi (un panel con columnas): Sesiones (horas), Progreso (resumen + bitácora con pestañas), Plan (tarjetas fusionadas en un contenedor con divisores).

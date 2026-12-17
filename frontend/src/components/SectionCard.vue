@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import NavIcon from './NavIcon.vue'
 
-withDefaults(defineProps<{ title?: string; icon?: string }>(), {
+// `plano`: sin borde ni esquinas propias, para apilar varias secciones dentro de un solo
+// contenedor con líneas divisorias (en vez de una tarjeta por sección).
+withDefaults(defineProps<{ title?: string; icon?: string; plano?: boolean }>(), {
   title: undefined,
   icon: undefined,
+  plano: false,
 })
 </script>
 
 <template>
-  <div class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
+  <div :class="plano ? 'p-4' : 'rounded-2xl border border-[var(--color-line)] bg-white p-4'">
     <div
       v-if="title"
       class="mb-3 flex items-center gap-2.5"
