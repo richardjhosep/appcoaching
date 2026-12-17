@@ -137,6 +137,16 @@ export class CoacheesService {
     return coachee;
   }
 
+  /** El coachee decide si su coach ve sus check-ins. */
+  async setCompartirCheckins(
+    coacheeId: string,
+    compartir: boolean,
+  ): Promise<void> {
+    await this.coachees.update(coacheeId, {
+      compartirCheckinsConCoach: compartir,
+    });
+  }
+
   findByUserId(userId: string): Promise<Coachee | null> {
     return this.coachees.findOne({ where: { userId }, relations: RELATIONS });
   }

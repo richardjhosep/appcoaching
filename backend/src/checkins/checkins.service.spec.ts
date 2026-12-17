@@ -31,7 +31,11 @@ describe('CheckinsService', () => {
     create: jest.Mock;
     save: jest.Mock;
   };
-  let coachees: { findByUserId: jest.Mock };
+  let coachees: {
+    findByUserId: jest.Mock;
+    findOneForActor: jest.Mock;
+    setCompartirCheckins: jest.Mock;
+  };
   let service: CheckinsService;
 
   beforeEach(() => {
@@ -41,7 +45,14 @@ describe('CheckinsService', () => {
       create: jest.fn((x: object) => x),
       save: jest.fn((x: unknown) => Promise.resolve(x)),
     };
-    coachees = { findByUserId: jest.fn().mockResolvedValue({ id: 'c1' }) };
+    coachees = {
+      findByUserId: jest.fn().mockResolvedValue({ id: 'c1' }),
+      findOneForActor: jest.fn().mockResolvedValue({
+        id: 'c1',
+        compartirCheckinsConCoach: false,
+      }),
+      setCompartirCheckins: jest.fn().mockResolvedValue(undefined),
+    };
     service = new CheckinsService(
       repo as unknown as Repository<CheckinSemanal>,
       coachees as unknown as CoacheesService,
@@ -91,5 +102,43 @@ describe('CheckinsService', () => {
     await service.registrar('u1', 9, ahora);
     expect(repo.save).toHaveBeenCalledWith({ id: 'x', valor: 9 });
     expect(repo.create).not.toHaveBeenCalled();
+  });
+
+  it('compartir: guarda la decisión del coachee del token', async () => {
+    await expect(service.compartir('u1', true)).resolves.toEqual({
+      compartido: true,
+    });
+    expect(coachees.setCompartirCheckins).toHaveBeenCalledWith('c1', true);
+  });
+
+  it('mios: informa si está compartido', async () => {
+    coachees.findByUserId.mockResolvedValue({
+      id: 'c1',
+      compartirCheckinsConCoach: true,
+    });
+    expect((await service.mios('u1', ahora)).compartido).toBe(true);
+  });
+
+  describe('paraCoach', () => {
+    const actor = { id: 'coach', role: 'coach' } as never;
+
+    it('no entrega nada si el coachee no lo compartió', async () => {
+      await expect(service.paraCoach('c1', actor)).resolves.toEqual({
+        compartido: false,
+        historial: [],
+      });
+      expect(repo.find).not.toHaveBeenCalled();
+    });
+
+    it('entrega el historial (antiguo→reciente) si lo compartió', async () => {
+      coachees.findOneForActor.mockResolvedValue({
+        id: 'c1',
+        compartirCheckinsConCoach: true,
+      });
+      repo.find.mockResolvedValue([{ id: 'b' }, { id: 'a' }]);
+      const r = await service.paraCoach('c1', actor);
+      expect(r.compartido).toBe(true);
+      expect(r.historial.map((c) => c.id)).toEqual(['a', 'b']);
+    });
   });
 });

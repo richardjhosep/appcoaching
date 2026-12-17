@@ -3,6 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { MoreThanOrEqual, Repository } from 'typeorm';
 import { CheckinSemanal } from './entities/checkin-semanal.entity';
 import { CoacheesService } from '../coachees/coachees.service';
+import { Coachee } from '../coachees/entities/coachee.entity';
+import type { AuthenticatedUser } from '../auth/auth.types';
 import {
   fechaSimpleHoyChile,
   inicioDelDiaChileAUtc,
@@ -25,6 +27,14 @@ export interface MisCheckins {
   estaSemana: CheckinSemanal | null;
   /** Los últimos, del más antiguo al más reciente (listos para graficar). */
   historial: CheckinSemanal[];
+  /** ¿Su coach puede ver estos check-ins? Lo decide el propio coachee. */
+  compartido: boolean;
+}
+
+export interface CheckinsParaCoach {
+  compartido: boolean;
+  /** Vacío mientras el coachee no lo haya compartido. */
+  historial: CheckinSemanal[];
 }
 
 @Injectable()
@@ -35,14 +45,45 @@ export class CheckinsService {
     private readonly coachees: CoacheesService,
   ) {}
 
-  private async resolveCoacheeId(userId: string): Promise<string> {
+  private async resolveCoachee(userId: string): Promise<Coachee> {
     const coachee = await this.coachees.findByUserId(userId);
     if (!coachee) throw new NotFoundException('Coachee no encontrado');
-    return coachee.id;
+    return coachee;
+  }
+
+  private async resolveCoacheeId(userId: string): Promise<string> {
+    return (await this.resolveCoachee(userId)).id;
+  }
+
+  async compartir(
+    userId: string,
+    compartir: boolean,
+  ): Promise<{ compartido: boolean }> {
+    const coacheeId = await this.resolveCoacheeId(userId);
+    await this.coachees.setCompartirCheckins(coacheeId, compartir);
+    return { compartido: compartir };
+  }
+
+  /** Lo que ve el coach: nada hasta que el coachee lo comparta. */
+  async paraCoach(
+    coacheeId: string,
+    actor: AuthenticatedUser,
+  ): Promise<CheckinsParaCoach> {
+    const coachee = await this.coachees.findOneForActor(coacheeId, actor);
+    if (!coachee.compartirCheckinsConCoach) {
+      return { compartido: false, historial: [] };
+    }
+    const recientes = await this.checkins.find({
+      where: { coacheeId },
+      order: { createdAt: 'DESC' },
+      take: HISTORIAL,
+    });
+    return { compartido: true, historial: [...recientes].reverse() };
   }
 
   async mios(userId: string, ahora: Date = new Date()): Promise<MisCheckins> {
-    const coacheeId = await this.resolveCoacheeId(userId);
+    const { id: coacheeId, compartirCheckinsConCoach } =
+      await this.resolveCoachee(userId);
     const recientes = await this.checkins.find({
       where: { coacheeId },
       order: { createdAt: 'DESC' },
@@ -52,6 +93,7 @@ export class CheckinsService {
     return {
       estaSemana: recientes.find((c) => c.createdAt >= desde) ?? null,
       historial: [...recientes].reverse(),
+      compartido: compartirCheckinsConCoach === true,
     };
   }
 

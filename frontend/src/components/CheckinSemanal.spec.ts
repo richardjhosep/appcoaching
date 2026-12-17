@@ -2,15 +2,15 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import CheckinSemanal from './CheckinSemanal.vue'
 
-vi.mock('../api/checkins', () => ({ getMisCheckins: vi.fn(), registrarCheckin: vi.fn() }))
+vi.mock('../api/checkins', () => ({ getMisCheckins: vi.fn(), registrarCheckin: vi.fn(), compartirCheckins: vi.fn() }))
 vi.mock('../lib/notify', () => ({ notifyError: vi.fn(), notifySuccess: vi.fn() }))
-import { getMisCheckins, registrarCheckin } from '../api/checkins'
+import { compartirCheckins, getMisCheckins, registrarCheckin } from '../api/checkins'
 
 const ck = (id: string, valor: number) => ({ id, valor, createdAt: '2026-12-15T12:00:00Z' })
 
 describe('CheckinSemanal', () => {
   beforeEach(() => {
-    vi.mocked(getMisCheckins).mockReset().mockResolvedValue({ estaSemana: null, historial: [] })
+    vi.mocked(getMisCheckins).mockReset().mockResolvedValue({ estaSemana: null, historial: [], compartido: false })
     vi.mocked(registrarCheckin).mockReset().mockResolvedValue(ck('n', 7))
   })
 
@@ -31,7 +31,7 @@ describe('CheckinSemanal', () => {
   })
 
   it('si ya respondió, muestra el valor y permite cambiarlo', async () => {
-    vi.mocked(getMisCheckins).mockResolvedValue({ estaSemana: ck('a', 8), historial: [ck('a', 8)] })
+    vi.mocked(getMisCheckins).mockResolvedValue({ estaSemana: ck('a', 8), historial: [ck('a', 8)], compartido: false })
     const w = mount(CheckinSemanal)
     await flushPromises()
     expect(w.text()).toContain('Esta semana: 8')
@@ -40,7 +40,7 @@ describe('CheckinSemanal', () => {
   })
 
   it('con detalle dibuja la evolución cuando hay al menos dos semanas', async () => {
-    vi.mocked(getMisCheckins).mockResolvedValue({ estaSemana: null, historial: [ck('a', 5), ck('b', 8)] })
+    vi.mocked(getMisCheckins).mockResolvedValue({ estaSemana: null, historial: [ck('a', 5), ck('b', 8)], compartido: false })
     const w = mount(CheckinSemanal, { props: { detalle: true } })
     await flushPromises()
     expect(w.find('svg[role="img"]').attributes('aria-label')).toContain('5, 8')
@@ -51,5 +51,20 @@ describe('CheckinSemanal', () => {
     const w = mount(CheckinSemanal)
     await flushPromises()
     expect(w.text()).toBe('')
+  })
+
+  it('permite compartir los check-ins con el coach (apagado por defecto)', async () => {
+    vi.mocked(compartirCheckins).mockResolvedValue({ compartido: true })
+    const w = mount(CheckinSemanal)
+    await flushPromises()
+    const caja = w.find('input[type="checkbox"]')
+    expect((caja.element as HTMLInputElement).checked).toBe(false)
+    expect(w.text()).toContain('Por defecto solo tú lo ves')
+
+    await caja.trigger('change')
+    await flushPromises()
+
+    expect(compartirCheckins).toHaveBeenCalledWith(true)
+    expect(w.text()).toContain('Tu coach también lo ve')
   })
 })

@@ -78,6 +78,15 @@ export class Coachee {
   @Column({ type: 'boolean', default: true })
   activo: boolean;
 
+  // Consentimiento del propio coachee para que su coach vea sus check-ins semanales (privados
+  // por defecto). Independiente de compartirPerfilConCoach.
+  @Column({
+    name: 'compartir_checkins_con_coach',
+    type: 'boolean',
+    default: false,
+  })
+  compartirCheckinsConCoach: boolean;
+
   // Avisos automáticos: cuándo se le avisó por última vez (null = nunca). Evitan repetir.
   @Column({
     name: 'ultimo_aviso_compromisos_en',

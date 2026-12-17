@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { getAutoconocimientoDeCoachee, type SeccionAutoconocimientoVista } from '../../../api/autoconocimiento'
+import { getCheckinsDeCoachee, type CheckinsParaCoach } from '../../../api/checkins'
 import { getCoachee, obtenerUrlFotoDeCoachee, type Coachee } from '../../../api/coachees'
 import ConsentimientoInformado from '../../../components/ConsentimientoInformado.vue'
 import SkeletonBlock from '../../../components/SkeletonBlock.vue'
@@ -25,6 +26,9 @@ const seccionesCompartidas = computed(() =>
   }),
 )
 
+// null = no se pudo cargar (secundario). `compartido:false` = el coachee no lo ha compartido.
+const checkins = ref<CheckinsParaCoach | null>(null)
+
 const formatoCLP = new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 })
 
 async function load() {
@@ -36,6 +40,7 @@ async function load() {
     ? await obtenerUrlFotoDeCoachee(props.coacheeId)
     : null
   autoconocimiento.value = await getAutoconocimientoDeCoachee(props.coacheeId).catch(() => null)
+  checkins.value = await getCheckinsDeCoachee(props.coacheeId).catch(() => null)
   loading.value = false
 }
 
@@ -112,6 +117,45 @@ function onConsentimientoActualizado(actualizado: { consentimientoInformado: boo
           </dd>
         </div>
       </dl>
+
+      <div
+        v-if="checkins"
+        class="mt-5 border-t border-[var(--color-line)] pt-5"
+      >
+        <h2 class="mb-2 font-[family-name:var(--font-heading)] text-base font-semibold text-[var(--color-ink)]">
+          Cómo se ha sentido
+        </h2>
+        <p
+          v-if="!checkins.compartido"
+          class="text-sm text-[var(--color-muted)]"
+        >
+          Este coachee no ha compartido sus check-ins semanales contigo.
+        </p>
+        <p
+          v-else-if="checkins.historial.length === 0"
+          class="text-sm text-[var(--color-muted)]"
+        >
+          Compartió sus check-ins, pero aún no ha registrado ninguno.
+        </p>
+        <template v-else>
+          <p class="text-sm">
+            Últimas {{ checkins.historial.length }} semanas (de 1 a 10):
+          </p>
+          <ul
+            class="mt-2 flex flex-wrap gap-1.5"
+            aria-label="Check-ins semanales del coachee"
+          >
+            <li
+              v-for="c in checkins.historial"
+              :key="c.id"
+              class="cifra rounded-lg border border-[var(--color-line)] px-2.5 py-1 text-sm font-semibold"
+              :title="new Date(c.createdAt).toLocaleDateString('es-CL')"
+            >
+              {{ c.valor }}
+            </li>
+          </ul>
+        </template>
+      </div>
 
       <div class="mt-5 border-t border-[var(--color-line)] pt-5">
         <h2 class="mb-3 font-[family-name:var(--font-heading)] text-base font-semibold text-[var(--color-ink)]">

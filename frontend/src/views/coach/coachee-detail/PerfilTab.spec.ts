@@ -19,12 +19,14 @@ vi.mock('../../../api/documentosCoachee', async () => {
   return { ...actual, listarDocumentosCoachee: vi.fn().mockResolvedValue([]) }
 })
 vi.mock('../../../api/autoconocimiento', () => ({ getAutoconocimientoDeCoachee: vi.fn() }))
+vi.mock('../../../api/checkins', () => ({ getCheckinsDeCoachee: vi.fn() }))
 vi.mock('../../../lib/notify', () => ({
   notifySuccess: vi.fn(),
   notifyError: vi.fn(),
 }))
 
 import { getAutoconocimientoDeCoachee } from '../../../api/autoconocimiento'
+import { getCheckinsDeCoachee } from '../../../api/checkins'
 import { getCoachee, setConsentimiento, obtenerUrlFotoDeCoachee } from '../../../api/coachees'
 
 const coachee: Coachee = {
@@ -54,6 +56,7 @@ describe('PerfilTab', () => {
     setActivePinia(createPinia())
     vi.mocked(getCoachee).mockResolvedValue(coachee)
     vi.mocked(getAutoconocimientoDeCoachee).mockResolvedValue([])
+    vi.mocked(getCheckinsDeCoachee).mockResolvedValue({ compartido: false, historial: [] })
     vi.mocked(setConsentimiento).mockResolvedValue({
       id: 'c1',
       nombre: 'Rodrigo Peña',
@@ -122,6 +125,26 @@ describe('PerfilTab', () => {
     expect(text).toContain('Reuniones largas')
     expect(text.indexOf('Mi propósito')).toBeLessThan(text.indexOf('Lo que me da energía'))
     expect(text).not.toContain('Mi red de apoyo')
+  })
+
+  it('no muestra check-ins si el coachee no los compartió', async () => {
+    const wrapper = mount(PerfilTab, { props: { coacheeId: 'c1' } })
+    await flushPromises()
+    expect(wrapper.text()).toContain('no ha compartido sus check-ins')
+  })
+
+  it('muestra los check-ins cuando el coachee los compartió', async () => {
+    vi.mocked(getCheckinsDeCoachee).mockResolvedValue({
+      compartido: true,
+      historial: [
+        { id: 'a', valor: 6, createdAt: '2026-12-01T12:00:00Z' },
+        { id: 'b', valor: 8, createdAt: '2026-12-08T12:00:00Z' },
+      ],
+    })
+    const wrapper = mount(PerfilTab, { props: { coacheeId: 'c1' } })
+    await flushPromises()
+    const items = wrapper.findAll('[aria-label="Check-ins semanales del coachee"] li')
+    expect(items.map((i) => i.text())).toEqual(['6', '8'])
   })
 
   it('si el autoconocimiento no carga, el resto del perfil se muestra igual', async () => {

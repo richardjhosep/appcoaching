@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import SectionCard from './SectionCard.vue'
-import { getMisCheckins, registrarCheckin, type Checkin } from '../api/checkins'
+import { compartirCheckins, getMisCheckins, registrarCheckin, type Checkin } from '../api/checkins'
 import { notifyError, notifySuccess } from '../lib/notify'
 
 // "¿Cómo te sientes esta semana?" de 1 a 10, en 30 segundos. Privado del coachee. Con `detalle`
@@ -14,12 +14,15 @@ const estaSemana = ref<Checkin | null>(null)
 const historial = ref<Checkin[]>([])
 const guardando = ref(false)
 const cambiando = ref(false)
+const compartido = ref(false)
+const cambiandoCompartir = ref(false)
 
 onMounted(async () => {
   try {
     const r = await getMisCheckins()
     estaSemana.value = r.estaSemana
     historial.value = r.historial
+    compartido.value = r.compartido
   } catch {
     falloCarga.value = true
   } finally {
@@ -39,6 +42,17 @@ async function elegir(valor: number) {
     await notifyError('No pudimos guardarlo', e instanceof Error ? e.message : undefined)
   } finally {
     guardando.value = false
+  }
+}
+
+async function alternarCompartir() {
+  cambiandoCompartir.value = true
+  try {
+    compartido.value = (await compartirCheckins(!compartido.value)).compartido
+  } catch (e) {
+    await notifyError('No pudimos guardar tu preferencia', e instanceof Error ? e.message : undefined)
+  } finally {
+    cambiandoCompartir.value = false
   }
 }
 
@@ -68,7 +82,7 @@ const resumenGrafico = computed(
   >
     <div v-if="mostrarOpciones">
       <p class="mb-2 text-sm text-[var(--color-muted)]">
-        1 es "muy mal" y 10 es "excelente". Solo tú lo ves.
+        1 es "muy mal" y 10 es "excelente". {{ compartido ? 'Tu coach también lo ve.' : 'Por defecto solo tú lo ves.' }}
       </p>
       <div
         class="flex flex-wrap gap-1.5"
@@ -134,5 +148,15 @@ const resumenGrafico = computed(
         Tus últimas {{ historial.length }} semanas
       </figcaption>
     </figure>
+    <label class="mt-3 flex cursor-pointer items-start gap-2 text-xs text-[var(--color-muted)]">
+      <input
+        type="checkbox"
+        class="mt-0.5 accent-[var(--color-sage)]"
+        :checked="compartido"
+        :disabled="cambiandoCompartir"
+        @change="alternarCompartir"
+      >
+      <span>Compartir mis check-ins con mi coach. Puedes cambiarlo cuando quieras; si lo apagas, deja de verlos.</span>
+    </label>
   </SectionCard>
 </template>
