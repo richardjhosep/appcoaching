@@ -91,7 +91,7 @@ function optionDe(fila: Fila) {
       </p>
       <p
         v-if="fila.valores.length === 0"
-        class="flex h-28 items-center justify-center text-sm text-[var(--color-subtle)]"
+        class="flex h-10 items-center justify-center text-sm text-[var(--color-subtle)] sm:h-28"
       >
         Sin datos todavía
       </p>

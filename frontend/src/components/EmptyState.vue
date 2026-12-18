@@ -7,11 +7,11 @@ withDefaults(defineProps<{ icon: string; title: string; description?: string }>(
 </script>
 
 <template>
-  <div class="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-[var(--color-line)] bg-[var(--color-parchment)]/30 px-6 py-10 text-center">
+  <div class="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-[var(--color-line)] bg-[var(--color-parchment)]/30 px-4 py-6 text-center sm:px-6 sm:py-10">
     <!-- Ilustración de línea: el anillo partido de la marca (dos arcos que se encuentran) con el
          ícono del contexto al centro. Un solo dibujo para los ~45 estados vacíos. -->
     <div
-      class="relative flex h-20 w-20 items-center justify-center text-[var(--color-forest)]"
+      class="relative flex h-14 w-14 items-center justify-center text-[var(--color-forest)] sm:h-20 sm:w-20"
       aria-hidden="true"
     >
       <svg
@@ -56,7 +56,7 @@ withDefaults(defineProps<{ icon: string; title: string; description?: string }>(
       </svg>
       <NavIcon
         :name="icon"
-        :size="28"
+        :size="24"
       />
     </div>
     <p class="font-[family-name:var(--font-heading)] text-sm font-semibold text-[var(--color-ink)]">

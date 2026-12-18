@@ -385,8 +385,8 @@ function motivoAlerta(fila: FilaDashboard): string {
           title="Finanzas"
           icon="negocio"
         >
-          <div class="grid gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-            <div>
+          <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+            <div class="col-span-2 sm:col-span-1">
               <p class="text-xs text-[var(--color-muted)]">
                 Este mes
               </p>

@@ -214,6 +214,11 @@ button:not(:disabled),
       color: var(--color-muted);
       text-align: left;
     }
+    /* Columnas de poco valor en móvil (fecha de creación, tarifa…): se ocultan para que la
+       tarjeta no se alargue. Siguen visibles desde 640px. */
+    .data-table--cards td[data-movil-oculto] {
+      display: none;
+    }
     .data-table--cards td:first-child {
       position: static;
       box-shadow: none;

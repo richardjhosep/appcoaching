@@ -5,7 +5,7 @@ import AppModal from '../../components/AppModal.vue'
 import IconButton from '../../components/IconButton.vue'
 import StatusToggle from '../../components/StatusToggle.vue'
 import AvisosAutomaticosPanel from '../../components/AvisosAutomaticosPanel.vue'
-import SectionCard from '../../components/SectionCard.vue'
+import NavIcon from '../../components/NavIcon.vue'
 import SkeletonBlock from '../../components/SkeletonBlock.vue'
 import ErrorState from '../../components/ErrorState.vue'
 import EmptyState from '../../components/EmptyState.vue'
@@ -245,76 +245,97 @@ async function eliminar(parametro: ParametroConfiguracion) {
         <span class="ml-auto text-xs text-[var(--color-muted)]">{{ filtrados.length }} parámetro(s)</span>
       </div>
 
-      <SectionCard
+      <!-- Cada grupo va plegado (son catálogos que se editan de vez en cuando): con 8 grupos la
+           página medía más de 5.000 px en móvil. Al filtrar por un grupo se abre solo. -->
+      <details
         v-for="[grupo, filas] in agrupados"
         :key="grupo"
-        :title="etiquetaGrupo(grupo)"
-        icon="configuracion"
+        class="group rounded-2xl border border-[var(--color-line)] bg-white"
+        :open="filtroGrupo !== ''"
       >
-        <div class="data-table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th
-                  scope="col"
-                  class="w-16"
+        <summary class="flex cursor-pointer list-none items-center gap-2.5 p-4 [&::-webkit-details-marker]:hidden">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--color-parchment)] text-[var(--color-bronze)]">
+            <NavIcon
+              name="configuracion"
+              :size="16"
+            />
+          </div>
+          <h2 class="min-w-0 flex-1 font-[family-name:var(--font-heading)] text-sm font-semibold text-[var(--color-ink)]">
+            {{ etiquetaGrupo(grupo) }}
+          </h2>
+          <span class="shrink-0 text-xs text-[var(--color-muted)]">
+            {{ filas.length }} <span class="group-open:hidden">· Ver</span><span class="hidden group-open:inline">· Ocultar</span>
+          </span>
+        </summary>
+        <div class="px-4 pb-4">
+          <div class="data-table-wrap">
+            <table class="data-table data-table--cards">
+              <thead>
+                <tr>
+                  <th
+                    scope="col"
+                    class="w-16"
+                  >
+                    Clave
+                  </th>
+                  <th scope="col">
+                    Valor
+                  </th>
+                  <th
+                    scope="col"
+                    class="w-28"
+                  >
+                    Estado
+                  </th>
+                  <th
+                    scope="col"
+                    class="w-24"
+                  >
+                    Acciones
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  v-for="p in filas"
+                  :key="p.id"
+                  class="align-top"
                 >
-                  Clave
-                </th>
-                <th scope="col">
-                  Valor
-                </th>
-                <th
-                  scope="col"
-                  class="w-28"
-                >
-                  Estado
-                </th>
-                <th
-                  scope="col"
-                  class="w-24"
-                >
-                  Acciones
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr
-                v-for="p in filas"
-                :key="p.id"
-                class="align-top"
-              >
-                <td class="cifra text-xs text-[var(--color-muted)]">
-                  {{ p.clave }}
-                </td>
-                <td>
-                  {{ p.valor }}
-                </td>
-                <td>
-                  <StatusToggle
-                    :active="p.estado"
-                    @toggle="toggleEstado(p)"
-                  />
-                </td>
-                <td>
-                  <div class="flex items-center gap-2">
-                    <IconButton
-                      icon="editar"
-                      title="Editar"
-                      @click="abrirEditar(p)"
+                  <td
+                    data-label="Clave"
+                    class="cifra text-xs text-[var(--color-muted)]"
+                  >
+                    {{ p.clave }}
+                  </td>
+                  <td data-label="Valor">
+                    {{ p.valor }}
+                  </td>
+                  <td data-label="Estado">
+                    <StatusToggle
+                      :active="p.estado"
+                      @toggle="toggleEstado(p)"
                     />
-                    <IconButton
-                      icon="eliminar"
-                      title="Eliminar"
-                      @click="eliminar(p)"
-                    />
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                  </td>
+                  <td data-label="Acciones">
+                    <div class="flex items-center gap-2">
+                      <IconButton
+                        icon="editar"
+                        title="Editar"
+                        @click="abrirEditar(p)"
+                      />
+                      <IconButton
+                        icon="eliminar"
+                        title="Eliminar"
+                        @click="eliminar(p)"
+                      />
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-      </SectionCard>
+      </details>
     </div>
 
     <AppModal

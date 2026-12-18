@@ -435,7 +435,7 @@ async function confirmarConvertir() {
       >
 
       <div class="data-table-wrap">
-        <table class="data-table">
+        <table class="data-table data-table--cards">
           <thead>
             <tr>
               <th scope="col">
@@ -474,30 +474,50 @@ async function confirmarConvertir() {
               v-for="p in paginados"
               :key="p.id"
             >
-              <td class="font-medium">
+              <td
+                data-label="Nombre"
+                class="font-medium"
+              >
                 {{ p.nombre }}
                 <span class="block text-xs font-normal text-[var(--color-muted)]">
                   {{ p.tipo === 'empresa' ? 'Empresa' : 'Persona' }}
                 </span>
               </td>
-              <td class="text-[var(--color-muted)]">
+              <td
+                data-label="Contacto"
+                class="text-[var(--color-muted)]"
+              >
                 {{ p.contactoNombre || p.email || p.telefono || '—' }}
               </td>
-              <td class="text-[var(--color-muted)]">
+              <td
+                data-label="Fuente"
+                data-movil-oculto
+                class="text-[var(--color-muted)]"
+              >
                 {{ p.fuente ?? '—' }}
               </td>
-              <td>
+              <td data-label="Etapa">
                 <StatusBadge :tone="tonoEtapa[p.etapa]">
                   {{ etapaLabel[p.etapa] }}
                 </StatusBadge>
               </td>
-              <td class="cifra text-xs">
+              <td
+                data-label="Valor estimado"
+                data-movil-oculto
+                class="cifra text-xs"
+              >
                 {{ p.valorEstimado ? formatoCLP.format(p.valorEstimado) : '—' }}
               </td>
-              <td class="text-xs text-[var(--color-muted)]">
+              <td
+                data-label="Próximo seguimiento"
+                class="text-xs text-[var(--color-muted)]"
+              >
                 {{ p.proximoSeguimiento ? new Date(`${p.proximoSeguimiento}T00:00:00`).toLocaleDateString('es-CL') : '—' }}
               </td>
-              <td class="min-w-[17rem]">
+              <td
+                data-label="Acciones"
+                class="min-w-[17rem]"
+              >
                 <div class="flex flex-wrap gap-1.5">
                   <template v-if="!etapaEsCerrada(p.etapa)">
                     <AppButton

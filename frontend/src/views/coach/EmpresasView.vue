@@ -458,7 +458,7 @@ async function eliminar(empresa: Empresa) {
       >
 
       <div class="data-table-wrap">
-        <table class="data-table">
+        <table class="data-table data-table--cards">
           <thead>
             <tr>
               <SortableTh
@@ -521,40 +521,52 @@ async function eliminar(empresa: Empresa) {
               v-for="e in paginadas"
               :key="e.id"
             >
-              <td class="font-medium">
+              <td
+                data-label="Nombre"
+                class="font-medium"
+              >
                 {{ e.nombre }}
               </td>
-              <td class="cifra text-xs">
+              <td
+                data-label="Tarifa/hora"
+                data-movil-oculto
+                class="cifra text-xs"
+              >
                 {{ formatoTarifa(e) }}
               </td>
-              <td>
+              <td data-label="Horas contratadas">
                 {{ e.horasContratadasEfectivas ?? e.horasContratadas ?? '—' }}
                 <span
                   v-if="!e.horasFijas"
                   class="block text-xs text-[var(--color-muted)]"
                 >según sesiones</span>
               </td>
-              <td>
+              <td data-label="Pagada">
                 <StatusBadge :tone="e.pagada ? 'sage' : 'bronze'">
                   {{ e.pagada ? 'Sí' : 'No' }}
                 </StatusBadge>
               </td>
               <td
+                data-label="Término contrato"
                 class="text-xs"
                 :class="!e.fechaFin ? 'text-[var(--color-bronze)]' : ''"
               >
                 {{ formatoFechaFin(e.fechaFin) }}
               </td>
-              <td>
+              <td data-label="Estado">
                 <StatusToggle
                   :active="e.isActive"
                   @toggle="toggleActivo(e)"
                 />
               </td>
-              <td class="text-xs text-[var(--color-muted)]">
+              <td
+                data-label="Creado"
+                data-movil-oculto
+                class="text-xs text-[var(--color-muted)]"
+              >
                 {{ e.createdAt ? new Date(e.createdAt).toLocaleDateString('es-CL') : '—' }}
               </td>
-              <td>
+              <td data-label="Acciones">
                 <div class="flex items-center gap-2">
                   <button
                     v-if="auth.user?.superadmin"

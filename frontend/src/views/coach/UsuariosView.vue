@@ -303,7 +303,7 @@ async function eliminar(usuario: UserAccount) {
       >
 
       <div class="data-table-wrap">
-        <table class="data-table">
+        <table class="data-table data-table--cards">
           <thead>
             <tr>
               <th scope="col">
@@ -339,27 +339,37 @@ async function eliminar(usuario: UserAccount) {
               v-for="u in paginadas"
               :key="u.id"
             >
-              <td class="font-medium">
+              <td
+                data-label="Email"
+                class="font-medium"
+              >
                 {{ u.email }}
               </td>
-              <td>
+              <td data-label="Rol">
                 <StatusBadge :tone="u.role === 'coach' ? 'sage' : u.role === 'empresa' ? 'bronze' : 'neutral'">
                   {{ rolLabels[u.role] }}
                 </StatusBadge>
               </td>
-              <td class="text-[var(--color-muted)]">
+              <td
+                data-label="Empresa"
+                class="text-[var(--color-muted)]"
+              >
                 {{ u.empresa?.nombre ?? '—' }}
               </td>
-              <td>
+              <td data-label="Estado">
                 <StatusToggle
                   :active="u.isActive"
                   @toggle="toggleActivo(u)"
                 />
               </td>
-              <td class="text-xs text-[var(--color-muted)]">
+              <td
+                data-label="Creado"
+                data-movil-oculto
+                class="text-xs text-[var(--color-muted)]"
+              >
                 {{ u.createdAt ? new Date(u.createdAt).toLocaleDateString('es-CL') : '—' }}
               </td>
-              <td>
+              <td data-label="Acciones">
                 <div class="flex items-center gap-2">
                   <IconButton
                     v-if="auth.user?.superadmin && u.role !== 'coach'"

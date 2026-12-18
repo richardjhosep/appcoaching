@@ -188,7 +188,7 @@ function cerrarModalCertificados() {
           :model-value="vista"
           @update:model-value="vista = $event"
         />
-        <div class="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-3">
+        <div class="flex w-full min-w-0 flex-wrap items-center gap-3 sm:w-auto sm:flex-1 sm:justify-end">
           <label
             class="sr-only"
             for="buscar-coachee"
@@ -198,9 +198,9 @@ function cerrarModalCertificados() {
             v-model="busqueda"
             type="search"
             placeholder="Buscar por nombre…"
-            class="field-input max-w-xs"
+            class="field-input min-w-0 flex-1 sm:max-w-xs sm:flex-none"
           >
-          <label class="flex items-center gap-2 text-sm">
+          <label class="flex items-center gap-2 whitespace-nowrap text-sm">
             <input
               v-model="soloConAlertas"
               type="checkbox"
@@ -282,7 +282,7 @@ function cerrarModalCertificados() {
             <div class="flex flex-wrap items-center gap-x-7 gap-y-3 text-sm">
               <p
                 v-if="sinMetricas(fila)"
-                class="text-xs text-[var(--color-muted)]"
+                class="w-full text-xs text-[var(--color-muted)] sm:w-auto"
               >
                 Proceso por iniciar
               </p>

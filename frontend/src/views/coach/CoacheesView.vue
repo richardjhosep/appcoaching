@@ -476,7 +476,7 @@ async function eliminar(coachee: CoacheeListItem) {
       >
 
       <div class="data-table-wrap">
-        <table class="data-table">
+        <table class="data-table data-table--cards">
           <thead>
             <tr>
               <SortableTh
@@ -539,14 +539,20 @@ async function eliminar(coachee: CoacheeListItem) {
               v-for="c in paginadas"
               :key="c.id"
             >
-              <td class="font-medium">
+              <td
+                data-label="Nombre"
+                class="font-medium"
+              >
                 {{ c.nombre }}
                 <span
                   v-if="c.cargo"
                   class="block text-xs font-normal text-[var(--color-muted)]"
                 >{{ c.cargo }}</span>
               </td>
-              <td class="text-[var(--color-muted)]">
+              <td
+                data-label="Email"
+                class="text-[var(--color-muted)]"
+              >
                 <span
                   class="block max-w-[12rem] truncate"
                   :title="c.user?.email ?? undefined"
@@ -559,25 +565,40 @@ async function eliminar(coachee: CoacheeListItem) {
                   Invitación pendiente
                 </StatusBadge>
               </td>
-              <td class="text-[var(--color-muted)]">
+              <td
+                data-label="Empresa"
+                class="text-[var(--color-muted)]"
+              >
                 {{ c.empresa?.nombre ?? 'Independiente' }}
               </td>
-              <td class="text-[var(--color-muted)]">
+              <td
+                data-label="Área/Gerencia"
+                data-movil-oculto
+                class="text-[var(--color-muted)]"
+              >
                 {{ c.areaGerencia ?? '—' }}
               </td>
-              <td class="cifra text-xs">
+              <td
+                data-label="Tarifa"
+                data-movil-oculto
+                class="cifra text-xs"
+              >
                 {{ formatoTarifaPropia(c) }}
               </td>
-              <td>
+              <td data-label="Estado">
                 <StatusToggle
                   :active="estaActivo(c)"
                   @toggle="toggleActivo(c)"
                 />
               </td>
-              <td class="text-xs text-[var(--color-muted)]">
+              <td
+                data-label="Creado"
+                data-movil-oculto
+                class="text-xs text-[var(--color-muted)]"
+              >
                 {{ c.createdAt ? new Date(c.createdAt).toLocaleDateString('es-CL') : '—' }}
               </td>
-              <td>
+              <td data-label="Acciones">
                 <div class="flex gap-1">
                   <IconButton
                     icon="ver"
