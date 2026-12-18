@@ -57,6 +57,7 @@ vi.mock('../../api/legal', async () => {
   const actual = await vi.importActual<typeof import('../../api/legal')>('../../api/legal')
   return { ...actual, getResumenLegal: vi.fn() }
 })
+vi.mock('../../api/perfilCoach', () => ({ getMiPerfil: vi.fn().mockResolvedValue({ nombre: 'Fernando Ramos' }) }))
 vi.mock('../../api/prospectos', () => ({
   listProspectos: vi.fn(),
 }))
@@ -504,7 +505,7 @@ describe('DashboardView', () => {
       await flushPromises()
 
       expect(wrapper.text()).toContain('Horas esta semana')
-      expect(wrapper.text()).toMatch(/6\/20\s*hrs/)
+      expect(wrapper.text()).toMatch(/Horas esta semana\s*6\/20/)
     })
   })
 

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import PortadaCoach from '../../components/PortadaCoach.vue'
+import { getMiPerfil } from '../../api/perfilCoach'
 import AppShell from '../../components/AppShell.vue'
 import NavIcon from '../../components/NavIcon.vue'
 import SkeletonBlock from '../../components/SkeletonBlock.vue'
@@ -66,6 +68,7 @@ const proyeccionMensual = ref<ProyeccionMes[]>([])
 const atencion = ref<AtencionInmediata | null>(null)
 const comparativo = ref<ComparativoYCapacidad | null>(null)
 const prospectosLista = ref<Prospecto[]>([])
+const nombreCoach = ref<string | null>(null)
 // null = no se pudo determinar (la llamada falló): el checklist no lo da por pendiente.
 const hayPlanes = ref<boolean | null>(null)
 
@@ -98,6 +101,7 @@ async function load() {
     comparativoData,
     prospectos,
     todosLosPlanes,
+    perfilCoach,
   ] = await Promise.all([
     getResumenNegocio(),
     getAlertas(),
@@ -115,6 +119,7 @@ async function load() {
     tolerar(getComparativo()),
     tolerar(listProspectos()),
     tolerar(listPlanes()),
+    tolerar(getMiPerfil()),
   ])
   resumen.value = r
   alertas.value = a
@@ -132,6 +137,7 @@ async function load() {
   atencion.value = atencionData ?? null
   comparativo.value = comparativoData ?? null
   prospectosLista.value = prospectos ?? []
+  nombreCoach.value = perfilCoach?.nombre?.trim().split(/\s+/)[0] ?? null
   hayPlanes.value = todosLosPlanes === undefined ? null : todosLosPlanes.length > 0
 }
 
@@ -558,70 +564,114 @@ const pasosHechos = computed(() => pasosIniciales.value.filter((p) => p.hecho).l
 const mostrarPrimerosPasos = computed(
   () => !pasosOcultos.value && pasosIniciales.value.some((p) => p.hecho === false),
 )
+
+// --- Bienvenida (bloque verde): saludo, próxima sesión y acciones del día ---
+const saludo = computed(() => {
+  const h = new Date().getHours()
+  const base = h < 12 ? 'Buenos días' : h < 20 ? 'Buenas tardes' : 'Buenas noches'
+  return nombreCoach.value ? `${base}, ${nombreCoach.value}` : base
+})
+const proximaSesion = computed(() => {
+  const ahora = Date.now()
+  const futura = [...sesionesSemana.value]
+    .filter((s) => new Date(s.fechaHora).getTime() > ahora)
+    .sort((a, b) => a.fechaHora.localeCompare(b.fechaHora))[0]
+  return futura
+    ? { fechaHora: futura.fechaHora, linkVideollamada: futura.linkVideollamada, coachee: futura.coachee?.nombre ?? null }
+    : null
+})
+const horasSemana = computed(() =>
+  comparativo.value
+    ? `${comparativo.value.horasComprometidasSemana}/${comparativo.value.horasDisponiblesSemana}`
+    : String(sesionesSemana.value.length),
+)
+
+function verDesdePortada(destino: 'agenda' | 'nueva' | 'atencion') {
+  if (destino === 'agenda') return void router.push('/coach/agenda')
+  if (destino === 'nueva') return void router.push({ path: '/coach/agenda', query: { nueva: '1' } })
+  tab.value = 'coachees'
+  document.getElementById('coachees-atencion')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
 </script>
 
 <template>
   <AppShell>
-    <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h1 class="font-[family-name:var(--font-heading)] text-xl font-semibold">
-          Panorama
-        </h1>
-        <p class="text-sm text-[var(--color-muted)]">
-          Tu semana, tu cartera y tu proyección — de un vistazo.
-        </p>
-      </div>
-
-      <div class="relative w-full sm:w-72">
-        <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)]">
-          <NavIcon
-            name="buscar"
-            :size="16"
-          />
-        </span>
-        <input
-          v-model="buscarTexto"
-          type="search"
-          placeholder="Buscar un coachee…"
-          class="w-full rounded-full border border-[var(--color-line)] bg-white py-2 pl-9 pr-3 text-sm focus:border-[var(--color-sage)] focus:outline-none focus:ring-2 focus:ring-[var(--color-sage)]/30"
-          @focus="buscarAbierto = true"
-          @blur="cerrarBusqueda"
-        >
-        <div
-          v-if="buscarAbierto && buscarTexto.trim()"
-          class="absolute left-0 right-0 z-10 mt-1.5 max-h-72 overflow-y-auto rounded-xl border border-[var(--color-line)] bg-white p-1.5 shadow-lg"
-        >
-          <p
-            v-if="resultadosBusqueda.length === 0"
-            class="px-2 py-2 text-xs text-[var(--color-muted)]"
-          >
-            Sin coincidencias para "{{ buscarTexto }}".
-          </p>
-          <button
-            v-for="c in resultadosBusqueda"
-            :key="c.id"
-            type="button"
-            class="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-[var(--color-parchment)]/60"
-            @mousedown.prevent="irACoacheeDesdeBusqueda(c.id)"
-          >
-            <div
-              class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-xs font-semibold text-[var(--color-on-primary)]"
-              aria-hidden="true"
-            >
-              {{ iniciales(c.nombre) }}
-            </div>
-            <div class="min-w-0">
-              <p class="truncate text-sm">
-                {{ c.nombre }}
-              </p>
-              <p class="truncate text-xs text-[var(--color-muted)]">
-                {{ c.empresa?.nombre ?? 'Independiente' }}
-              </p>
-            </div>
-          </button>
-        </div>
-      </div>
+    <!-- Cargando o con error: título simple. Ya cargado, el saludo (h1) abre la página. -->
+    <div
+      v-if="loading || error"
+      class="mb-5"
+    >
+      <h1 class="font-[family-name:var(--font-heading)] text-xl font-semibold">
+        Panorama
+      </h1>
+      <p class="text-sm text-[var(--color-muted)]">
+        Tu semana, tu cartera y tu proyección — de un vistazo.
+      </p>
     </div>
+
+    <PortadaCoach
+      v-else
+      class="mb-5"
+      :saludo="saludo"
+      :proxima-sesion="proximaSesion"
+      :sesiones-semana="sesionesSemana.length"
+      :hay-sesiones-semana="sesionesSemana.length > 0"
+      :coachees-por-atender="coacheesAtencion.length"
+      :horas-semana="horasSemana"
+      @ver="verDesdePortada"
+    >
+      <template #buscador>
+        <div class="relative w-full">
+          <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)]">
+            <NavIcon
+              name="buscar"
+              :size="16"
+            />
+          </span>
+          <input
+            v-model="buscarTexto"
+            type="search"
+            placeholder="Buscar un coachee…"
+            class="w-full rounded-full border border-[var(--color-line)] bg-white py-2 pl-9 pr-3 text-sm text-[var(--color-ink)] placeholder:text-[var(--color-muted)] focus:border-[var(--color-sage)] focus:outline-none focus:ring-2 focus:ring-[var(--color-sage)]/30"
+            @focus="buscarAbierto = true"
+            @blur="cerrarBusqueda"
+          >
+          <div
+            v-if="buscarAbierto && buscarTexto.trim()"
+            class="absolute left-0 right-0 z-10 mt-1.5 max-h-72 overflow-y-auto rounded-xl border border-[var(--color-line)] bg-white p-1.5 shadow-lg"
+          >
+            <p
+              v-if="resultadosBusqueda.length === 0"
+              class="px-2 py-2 text-xs text-[var(--color-muted)]"
+            >
+              Sin coincidencias para "{{ buscarTexto }}".
+            </p>
+            <button
+              v-for="c in resultadosBusqueda"
+              :key="c.id"
+              type="button"
+              class="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-[var(--color-parchment)]/60"
+              @mousedown.prevent="irACoacheeDesdeBusqueda(c.id)"
+            >
+              <div
+                class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-xs font-semibold text-[var(--color-on-primary)]"
+                aria-hidden="true"
+              >
+                {{ iniciales(c.nombre) }}
+              </div>
+              <div class="min-w-0">
+                <p class="truncate text-sm">
+                  {{ c.nombre }}
+                </p>
+                <p class="truncate text-xs text-[var(--color-muted)]">
+                  {{ c.empresa?.nombre ?? 'Independiente' }}
+                </p>
+              </div>
+            </button>
+          </div>
+        </div>
+      </template>
+    </PortadaCoach>
 
     <template v-if="!loading && !error">
       <div
@@ -878,15 +928,7 @@ const mostrarPrimerosPasos = computed(
       <main class="min-w-0 space-y-5 lg:order-1 lg:flex-1">
         <!-- KPIs: responden directo "¿qué tengo esta semana, qué se me vence, cuánto voy a
            facturar, qué me falta completar?" -->
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
-            <p class="text-xs text-[var(--color-muted)]">
-              Horas esta semana
-            </p>
-            <p class="cifra text-2xl font-semibold">
-              {{ comparativo ? `${comparativo.horasComprometidasSemana}/${comparativo.horasDisponiblesSemana}` : sesionesSemana.length }} <span class="text-sm font-normal text-[var(--color-muted)]">hrs</span>
-            </p>
-          </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
             <p class="text-xs text-[var(--color-muted)]">
               Empresas por renovar este mes
@@ -1057,7 +1099,10 @@ const mostrarPrimerosPasos = computed(
         </div>
 
         <!-- Coachees que necesitan atención (operativo día a día — nivel distinto al resto) -->
-        <div class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
+        <div
+          id="coachees-atencion"
+          class="rounded-2xl border border-[var(--color-line)] bg-white p-4"
+        >
           <div class="mb-3">
             <TabBar
               v-model="tab"

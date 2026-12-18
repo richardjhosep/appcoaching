@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import AppShell from '../../components/AppShell.vue'
 import SectionCard from '../../components/SectionCard.vue'
 import WeekCalendar from '../../components/WeekCalendar.vue'
@@ -98,7 +99,16 @@ async function load() {
 
 const { loading, error, fallos, recargar, tolerar } = useCarga(load)
 
-onMounted(recargar)
+const route = useRoute()
+const router = useRouter()
+// Desde el botón "Nueva sesión" del panorama: abre el modal al llegar y limpia el parámetro.
+onMounted(async () => {
+  await recargar()
+  if (route.query.nueva) {
+    abrirNuevaSesion()
+    void router.replace({ query: {} })
+  }
+})
 
 // --- Solicitudes pendientes ---
 const respondiendoId = ref<string | null>(null)
