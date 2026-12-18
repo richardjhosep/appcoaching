@@ -2815,3 +2815,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Sesiones: saltos de línea en acuerdos/resumen del coach, 'Solicitar sesión' en el encabezado de Próximas sesiones.
 - [x] Portada (Mi aprendizaje) más pequeña: accesos Aprender en fichas, logros en filas, Tareas pendientes colapsa si no hay, apuntes en 2 col, Primeros pasos solo pendientes (2784->2192px).
 - [x] Portada: coach e 'Imprimir resumen' dentro del bloque verde (slots coach/extra de PortadaHero); sin fila previa (2124px escritorio).
+- [x] Progreso: Historial de ciclos y Retroalimentación de cierre en 2 columnas (2091->1947px).

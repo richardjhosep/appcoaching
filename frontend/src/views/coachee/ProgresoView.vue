@@ -277,49 +277,52 @@ async function guardarRetro() {
         />
       </SectionCard>
 
-      <SectionCard
+      <div
         v-if="ciclosCerrados.length > 0"
-        title="Historial de ciclos"
-        icon="objetivo"
+        class="grid items-start gap-4 lg:grid-cols-2"
       >
-        <HistorialCiclos :ciclos="ciclosCerrados" />
-      </SectionCard>
+        <SectionCard
+          title="Historial de ciclos"
+          icon="objetivo"
+        >
+          <HistorialCiclos :ciclos="ciclosCerrados" />
+        </SectionCard>
 
-      <SectionCard
-        v-if="ciclosCerrados.length > 0"
-        title="Retroalimentación de cierre"
-        icon="satisfaccion"
-      >
-        <ul class="space-y-2 text-sm">
-          <li
-            v-for="c in ciclosCerrados"
-            :key="c.id"
-            class="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-line)] p-3"
-          >
-            <span>Ciclo cerrado el {{ new Date(c.fechaCierre!).toLocaleDateString('es-CL') }}</span>
-            <StatusBadge
-              v-if="cicloIdsConRetro.has(c.id)"
-              tone="sage"
+        <SectionCard
+          title="Retroalimentación de cierre"
+          icon="satisfaccion"
+        >
+          <ul class="space-y-2 text-sm">
+            <li
+              v-for="c in ciclosCerrados"
+              :key="c.id"
+              class="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-line)] p-3"
             >
-              Enviada <NavIcon
-                name="check"
-                :size="14"
-                class="inline-block align-[-0.15em]"
-                aria-hidden="true"
-              />
-            </StatusBadge>
-            <AppButton
-              v-else
-              class="shrink-0"
-              variant="secondary"
-              size="sm"
-              @click="abrirRetro(c)"
-            >
-              Completar retroalimentación
-            </AppButton>
-          </li>
-        </ul>
-      </SectionCard>
+              <span>Ciclo cerrado el {{ new Date(c.fechaCierre!).toLocaleDateString('es-CL') }}</span>
+              <StatusBadge
+                v-if="cicloIdsConRetro.has(c.id)"
+                tone="sage"
+              >
+                Enviada <NavIcon
+                  name="check"
+                  :size="14"
+                  class="inline-block align-[-0.15em]"
+                  aria-hidden="true"
+                />
+              </StatusBadge>
+              <AppButton
+                v-else
+                class="shrink-0"
+                variant="secondary"
+                size="sm"
+                @click="abrirRetro(c)"
+              >
+                Completar retroalimentación
+              </AppButton>
+            </li>
+          </ul>
+        </SectionCard>
+      </div>
 
       <SectionCard
         v-if="certificados.length > 0"
