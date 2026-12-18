@@ -1167,7 +1167,6 @@ function verDesdePortada(destino: 'agenda' | 'nueva' | 'atencion') {
             <TabBar
               v-model="tab"
               :tabs="tabsAtencion"
-              scroll
             />
           </div>
 

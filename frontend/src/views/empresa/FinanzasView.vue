@@ -312,12 +312,13 @@ onMounted(() => {
         title="Retorno de la inversión"
         icon="objetivo"
       >
-        <EmptyState
+        <p
           v-if="retorno.procesos.length === 0"
-          icon="objetivo"
-          title="Todavía no hay procesos cerrados"
-          description="Cuando se cierre el primer proceso de coaching, vas a poder ver acá cuánto costó y qué resultado tuvo."
-        />
+          class="text-sm text-[var(--color-muted)]"
+        >
+          <strong class="font-medium text-[var(--color-ink)]">Todavía no hay procesos cerrados.</strong>
+          Cuando se cierre el primer proceso de coaching, vas a poder ver acá cuánto costó y qué resultado tuvo.
+        </p>
         <template v-else>
           <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>

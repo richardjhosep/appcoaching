@@ -2827,3 +2827,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Empresa > Competencias: paginación de a 8 (componente Pagination compartido).
 - [x] Empresa: alertas del Resumen limitadas a 5 con 'Ver las N restantes'; nuevo endpoint GET /negocio/empresa/seguimiento (plan, ciclos, avance, próxima sesión y retroalimentación de todo el equipo en 1 llamada, lotes de 8) usado por Resumen, Coachees y Satisfacción.
 - [x] Móvil: Configuración con grupos plegados y tarjetas (5074→1270 px), tablas del coach (Usuarios, Prospectos, Coachees, Empresas) como tarjetas sin scroll lateral, empresa: filtros de Coachees, vacíos compactos, Tendencia y Finanzas más cortas.
+- [x] Móvil: Informe/Finanzas empresa (ROI vacío en una línea, resumen financiero compacto) y pestañas del Panorama del coach en varias filas.

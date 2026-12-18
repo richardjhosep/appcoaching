@@ -2,7 +2,6 @@
 import { computed, onMounted, ref } from 'vue'
 import AppShell from '../../components/AppShell.vue'
 import SectionCard from '../../components/SectionCard.vue'
-import EmptyState from '../../components/EmptyState.vue'
 import ImpactoNegocioCallout from '../../components/ImpactoNegocioCallout.vue'
 import TendenciaChart from '../../components/TendenciaChart.vue'
 import DonutChart from '../../components/DonutChart.vue'
@@ -112,12 +111,13 @@ onMounted(recargar)
         title="Retorno de la inversión"
         icon="objetivo"
       >
-        <EmptyState
+        <p
           v-if="retorno.procesos.length === 0"
-          icon="objetivo"
-          title="Todavía no hay procesos cerrados"
-          description="Cuando se cierre el primer proceso de coaching, va a aparecer acá."
-        />
+          class="text-sm text-[var(--color-muted)]"
+        >
+          <strong class="font-medium text-[var(--color-ink)]">Todavía no hay procesos cerrados.</strong>
+          Cuando se cierre el primer proceso de coaching, va a aparecer acá.
+        </p>
         <template v-else>
           <div class="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
@@ -177,8 +177,9 @@ onMounted(recargar)
         title="Resumen financiero del período"
         icon="negocio"
       >
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <KpiCard
+            class="col-span-2 sm:col-span-1"
             label="Gasto del período"
             :value="formatoCLP.format(finanzas.gastoDelPeriodo)"
           />
