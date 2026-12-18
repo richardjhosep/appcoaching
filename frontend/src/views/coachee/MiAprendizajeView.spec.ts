@@ -165,8 +165,7 @@ describe('MiAprendizajeView', () => {
     const wrapper = mount(MiAprendizajeView, { global: { plugins: [router] } })
     await flushPromises()
 
-    const btn = wrapper.findAll('button').find((b) => b.text() === 'Ir a Quiz')
-    await btn!.trigger('click')
+    await wrapper.find('button[aria-label="Ir a Quiz"]').trigger('click')
 
     expect(push).toHaveBeenCalledWith({ name: 'coachee-aprender', query: { tab: 'quiz' } })
   })
@@ -192,7 +191,7 @@ describe('MiAprendizajeView', () => {
     expect(push).toHaveBeenCalledWith({ name: 'coachee-plan', query: undefined })
   })
 
-  it('orders the page: salto de crecimiento, logros, tareas pendientes', async () => {
+  it('orders the page: salto de crecimiento, logros, then the collapsed "nada pendiente" line', async () => {
     mockEmptySources()
     vi.mocked(listQuizzesDisponibles).mockResolvedValue([{ id: 'q1', mejorPuntaje: 2 } as never])
 
@@ -203,8 +202,9 @@ describe('MiAprendizajeView', () => {
     expect(titulos.filter((t) => ['Mi salto de crecimiento', 'Tus logros', 'Tareas pendientes'].includes(t))).toEqual([
       'Mi salto de crecimiento',
       'Tus logros',
-      'Tareas pendientes',
     ])
+    // Sin tareas no hay tarjeta: solo una línea, para no gastar una tarjeta entera en "nada".
+    expect(wrapper.find('#tareas-pendientes').text()).toContain('Nada pendiente por ahora')
   })
 
   it('links to the request tab when there is no upcoming session', async () => {

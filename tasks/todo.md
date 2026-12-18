@@ -2813,3 +2813,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Mi perfil: datos en una fila, Conocerme con avance 'N de 9' y marca 'Escrita' por sección.
 - [x] Mi Coach (compartido con empresa): contacto dentro de la presentación, Metodología|Certificaciones en 2 columnas, Experiencia en cuadrícula con 'Ver todas' (1435->1036px); corregido desborde móvil.
 - [x] Sesiones: saltos de línea en acuerdos/resumen del coach, 'Solicitar sesión' en el encabezado de Próximas sesiones.
+- [x] Portada (Mi aprendizaje) más pequeña: accesos Aprender en fichas, logros en filas, Tareas pendientes colapsa si no hay, apuntes en 2 col, Primeros pasos solo pendientes (2784->2192px).

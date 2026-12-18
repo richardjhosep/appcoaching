@@ -175,6 +175,22 @@ function alVerDesdePortada(destino: 'sesiones' | 'solicitar' | 'tareas' | 'flash
   document.getElementById('tareas-pendientes')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
+const accesos = computed(() => {
+  const r = resumen.value
+  if (!r) return []
+  const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
+  const conPendiente = (pend: number, texto: string, total: string) =>
+    pend > 0 ? { estado: texto, alerta: true } : { estado: `Al día · ${total}`, alerta: false }
+  return [
+    { tab: 'biblioteca', titulo: 'Biblioteca', icon: 'biblioteca', ...conPendiente(r.recursos.sinApuntes, `${r.recursos.sinApuntes} sin apuntes`, plural(r.recursos.total, 'recurso', 'recursos')) },
+    { tab: 'quiz', titulo: 'Quiz', icon: 'quiz', ...conPendiente(r.quizzes.sinResponder, `${r.quizzes.sinResponder} sin responder`, plural(r.quizzes.total, 'disponible', 'disponibles')) },
+    { tab: 'flashcards', titulo: 'Flashcards', icon: 'flashcards', ...conPendiente(r.flashcards.paraHoy, `${r.flashcards.paraHoy} para repasar hoy`, plural(r.flashcards.total, 'tarjeta', 'tarjetas')) },
+    { tab: 'mapas', titulo: 'Mapas mentales', icon: 'mapa', estado: plural(r.mapas.total, 'disponible', 'disponibles'), alerta: false },
+    { tab: 'ejercicios', titulo: 'Ejercicios', icon: 'ejercicios', ...conPendiente(r.ejercicios.sinEntregar, `${r.ejercicios.sinEntregar} sin entregar`, plural(r.ejercicios.total, 'disponible', 'disponibles')) },
+    { tab: 'test-estilo', titulo: 'Test de Estilo', icon: 'estilo', ...conPendiente(r.testEstilo.sinResponder, `${r.testEstilo.sinResponder} sin responder`, plural(r.testEstilo.total, 'disponible', 'disponibles')) },
+  ]
+})
+
 function formatFecha(fecha: string): string {
   return new Date(fecha).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' })
 }
@@ -307,26 +323,25 @@ function formatFecha(fecha: string): string {
           <HitosCoachee :hitos="hitos" />
         </SectionCard>
 
+        <p
+          v-if="resumen!.tareasPendientes.length === 0"
+          id="tareas-pendientes"
+          class="px-1 text-sm text-[var(--color-sage)]"
+        >
+          <NavIcon
+            name="check"
+            :size="14"
+            class="inline-block align-[-0.15em]"
+            aria-hidden="true"
+          /> Nada pendiente por ahora.
+        </p>
         <SectionCard
+          v-else
           id="tareas-pendientes"
           title="Tareas pendientes"
           icon="lista"
         >
-          <p
-            v-if="resumen!.tareasPendientes.length === 0"
-            class="text-sm text-[var(--color-sage)]"
-          >
-            <NavIcon
-              name="check"
-              :size="14"
-              class="inline-block align-[-0.15em]"
-              aria-hidden="true"
-            /> Nada pendiente por ahora.
-          </p>
-          <ul
-            v-else
-            class="space-y-1.5 text-sm"
-          >
+          <ul class="space-y-1.5 text-sm">
             <li
               v-for="tarea in resumen!.tareasPendientes"
               :key="`${tarea.tipo}-${tarea.id}`"
@@ -349,141 +364,35 @@ function formatFecha(fecha: string): string {
           </ul>
         </SectionCard>
 
-        <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-          <SectionCard
-            title="Biblioteca"
-            icon="biblioteca"
+        <!-- Accesos a Aprender: fichas compactas y clicables, en vez de una tarjeta con botón por herramienta. -->
+        <div class="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
+          <button
+            v-for="a in accesos"
+            :key="a.tab"
+            type="button"
+            :aria-label="`Ir a ${a.titulo}`"
+            class="flex items-center gap-2 rounded-2xl border border-[var(--color-line)] bg-white p-2.5 text-left sm:gap-3 sm:p-3 transition hover:bg-[var(--color-parchment)]/50"
+            @click="ir('coachee-aprender', { tab: a.tab })"
           >
-            <p
-              class="text-sm font-semibold"
-              :class="resumen!.recursos.sinApuntes > 0 ? 'text-[var(--color-bronze)]' : 'text-[var(--color-sage)]'"
-            >
-              {{ resumen!.recursos.sinApuntes > 0 ? `${resumen!.recursos.sinApuntes} sin apuntes` : 'Al día' }}
-            </p>
-            <p class="text-xs text-[var(--color-muted)]">
-              {{ resumen!.recursos.total }} recurso{{ resumen!.recursos.total === 1 ? '' : 's' }} en total
-            </p>
-            <AppButton
-              class="mt-3"
-              variant="secondary"
-              size="sm"
-              @click="ir('coachee-aprender', { tab: 'biblioteca' })"
-            >
-              Ir a Biblioteca
-            </AppButton>
-          </SectionCard>
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-parchment)] text-[var(--color-bronze)]">
+              <NavIcon
+                :name="a.icon"
+                :size="18"
+                aria-hidden="true"
+              />
+            </span>
+            <span class="min-w-0">
+              <span class="block text-sm font-semibold leading-tight sm:truncate">{{ a.titulo }}</span>
+              <span
+                class="block text-xs font-medium leading-tight sm:truncate"
+                :class="a.alerta ? 'text-[var(--color-bronze)]' : 'text-[var(--color-sage)]'"
+              >{{ a.estado }}</span>
+            </span>
+          </button>
+        </div>
 
+        <div>
           <SectionCard
-            title="Quiz"
-            icon="quiz"
-          >
-            <p
-              class="text-sm font-semibold"
-              :class="resumen!.quizzes.sinResponder > 0 ? 'text-[var(--color-bronze)]' : 'text-[var(--color-sage)]'"
-            >
-              {{ resumen!.quizzes.sinResponder > 0 ? `${resumen!.quizzes.sinResponder} sin responder` : 'Al día' }}
-            </p>
-            <p class="text-xs text-[var(--color-muted)]">
-              {{ resumen!.quizzes.total }} disponible{{ resumen!.quizzes.total === 1 ? '' : 's' }}
-            </p>
-            <AppButton
-              class="mt-3"
-              variant="secondary"
-              size="sm"
-              @click="ir('coachee-aprender', { tab: 'quiz' })"
-            >
-              Ir a Quiz
-            </AppButton>
-          </SectionCard>
-
-          <SectionCard
-            title="Flashcards"
-            icon="flashcards"
-          >
-            <p
-              class="text-sm font-semibold"
-              :class="resumen!.flashcards.paraHoy > 0 ? 'text-[var(--color-bronze)]' : 'text-[var(--color-sage)]'"
-            >
-              {{ resumen!.flashcards.paraHoy > 0 ? `${resumen!.flashcards.paraHoy} para repasar hoy` : 'Al día' }}
-            </p>
-            <p class="text-xs text-[var(--color-muted)]">
-              {{ resumen!.flashcards.total }} en total
-            </p>
-            <AppButton
-              class="mt-3"
-              variant="secondary"
-              size="sm"
-              @click="ir('coachee-aprender', { tab: 'flashcards' })"
-            >
-              Ir a Flashcards
-            </AppButton>
-          </SectionCard>
-
-          <SectionCard
-            title="Mapas mentales"
-            icon="mapa"
-          >
-            <p class="text-sm font-semibold text-[var(--color-muted)]">
-              {{ resumen!.mapas.total }} disponible{{ resumen!.mapas.total === 1 ? '' : 's' }}
-            </p>
-            <AppButton
-              class="mt-3"
-              variant="secondary"
-              size="sm"
-              @click="ir('coachee-aprender', { tab: 'mapas' })"
-            >
-              Ir a Mapas mentales
-            </AppButton>
-          </SectionCard>
-
-          <SectionCard
-            title="Ejercicios"
-            icon="ejercicios"
-          >
-            <p
-              class="text-sm font-semibold"
-              :class="resumen!.ejercicios.sinEntregar > 0 ? 'text-[var(--color-bronze)]' : 'text-[var(--color-sage)]'"
-            >
-              {{ resumen!.ejercicios.sinEntregar > 0 ? `${resumen!.ejercicios.sinEntregar} sin entregar` : 'Al día' }}
-            </p>
-            <p class="text-xs text-[var(--color-muted)]">
-              {{ resumen!.ejercicios.total }} disponible{{ resumen!.ejercicios.total === 1 ? '' : 's' }}
-            </p>
-            <AppButton
-              class="mt-3"
-              variant="secondary"
-              size="sm"
-              @click="ir('coachee-aprender', { tab: 'ejercicios' })"
-            >
-              Ir a Ejercicios
-            </AppButton>
-          </SectionCard>
-
-          <SectionCard
-            title="Test de Estilo"
-            icon="estilo"
-          >
-            <p
-              class="text-sm font-semibold"
-              :class="resumen!.testEstilo.sinResponder > 0 ? 'text-[var(--color-bronze)]' : 'text-[var(--color-sage)]'"
-            >
-              {{ resumen!.testEstilo.sinResponder > 0 ? `${resumen!.testEstilo.sinResponder} sin responder` : 'Al día' }}
-            </p>
-            <p class="text-xs text-[var(--color-muted)]">
-              {{ resumen!.testEstilo.total }} disponible{{ resumen!.testEstilo.total === 1 ? '' : 's' }}
-            </p>
-            <AppButton
-              class="mt-3"
-              variant="secondary"
-              size="sm"
-              @click="ir('coachee-aprender', { tab: 'test-estilo' })"
-            >
-              Ir a Test de Estilo
-            </AppButton>
-          </SectionCard>
-
-          <SectionCard
-            class="col-span-2"
             title="Apuntes recientes"
             icon="diario"
           >
@@ -495,7 +404,7 @@ function formatFecha(fecha: string): string {
             />
             <ul
               v-else
-              class="space-y-2"
+              class="grid gap-2 lg:grid-cols-2"
             >
               <!-- Color por origen: bronce = diario propio, verde = nota de lectura de la Biblioteca. -->
               <li
@@ -517,7 +426,7 @@ function formatFecha(fecha: string): string {
                   />
                 </span>
                 <div class="min-w-0">
-                  <p class="line-clamp-3 whitespace-pre-line text-sm text-[var(--color-ink)]/85">
+                  <p class="line-clamp-2 whitespace-pre-line text-sm text-[var(--color-ink)]/85">
                     {{ apunte.contenido }}
                   </p>
                   <p class="mt-1 truncate text-xs text-[var(--color-muted)]">
@@ -540,9 +449,12 @@ function formatFecha(fecha: string): string {
         title="Primeros pasos"
         icon="lista"
       >
+        <p class="mb-2 text-xs text-[var(--color-muted)]">
+          {{ pasos.filter((p) => p.hecho).length }} de {{ pasos.length }} pasos completados
+        </p>
         <ul class="space-y-1.5 text-sm">
           <li
-            v-for="paso in pasos"
+            v-for="paso in pasos.filter((p) => !p.hecho)"
             :key="paso.id"
             class="flex items-center justify-between gap-3 rounded-lg border border-[var(--color-line)]/60 px-3 py-2"
           >
