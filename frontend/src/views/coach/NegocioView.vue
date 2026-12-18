@@ -33,12 +33,14 @@ function irATab(tab: TabKey) {
       Negocio
     </h1>
 
-    <TabBar
-      class="mb-4"
-      :tabs="tabs"
-      :model-value="activeTab"
-      @update:model-value="irATab"
-    />
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <TabBar
+        :tabs="tabs"
+        :model-value="activeTab"
+        @update:model-value="irATab"
+      />
+      <div id="negocio-acciones" />
+    </div>
 
     <ResumenTab v-if="activeTab === 'resumen'" />
     <ComercialTab v-else-if="activeTab === 'comercial'" />

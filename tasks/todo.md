@@ -2830,3 +2830,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Móvil: Informe/Finanzas empresa (ROI vacío en una línea, resumen financiero compacto) y pestañas del Panorama del coach en varias filas.
 - [x] Negocio: la comparación contra el mes anterior ahora avisa cuando el mes anterior no tuvo ingresos (antes se ocultaba).
 - [x] Negocio/Resumen rediseñado: bloque verde con ingreso y cifras, alertas con tope de 5, avance por área top 5, por empresa y cartera en acordeón (cartera con búsqueda y paginación de 10), imprimir abre todo. Escritorio 1171 px, móvil 1672 px.
+- [x] Negocio: botones Exportar Excel / Imprimir a la altura de las pestañas (Teleport a #negocio-acciones).

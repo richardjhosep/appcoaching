@@ -17,6 +17,7 @@ import { formatMonto, type Moneda } from '../../../lib/moneda'
 const router = useRouter()
 
 const loading = ref(true)
+const hayDestinoAcciones = ref(false)
 const resumen = ref<ResumenNegocio | null>(null)
 const alertas = ref<Alertas | null>(null)
 const avancePorArea = ref<AvancePorArea[]>([])
@@ -120,6 +121,7 @@ async function load() {
 }
 
 onMounted(async () => {
+  hayDestinoAcciones.value = document.getElementById('negocio-acciones') !== null
   await load()
   await getUfHoy()
     .then((v) => {
@@ -200,20 +202,28 @@ function exportarExcel() {
 </script>
 
 <template>
-  <div class="mb-4 flex items-center justify-end gap-2 print:hidden">
-    <button
-      class="rounded-lg border border-[var(--color-line)] px-3 py-2 text-xs hover:bg-[var(--color-parchment)]/50"
-      @click="exportarExcel"
-    >
-      Exportar Excel
-    </button>
-    <button
-      class="rounded-lg bg-[var(--color-primary)] px-3 py-2 text-xs text-[var(--color-on-primary)]"
-      @click="imprimir"
-    >
-      Imprimir / PDF
-    </button>
-  </div>
+  <!-- Los botones viven en la fila de las pestañas (#negocio-acciones, en NegocioView). Si ese
+       destino no existe, se quedan aquí mismo. -->
+  <Teleport
+    to="#negocio-acciones"
+    defer
+    :disabled="!hayDestinoAcciones"
+  >
+    <div class="flex items-center gap-2 print:hidden">
+      <button
+        class="rounded-lg border border-[var(--color-line)] px-3 py-2 text-xs hover:bg-[var(--color-parchment)]/50"
+        @click="exportarExcel"
+      >
+        Exportar Excel
+      </button>
+      <button
+        class="rounded-lg bg-[var(--color-primary)] px-3 py-2 text-xs text-[var(--color-on-primary)]"
+        @click="imprimir"
+      >
+        Imprimir / PDF
+      </button>
+    </div>
+  </Teleport>
 
   <MonedaToggle
     v-if="!errorUf"
