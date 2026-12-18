@@ -242,6 +242,25 @@ describe('AgendaView', () => {
     )
   })
 
+  it('en móvil lista las próximas sesiones por día (la grilla de 7 días no cabe) sin incluir las pasadas', async () => {
+    const enUnaHora = new Date(Date.now() + 3_600_000)
+    const ayer = new Date(Date.now() - 24 * 3_600_000)
+    const base = { linkVideollamada: null, resumenCompartido: null, confirmada: false, postSesion: null }
+    vi.mocked(getTodasLasSesiones).mockResolvedValue([
+      { ...base, id: 'f1', coacheeId: 'c1', fechaHora: enUnaHora.toISOString(), coachee: { id: 'c1', nombre: 'Ana Futura' } },
+      { ...base, id: 'p1', coacheeId: 'c2', fechaHora: ayer.toISOString(), coachee: { id: 'c2', nombre: 'Beto Pasado' } },
+    ] as Sesion[])
+
+    const wrapper = mount(AgendaView)
+    await flushPromises()
+
+    const movil = wrapper.findAll('.sm\\:hidden').find((e) => e.text().includes('Próximas sesiones'))!
+    expect(movil).toBeTruthy()
+    expect(movil.text()).toContain('Ana Futura')
+    expect(movil.text()).toContain('Sin confirmar')
+    expect(movil.text()).not.toContain('Beto Pasado')
+  })
+
   describe('KPIs de la cabecera', () => {
     it('cuenta sesiones agendadas (futuras), las de esta semana y los clientes únicos', async () => {
       // Relativo a "ahora" real (Date.now()), no a una hora fija del día — a diferencia de

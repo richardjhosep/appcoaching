@@ -2817,3 +2817,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Portada: coach e 'Imprimir resumen' dentro del bloque verde (slots coach/extra de PortadaHero); sin fila previa (2124px escritorio).
 - [x] Progreso: Historial de ciclos y Retroalimentación de cierre en 2 columnas (2091->1947px).
 - [x] Revisión rol coach: ficha de coachee con error+reintento (antes spinner eterno), sesiones pasadas plegadas, 'Sin ciclo abierto' en una línea para el coach; tablas de mantenedor caben sin cortar Acciones; Mi perfil coach con formularios plegados; Recursos: mensaje vacío correcto; Configuración: grupos legibles.
+- [x] Coach (2ª tanda): panorama con 8 coachees + 'Ver todos', agenda (disponibilidad en filas, lista móvil de próximas sesiones), auditoría paginada, intro de Legal plegada, acciones de Prospectos.

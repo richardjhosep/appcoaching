@@ -496,6 +496,13 @@ const filasAtencion = computed<FilaAtencion[]>(() =>
   }),
 )
 
+// Lista larga (15+ coachees): se muestran los más urgentes y el resto se despliega.
+const FILAS_VISIBLES = 8
+const verTodosCoachees = ref(false)
+const filasVisibles = computed(() =>
+  verTodosCoachees.value ? filasAtencion.value : filasAtencion.value.slice(0, FILAS_VISIBLES),
+)
+
 const tabsAtencion = computed(() => [
   { key: 'coachees' as Tab, label: 'Coachees', badge: coacheesAtencion.value.length },
   { key: 'empresas' as Tab, label: 'Empresas', badge: empresasLegalPendientes.value.length },
@@ -1079,7 +1086,7 @@ const mostrarPrimerosPasos = computed(
               class="grid text-sm md:grid-cols-2 md:gap-x-8 2xl:grid-cols-3"
             >
               <li
-                v-for="fila in filasAtencion"
+                v-for="fila in filasVisibles"
                 :key="fila.coachee.coacheeId"
                 class="flex items-start gap-3 border-b border-[var(--color-line)]/70 py-3"
               >
@@ -1155,6 +1162,14 @@ const mostrarPrimerosPasos = computed(
                 </div>
               </li>
             </ul>
+            <button
+              v-if="filasAtencion.length > FILAS_VISIBLES"
+              type="button"
+              class="mt-3 text-xs font-medium text-[var(--color-sage)] hover:underline"
+              @click="verTodosCoachees = !verTodosCoachees"
+            >
+              {{ verTodosCoachees ? 'Ver menos' : `Ver todos (${filasAtencion.length})` }}
+            </button>
           </div>
 
           <div v-else-if="tab === 'empresas'">

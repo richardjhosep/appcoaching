@@ -10,6 +10,9 @@ import { listEmpresas, type Empresa } from '../../../api/empresas'
 const logs = ref<AuditLog[]>([])
 const loading = ref(true)
 const mostrandoTodo = ref(false)
+// Se muestran de a 15; el resto se despliega con "Ver más".
+const POR_PAGINA = 15
+const visibles = ref(POR_PAGINA)
 
 const coachees = ref<CoacheeListItem[]>([])
 const empresas = ref<Empresa[]>([])
@@ -19,6 +22,7 @@ const hasta = ref('')
 
 async function cargar() {
   loading.value = true
+  visibles.value = POR_PAGINA
   logs.value = await getAuditLog({
     scope: mostrandoTodo.value ? 'todo' : 'coaching',
     targetId: targetId.value || undefined,
@@ -122,12 +126,12 @@ function fechaHora(iso: string): { fecha: string; hora: string } {
       </p>
       <ul
         v-else
-        class="space-y-1"
+        class="divide-y divide-[var(--color-line)] overflow-hidden rounded-2xl border border-[var(--color-line)] bg-white"
       >
         <li
-          v-for="log in logs"
+          v-for="log in logs.slice(0, visibles)"
           :key="log.id"
-          class="rounded-xl border border-[var(--color-line)] bg-white px-4 py-2.5 text-sm"
+          class="px-4 py-2 text-sm"
         >
           <span class="cifra text-xs text-[var(--color-muted)]">
             {{ fechaHora(log.createdAt).fecha }} · {{ fechaHora(log.createdAt).hora }}
@@ -146,6 +150,14 @@ function fechaHora(iso: string): { fecha: string; hora: string } {
         </li>
       </ul>
 
+      <button
+        v-if="logs.length > visibles"
+        type="button"
+        class="mt-3 mr-4 text-xs font-medium text-[var(--color-sage)] hover:underline"
+        @click="visibles += POR_PAGINA"
+      >
+        Ver más ({{ logs.length - visibles }} restantes)
+      </button>
       <button
         type="button"
         class="mt-3 text-xs text-[var(--color-muted)] hover:underline"

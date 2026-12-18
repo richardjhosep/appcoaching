@@ -22,3 +22,7 @@ Para recordatorios no hizo falta `@nestjs/schedule`: un `setInterval` (con `unre
 - **Un correo = un rol.** Antes de crear un usuario "como coachee" con el correo del propio coach, comprobar `users` por email: ya existía como coach. Usar alias `+coachee` (llega al mismo buzón) y decirlo.
 - **Todo aviso automático nuevo nace apagado y detrás de un interruptor en Configuración**; desplegar un job que escribe a usuarios reales sin interruptor ya notificó a dos coachees.
 - **Finder "* 2"**: antes de borrar, mirar si están vacíos (`find -empty`); los directorios duplicados eran vacíos, no copias.
+
+## 2026-12-18 — `git add -A <carpeta>` arrastró copias "archivo 2.ext"
+- Error: en el commit del coach usé `git add -A frontend tasks` y entraron 34 duplicados de Finder/iCloud ("PortadaHero 2.vue", etc.). Se detectó antes del push y se enmendó el commit.
+- Regla: commitear con `git add -u` (solo archivos ya versionados) + rutas explícitas para archivos nuevos; antes de cada commit revisar `git status --short | grep " 2\."`. `.gitignore` ahora ignora `* 2.*`.

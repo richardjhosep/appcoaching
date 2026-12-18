@@ -62,6 +62,19 @@ describe('AuditoriaTab', () => {
     vi.mocked(listEmpresas).mockResolvedValue(empresas)
   })
 
+  it('muestra de a 15 registros y despliega el resto con "Ver más"', async () => {
+    vi.mocked(getAuditLog).mockResolvedValue(
+      Array.from({ length: 20 }, (_, i) => ({ ...logs[0]!, id: `log-${i}` })),
+    )
+    const wrapper = mount(AuditoriaTab)
+    await flushPromises()
+
+    expect(wrapper.findAll('ul > li')).toHaveLength(15)
+    await wrapper.findAll('button').find((b) => b.text().includes('Ver más (5 restantes)'))!.trigger('click')
+    expect(wrapper.findAll('ul > li')).toHaveLength(20)
+    expect(wrapper.text()).not.toContain('Ver más')
+  })
+
   it('shows a natural-language entry with actor and target names, never raw enums or UUIDs', async () => {
     const wrapper = mount(AuditoriaTab)
     await flushPromises()

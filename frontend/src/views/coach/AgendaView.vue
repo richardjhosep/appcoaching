@@ -56,6 +56,19 @@ const ORDEN_DIAS_LUNES_PRIMERO = [1, 2, 3, 4, 5, 6, 0]
 // la semana calendario (lunes-domingo) que contiene hoy.
 const sesionesFuturas = computed(() => sesiones.value.filter((s) => new Date(s.fechaHora).getTime() > Date.now()))
 
+// Vista móvil: la grilla de 7 días no cabe en 390 px (se ven 2 días y medio), así que en pantallas
+// chicas se muestran las próximas sesiones agrupadas por día.
+const proximasPorDia = computed(() => {
+  const grupos = new Map<string, Sesion[]>()
+  const ordenadas = [...sesionesFuturas.value].sort((a, b) => a.fechaHora.localeCompare(b.fechaHora))
+  for (const s of ordenadas.slice(0, 20)) {
+    const dia = new Date(s.fechaHora).toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })
+    if (!grupos.has(dia)) grupos.set(dia, [])
+    grupos.get(dia)!.push(s)
+  }
+  return [...grupos.entries()]
+})
+
 const sesionesEstaSemana = computed(() => {
   const desde = inicioDeSemana()
   const hasta = new Date(desde)
@@ -413,7 +426,56 @@ async function crearNuevaSesion() {
         </ul>
       </SectionCard>
 
-      <div id="agenda-calendario">
+      <SectionCard
+        class="sm:hidden"
+        title="Próximas sesiones"
+        icon="sesiones"
+      >
+        <p
+          v-if="proximasPorDia.length === 0"
+          class="text-sm text-[var(--color-muted)]"
+        >
+          No hay sesiones agendadas a futuro.
+        </p>
+        <div
+          v-for="[dia, lista] in proximasPorDia"
+          :key="dia"
+          class="mb-3 last:mb-0"
+        >
+          <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)] first-letter:uppercase">
+            {{ dia }}
+          </p>
+          <ul class="space-y-1.5">
+            <li
+              v-for="s in lista"
+              :key="s.id"
+              class="flex items-center justify-between gap-2 rounded-xl border border-[var(--color-line)] px-3 py-2 text-sm"
+            >
+              <span class="min-w-0">
+                <span class="cifra mr-2 text-[var(--color-muted)]">{{ new Date(s.fechaHora).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }) }}</span>
+                <span class="font-medium">{{ s.coachee?.nombre ?? 'Coachee' }}</span>
+              </span>
+              <span
+                class="shrink-0 rounded-full px-2 py-0.5 text-xs"
+                :class="s.confirmada ? 'bg-[var(--color-sage)]/15 text-[var(--color-sage)]' : 'bg-[var(--color-bronze)]/15 text-[var(--color-bronze)]'"
+              >{{ s.confirmada ? 'Confirmada' : 'Sin confirmar' }}</span>
+            </li>
+          </ul>
+        </div>
+        <AppButton
+          class="mt-3"
+          variant="secondary"
+          size="sm"
+          @click="abrirNuevaSesion()"
+        >
+          + Nueva sesión
+        </AppButton>
+      </SectionCard>
+
+      <div
+        id="agenda-calendario"
+        class="hidden sm:block"
+      >
         <WeekCalendar
           :sesiones="sesiones"
           mostrar-coachee
@@ -441,44 +503,44 @@ async function crearNuevaSesion() {
           title="Todavía no configuraste tu disponibilidad"
           description="Agrega al menos un bloque para que tus coachees puedan pedir horas."
         />
-        <div
+        <!-- Una fila por día (en vez de 7 tarjetas): día a la izquierda y los bloques como fichas. -->
+        <ul
           v-else
-          class="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+          class="mb-4 divide-y divide-[var(--color-line)] rounded-2xl border border-[var(--color-line)] bg-white"
         >
-          <div
+          <li
             v-for="i in ORDEN_DIAS_LUNES_PRIMERO"
             :key="i"
-            class="rounded-2xl border border-[var(--color-line)] bg-white p-4"
+            class="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5"
           >
-            <h4 class="mb-3 border-b border-[var(--color-line)] pb-2 font-[family-name:var(--font-heading)] text-sm font-semibold">
+            <h4 class="w-24 shrink-0 font-[family-name:var(--font-heading)] text-sm font-semibold">
               {{ DIAS_LABEL[i] }}
             </h4>
             <div
               v-if="bloquesPorDia[i]!.length > 0"
-              class="space-y-2"
+              class="flex flex-wrap gap-2"
             >
-              <div
+              <span
                 v-for="b in bloquesPorDia[i]"
                 :key="b.id"
-                class="flex items-center justify-between gap-2 rounded-lg border border-[var(--color-line)] bg-[var(--color-parchment)]/30 px-3 py-2 text-sm"
+                class="inline-flex items-center gap-2 rounded-full border border-[var(--color-line)] bg-[var(--color-parchment)]/40 py-1 pl-3 pr-2.5 text-sm"
               >
                 <span class="cifra">{{ b.horaInicio }}–{{ b.horaFin }}</span>
                 <button
                   class="text-xs text-[var(--color-danger)] hover:underline"
+                  :aria-label="`Quitar el bloque ${DIAS_LABEL[i]} ${b.horaInicio}–${b.horaFin}`"
                   @click="quitarBloque(b.id)"
                 >
                   Quitar
                 </button>
-              </div>
+              </span>
             </div>
-            <p
+            <span
               v-else
-              class="rounded-lg border border-dashed border-[var(--color-line)] px-3 py-4 text-center text-xs text-[var(--color-muted)]"
-            >
-              Sin disponibilidad
-            </p>
-          </div>
-        </div>
+              class="text-xs text-[var(--color-muted)]"
+            >Sin disponibilidad</span>
+          </li>
+        </ul>
 
         <p
           v-if="errorBloque"

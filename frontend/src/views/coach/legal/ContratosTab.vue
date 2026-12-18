@@ -154,46 +154,44 @@ async function toggleConsentimiento(coacheeId: string, informado: boolean) {
       {{ error }}
     </p>
 
-    <section
-      aria-labelledby="legal-ayuda-titulo"
-      class="grid gap-4 rounded-2xl border border-[var(--color-line)] bg-white p-4 text-sm sm:grid-cols-2"
-    >
-      <div>
-        <h3
-          id="legal-ayuda-titulo"
-          class="font-[family-name:var(--font-heading)] font-semibold text-[var(--color-ink)]"
-        >
-          Qué se gestiona aquí
-        </h3>
-        <p class="mt-1 text-[var(--color-muted)]">
-          Por cada empresa y por cada coachee independiente:
-        </p>
-        <ul class="mt-2 flex flex-wrap gap-1.5">
-          <li class="rounded-full bg-[var(--color-parchment)] px-2.5 py-1 text-xs font-medium text-[var(--color-ink)]">
-            Contrato de servicio
-          </li>
-          <li class="rounded-full bg-[var(--color-parchment)] px-2.5 py-1 text-xs font-medium text-[var(--color-ink)]">
-            NDA
-          </li>
-          <li class="rounded-full bg-[var(--color-parchment)] px-2.5 py-1 text-xs font-medium text-[var(--color-ink)]">
-            Carta de invitación
-          </li>
-        </ul>
-        <p class="mt-2 text-xs text-[var(--color-muted)]">
-          Puedes sumar cualquier otro respaldo: correos, addendums.
-        </p>
-      </div>
+    <details class="group rounded-2xl border border-[var(--color-line)] bg-white text-sm">
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+        <span class="font-[family-name:var(--font-heading)] font-semibold text-[var(--color-ink)]">Qué se gestiona aquí</span>
+        <span class="text-xs text-[var(--color-muted)] group-open:hidden">Ver detalle</span>
+        <span class="hidden text-xs text-[var(--color-muted)] group-open:inline">Ocultar</span>
+      </summary>
+      <div class="grid gap-4 px-4 pb-4 sm:grid-cols-2">
+        <div>
+          <p class="mt-1 text-[var(--color-muted)]">
+            Por cada empresa y por cada coachee independiente:
+          </p>
+          <ul class="mt-2 flex flex-wrap gap-1.5">
+            <li class="rounded-full bg-[var(--color-parchment)] px-2.5 py-1 text-xs font-medium text-[var(--color-ink)]">
+              Contrato de servicio
+            </li>
+            <li class="rounded-full bg-[var(--color-parchment)] px-2.5 py-1 text-xs font-medium text-[var(--color-ink)]">
+              NDA
+            </li>
+            <li class="rounded-full bg-[var(--color-parchment)] px-2.5 py-1 text-xs font-medium text-[var(--color-ink)]">
+              Carta de invitación
+            </li>
+          </ul>
+          <p class="mt-2 text-xs text-[var(--color-muted)]">
+            Puedes sumar cualquier otro respaldo: correos, addendums.
+          </p>
+        </div>
 
-      <div class="rounded-xl border border-[var(--color-saltup)]/30 bg-[var(--color-saltup)]/5 p-3">
-        <p class="font-medium text-[var(--color-ink)]">
-          El consentimiento informado va por separado
-        </p>
-        <p class="mt-1 text-[var(--color-muted)]">
-          Es un trámite personal del coachee, independiente del Contrato/NDA. Puede estar firmado
-          aunque falte el contrato, o al revés.
-        </p>
+        <div class="rounded-xl border border-[var(--color-saltup)]/30 bg-[var(--color-saltup)]/5 p-3">
+          <p class="font-medium text-[var(--color-ink)]">
+            El consentimiento informado va por separado
+          </p>
+          <p class="mt-1 text-[var(--color-muted)]">
+            Es un trámite personal del coachee, independiente del Contrato/NDA. Puede estar firmado
+            aunque falte el contrato, o al revés.
+          </p>
+        </div>
       </div>
-    </section>
+    </details>
 
     <!-- Resumen: cifras grandes con su etiqueta, sin chips — mismo lenguaje que los KPIs. -->
     <div

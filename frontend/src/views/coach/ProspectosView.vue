@@ -497,7 +497,7 @@ async function confirmarConvertir() {
               <td class="text-xs text-[var(--color-muted)]">
                 {{ p.proximoSeguimiento ? new Date(`${p.proximoSeguimiento}T00:00:00`).toLocaleDateString('es-CL') : '—' }}
               </td>
-              <td>
+              <td class="min-w-[17rem]">
                 <div class="flex flex-wrap gap-1.5">
                   <template v-if="!etapaEsCerrada(p.etapa)">
                     <AppButton
