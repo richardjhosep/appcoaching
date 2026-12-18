@@ -57,6 +57,28 @@ describe('WeekCalendar', () => {
     vi.useRealTimers()
   })
 
+  it('se puede retraer y extender cuando es plegable, y no muestra el botón si no lo es', async () => {
+    const fijo = mount(WeekCalendar, { props: { sesiones: [] } })
+    expect(fijo.find('[aria-expanded]').exists()).toBe(false)
+
+    const wrapper = mount(WeekCalendar, { props: { sesiones: [], plegable: true } })
+    const toggle = wrapper.find('[aria-expanded]')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    expect((wrapper.find('.overflow-x-auto').element as HTMLElement).style.display).not.toBe('none')
+
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect((wrapper.find('.overflow-x-auto').element as HTMLElement).style.display).toBe('none')
+
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+  })
+
+  it('arranca retraído con inicialPlegado', () => {
+    const wrapper = mount(WeekCalendar, { props: { sesiones: [], plegable: true, inicialPlegado: true } })
+    expect(wrapper.find('[aria-expanded]').attributes('aria-expanded')).toBe('false')
+  })
+
   it('opens the videollamada link when clicking a future session that has one', async () => {
     const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null)
     const wrapper = mount(WeekCalendar, {

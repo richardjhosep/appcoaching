@@ -19,6 +19,9 @@ const props = defineProps<{
   // Agenda global del coach (todos los coachees a la vez): muestra el nombre del coachee
   // dentro de cada bloque en vez de solo la hora.
   mostrarCoachee?: boolean
+  // Permite retraer el calendario (queda solo la cabecera) para acortar la página.
+  plegable?: boolean
+  inicialPlegado?: boolean
 }>()
 const emit = defineEmits<{
   select: [string]
@@ -356,6 +359,8 @@ function irASemanaDe(fecha: Date) {
 }
 defineExpose({ irASemanaDe })
 
+const plegado = ref(props.plegable === true && props.inicialPlegado === true)
+
 const horaLabel = (h: number) => `${String(h).padStart(2, '0')}:00`
 const diaLabel = (d: Date) => d.getDate()
 const esHoy = (d: Date) => esMismoDia(d, new Date())
@@ -363,12 +368,35 @@ const esHoy = (d: Date) => esMismoDia(d, new Date())
 
 <template>
   <div class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
-    <div class="mb-3 flex items-center justify-between">
-      <h2 class="text-sm font-medium">
+    <div
+      class="flex flex-wrap items-center justify-between gap-2"
+      :class="plegado ? '' : 'mb-3'"
+    >
+      <button
+        v-if="plegable"
+        type="button"
+        class="flex items-center gap-1.5 text-sm font-medium"
+        :aria-expanded="!plegado"
+        @click="plegado = !plegado"
+      >
+        <NavIcon
+          :name="plegado ? 'flecha-derecha' : 'flecha-abajo'"
+          :size="14"
+        />
+        Calendario de sesiones
+        <span class="text-xs font-normal text-[var(--color-muted)]">· {{ plegado ? 'Mostrar' : 'Ocultar' }}</span>
+      </button>
+      <h2
+        v-else
+        class="text-sm font-medium"
+      >
         Calendario de sesiones
       </h2>
       <div class="flex items-center gap-2">
-        <div class="flex items-center gap-1 text-sm">
+        <div
+          v-show="!plegado"
+          class="flex items-center gap-1 text-sm"
+        >
           <button
             class="rounded-lg border border-[var(--color-line)] px-2 py-1 hover:bg-[var(--color-parchment)]/50"
             @click="semanaAnterior"
@@ -404,7 +432,10 @@ const esHoy = (d: Date) => esMismoDia(d, new Date())
       </div>
     </div>
 
-    <div class="overflow-x-auto">
+    <div
+      v-show="!plegado"
+      class="overflow-x-auto"
+    >
       <div class="flex min-w-[840px]">
         <div class="w-12 shrink-0">
           <div class="h-8" />

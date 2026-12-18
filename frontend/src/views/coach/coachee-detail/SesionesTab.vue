@@ -337,6 +337,7 @@ async function onSesionEliminada() {
 
       <WeekCalendar
         :sesiones="sesiones"
+        plegable
         puede-agendar
         puede-editar
         @select="onSelectSesion"
