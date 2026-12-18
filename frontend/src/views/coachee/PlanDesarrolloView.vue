@@ -92,6 +92,7 @@ function handleUpdated(updated: PlanDesarrollo) {
         class="mb-4"
         :ciclo="cicloActual"
         :plan="plan"
+        audiencia="coachee"
       />
       <p
         v-if="plan.comentarioCoach"

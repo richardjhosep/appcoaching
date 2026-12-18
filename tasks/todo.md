@@ -2834,3 +2834,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Negocio: Excel y botón Imprimir también en Facturación (componente NegocioAcciones); PDF de impresión limpio (hoja blanca, sin pestañas, encabezado con fecha, tablas sin scroll, cabecera clara); spec de Agenda con router (14 errores ocultos).
 - [x] Ficha del coachee, pestaña Sesiones: calendario a todo el ancho (se cortaba el domingo), recomendación y logros junto al camino de crecimiento (se acabó la columna vacía).
 - [x] Calendario de la ficha (Sesiones) plegable: se puede retraer/extender (WeekCalendar plegable/inicialPlegado).
+- [x] Flujo de etapas del ciclo (CicloStepper): ancho completo con barra de avance, 'Siguiente paso' según etapa (voz coach/coachee), etapas navegables en la ficha, sin scroll lateral en móvil; spec nuevo.

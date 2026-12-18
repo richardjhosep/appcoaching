@@ -218,6 +218,8 @@ const planEstadoClase: Record<EstadoPlan, string> = {
           <CicloStepper
             :ciclo="cicloActual"
             :plan="plan"
+            navegable
+            @ir="irATab"
           />
         </div>
         <!-- Sin ciclo abierto: una línea para el coach (el texto del stepper habla al coachee). -->
