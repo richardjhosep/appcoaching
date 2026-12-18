@@ -5,11 +5,10 @@ import SectionCard from '../../components/SectionCard.vue'
 import EmptyState from '../../components/EmptyState.vue'
 import NavIcon from '../../components/NavIcon.vue'
 import AppButton from '../../components/AppButton.vue'
-import KpisEmpresaGrid from '../../components/KpisEmpresaGrid.vue'
+import PortadaEmpresa from '../../components/PortadaEmpresa.vue'
 import StatusBadge from '../../components/StatusBadge.vue'
 import ErrorState from '../../components/ErrorState.vue'
-import NotaConfidencialidadEmpresa from '../../components/NotaConfidencialidadEmpresa.vue'
-import GlosarioEmpresa from '../../components/GlosarioEmpresa.vue'
+import ComoLeerPortada from '../../components/ComoLeerPortada.vue'
 import { getMisKpis, getMiTendencia, type KpisEmpresa, type PuntoTendencia } from '../../api/satisfaccion'
 import TendenciaChart from '../../components/TendenciaChart.vue'
 import { getMyEmpresa, getMisCompetenciasContratadas, type Empresa, type EmpresaCompetencia } from '../../api/empresas'
@@ -155,6 +154,20 @@ async function resumenDe(coachee: CoacheeListItem): Promise<{ resumen: ResumenCo
 
 onMounted(recargar)
 
+const saludo = computed(() => {
+  const h = new Date().getHours()
+  const base = h < 12 ? 'Buenos días' : h < 20 ? 'Buenas tardes' : 'Buenas noches'
+  return empresa.value?.nombre ? `${base}, ${empresa.value.nombre}` : base
+})
+const proximaSesionEquipo = computed(() => {
+  const ahora = Date.now()
+  const fechas = filas.value
+    .map((f) => f.resumen.proximaSesionFecha)
+    .filter((f): f is string => !!f && new Date(f).getTime() > ahora)
+    .sort()
+  return fechas[0] ?? null
+})
+
 function motivoAlerta(fila: FilaDashboard): string {
   const motivos: string[] = []
   if (fila.resumen.sinProximaSesion) motivos.push('Tiene sesiones pendientes y ninguna agendada: consulta a tu coach.')
@@ -165,7 +178,10 @@ function motivoAlerta(fila: FilaDashboard): string {
 
 <template>
   <AppShell>
-    <h1 class="mb-4 font-[family-name:var(--font-heading)] text-xl font-semibold">
+    <h1
+      v-if="loading || error"
+      class="mb-4 font-[family-name:var(--font-heading)] text-xl font-semibold"
+    >
       Resumen
     </h1>
     <SkeletonBlock
@@ -206,21 +222,31 @@ function motivoAlerta(fila: FilaDashboard): string {
         </AppButton>
       </div>
 
-      <KpisEmpresaGrid
+      <PortadaEmpresa
         v-if="kpis"
+        :saludo="saludo"
         :kpis="kpis"
+        :proxima-sesion="proximaSesionEquipo"
+        :con-alerta="conAlerta.length"
       />
 
       <SectionCard
         title="Necesita tu atención"
         icon="objetivo"
       >
-        <EmptyState
+        <p
           v-if="conAlerta.length === 0 && incompletos.length === 0"
-          icon="objetivo"
-          title="Todo al día"
-          description="Ningún ciclo está por vencer ni tiene sesiones pendientes sin agendar."
-        />
+          class="text-sm text-[var(--color-sage)]"
+        >
+          <NavIcon
+            name="check"
+            :size="14"
+            class="inline-block align-[-0.15em]"
+            aria-hidden="true"
+          />
+          <strong class="font-semibold">Todo al día.</strong>
+          <span class="text-[var(--color-muted)]"> Ningún ciclo está por vencer ni tiene sesiones pendientes sin agendar.</span>
+        </p>
         <EmptyState
           v-else-if="conAlerta.length === 0 && soloIncompletos.length === 0"
           icon="objetivo"
@@ -303,8 +329,7 @@ function motivoAlerta(fila: FilaDashboard): string {
         </ul>
       </SectionCard>
 
-      <NotaConfidencialidadEmpresa />
-      <GlosarioEmpresa />
+      <ComoLeerPortada />
 
       <div class="grid gap-4 lg:grid-cols-2">
         <SectionCard
@@ -427,12 +452,13 @@ function motivoAlerta(fila: FilaDashboard): string {
         title="Últimos impactos en el negocio"
         icon="impacto"
       >
-        <EmptyState
+        <p
           v-if="impactosDestacados.length === 0"
-          icon="impacto"
-          title="Todavía no hay impactos registrados"
-          description="Cuando tu coach cierre un proceso y registre su impacto en el negocio, va a aparecer acá."
-        />
+          class="text-sm text-[var(--color-muted)]"
+        >
+          <strong class="font-medium text-[var(--color-ink)]">Todavía no hay impactos registrados.</strong>
+          Cuando tu coach cierre un proceso y registre su impacto en el negocio, va a aparecer acá.
+        </p>
         <ul
           v-else
           class="space-y-3"

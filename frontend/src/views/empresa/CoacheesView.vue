@@ -8,8 +8,7 @@ import SkeletonBlock from '../../components/SkeletonBlock.vue'
 import ErrorState from '../../components/ErrorState.vue'
 import AppButton from '../../components/AppButton.vue'
 import StatusBadge from '../../components/StatusBadge.vue'
-import NotaConfidencialidadEmpresa from '../../components/NotaConfidencialidadEmpresa.vue'
-import GlosarioEmpresa from '../../components/GlosarioEmpresa.vue'
+import ComoLeerPortada from '../../components/ComoLeerPortada.vue'
 import TabBar from '../../components/TabBar.vue'
 import AppModal from '../../components/AppModal.vue'
 import HistorialCiclos from '../../components/HistorialCiclos.vue'
@@ -97,6 +96,9 @@ const { loading, error, recargar, tolerar } = useCarga(async () => {
   const coachees = await listCoachees()
   filas.value = await Promise.all(coachees.map(cargarFila))
 })
+
+const sinMetricas = (f: { cicloActual: unknown; resumen: { avance: number | null; proximaSesionFecha: string | null } }) =>
+  !f.cicloActual && f.resumen.avance === null && !f.resumen.proximaSesionFecha
 
 onMounted(async () => {
   await recargar()
@@ -201,8 +203,7 @@ function cerrarModalCertificados() {
       description="Cuando tu coach los agregue, van a aparecer acá."
     />
     <div v-else>
-      <NotaConfidencialidadEmpresa class="mb-4" />
-      <GlosarioEmpresa />
+      <ComoLeerPortada class="mb-4" />
 
       <p
         v-if="incompletos > 0"
@@ -286,8 +287,11 @@ function cerrarModalCertificados() {
                 >
                   {{ fila.coachee.cargo }}
                 </p>
-                <p class="truncate text-xs text-[var(--color-subtle)]">
-                  {{ fila.resumen.competenciaNombre ?? 'Sin competencia definida' }}
+                <p
+                  v-if="fila.resumen.competenciaNombre"
+                  class="truncate text-xs text-[var(--color-subtle)]"
+                >
+                  {{ fila.resumen.competenciaNombre }}
                 </p>
               </div>
               <StatusBadge
@@ -308,57 +312,64 @@ function cerrarModalCertificados() {
             </div>
 
             <div class="flex flex-wrap items-center gap-x-7 gap-y-3 text-sm">
-              <div class="min-w-[130px]">
-                <p class="mb-1 text-xs text-[var(--color-subtle)]">
-                  Avance
-                </p>
-                <div
-                  v-if="fila.resumen.avance !== null"
-                  class="flex items-center gap-2"
-                >
+              <p
+                v-if="sinMetricas(fila)"
+                class="text-xs text-[var(--color-muted)]"
+              >
+                Proceso por iniciar
+              </p>
+              <template v-if="!sinMetricas(fila)">
+                <div class="min-w-[130px]">
+                  <p class="mb-1 text-xs text-[var(--color-subtle)]">
+                    Avance
+                  </p>
                   <div
-                    class="h-1.5 w-20 overflow-hidden rounded-full"
-                    role="progressbar"
-                    aria-label="Avance"
-                    aria-valuemin="0"
-                    aria-valuemax="100"
-                    :aria-valuenow="fila.resumen.avance"
-                    :style="{ backgroundColor: coloresNivel[nivelProgreso(fila.resumen.avance)].suave }"
+                    v-if="fila.resumen.avance !== null"
+                    class="flex items-center gap-2"
                   >
                     <div
-                      class="h-full rounded-full"
-                      :style="{ width: `${fila.resumen.avance}%`, backgroundColor: coloresNivel[nivelProgreso(fila.resumen.avance)].fuerte }"
-                    />
+                      class="h-1.5 w-20 overflow-hidden rounded-full"
+                      role="progressbar"
+                      aria-label="Avance"
+                      aria-valuemin="0"
+                      aria-valuemax="100"
+                      :aria-valuenow="fila.resumen.avance"
+                      :style="{ backgroundColor: coloresNivel[nivelProgreso(fila.resumen.avance)].suave }"
+                    >
+                      <div
+                        class="h-full rounded-full"
+                        :style="{ width: `${fila.resumen.avance}%`, backgroundColor: coloresNivel[nivelProgreso(fila.resumen.avance)].fuerte }"
+                      />
+                    </div>
+                    <span
+                      class="cifra text-xs font-medium"
+                      :style="{ color: coloresNivel[nivelProgreso(fila.resumen.avance)].fuerte }"
+                    >{{ fila.resumen.avance }}%</span>
                   </div>
                   <span
-                    class="cifra text-xs font-medium"
-                    :style="{ color: coloresNivel[nivelProgreso(fila.resumen.avance)].fuerte }"
-                  >{{ fila.resumen.avance }}%</span>
+                    v-else
+                    class="text-[var(--color-subtle)]"
+                  >—</span>
                 </div>
-                <span
-                  v-else
-                  class="text-[var(--color-subtle)]"
-                >—</span>
-              </div>
 
-              <div>
-                <p class="mb-1 text-xs text-[var(--color-subtle)]">
-                  Sesiones
-                </p>
-                <p class="font-medium">
-                  {{ fila.cicloActual ? `${fila.cicloActual.sesionesRealizadas} / ${fila.cicloActual.totalSesiones}` : '—' }}
-                </p>
-              </div>
+                <div>
+                  <p class="mb-1 text-xs text-[var(--color-subtle)]">
+                    Sesiones
+                  </p>
+                  <p class="font-medium">
+                    {{ fila.cicloActual ? `${fila.cicloActual.sesionesRealizadas} / ${fila.cicloActual.totalSesiones}` : '—' }}
+                  </p>
+                </div>
 
-              <div>
-                <p class="mb-1 text-xs text-[var(--color-subtle)]">
-                  Próxima sesión
-                </p>
-                <p class="font-medium">
-                  {{ fila.resumen.proximaSesionFecha ? formatoFecha(fila.resumen.proximaSesionFecha) : '—' }}
-                </p>
-              </div>
-
+                <div>
+                  <p class="mb-1 text-xs text-[var(--color-subtle)]">
+                    Próxima sesión
+                  </p>
+                  <p class="font-medium">
+                    {{ fila.resumen.proximaSesionFecha ? formatoFecha(fila.resumen.proximaSesionFecha) : '—' }}
+                  </p>
+                </div>
+              </template>
               <AppButton
                 variant="secondary"
                 size="sm"

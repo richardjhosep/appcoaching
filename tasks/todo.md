@@ -2823,3 +2823,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Coach: Negocio en móvil como tarjetas (sin scroll lateral, oculta ceros), KPI de agenda 'Por delante esta semana'.
 - [x] Negocio > Resumen: tendencia del ingreso vs. mes anterior (usa /negocio/comparativo, sin cambios de backend).
 - [x] Mi agenda: bloque de bienvenida 'Tu agenda' (prueba del lenguaje visual del coachee).
+- [x] Empresa: Resumen con bloque de bienvenida (PortadaEmpresa), 'Cómo leer este portal' plegado, vacíos compactos; Competencias como acordeón con buscador; Mis coachees con 'Proceso por iniciar'.

@@ -73,6 +73,23 @@ describe('CompetenciasView (empresa)', () => {
     expect(text).toContain('Reactivo ante incidentes.')
   })
 
+  it('con más de 5 competencias ofrece buscador que filtra por nombre sin tildes', async () => {
+    const base = vi.mocked(listMisCompetenciasEmpresa).getMockImplementation
+    void base
+    const muchas = ['Liderazgo', 'Comunicación Efectiva', 'Seguridad', 'Planificación', 'Trabajo en equipo', 'Toma de decisiones'].map((nombre, i) => ({
+      ...seguridadIntegral, id: `c${i}`, nombre, definicion: `Definición de ${nombre}`,
+    }))
+    vi.mocked(listMisCompetenciasEmpresa).mockResolvedValue(muchas as never)
+    wrapper = mount(CompetenciasView)
+    await flushPromises()
+
+    const buscador = wrapper.find('input[type="search"]')
+    expect(buscador.exists()).toBe(true)
+    await buscador.setValue('comunicacion')
+    expect(wrapper.text()).toContain('Comunicación Efectiva')
+    expect(wrapper.text()).not.toContain('Liderazgo')
+  })
+
   it('shows an empty state when there are none yet', async () => {
     vi.mocked(listMisCompetenciasEmpresa).mockResolvedValue([])
 

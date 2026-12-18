@@ -70,7 +70,17 @@ function optionDe(fila: Fila) {
 </script>
 
 <template>
-  <div class="grid gap-4 sm:grid-cols-3">
+  <!-- Sin ningún dato en las tres series: una línea en vez de tres cajas vacías. -->
+  <p
+    v-if="filas.every((f) => f.valores.length === 0)"
+    class="text-sm text-[var(--color-subtle)]"
+  >
+    Sin datos todavía.
+  </p>
+  <div
+    v-else
+    class="grid gap-4 sm:grid-cols-3"
+  >
     <div
       v-for="fila in filas"
       :key="fila.label"

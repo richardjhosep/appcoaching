@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import AppShell from '../../components/AppShell.vue'
 import SectionCard from '../../components/SectionCard.vue'
 import EmptyState from '../../components/EmptyState.vue'
@@ -21,6 +21,12 @@ import { ApiError } from '../../api/client'
 import { confirmDialog, notifyError, notifySuccess } from '../../lib/notify'
 
 const competencias = ref<Competencia[]>([])
+const buscar = ref('')
+const sinTildes = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+const visibles = computed(() => {
+  const q = sinTildes(buscar.value.trim())
+  return q ? competencias.value.filter((c) => sinTildes(`${c.nombre} ${c.definicion}`).includes(q)) : competencias.value
+})
 
 const { loading, error: errorCarga, recargar } = useCarga(async () => {
   competencias.value = await listMisCompetenciasEmpresa()
@@ -160,55 +166,76 @@ async function eliminar(competencia: Competencia) {
         title="Todavía no has cargado ninguna competencia"
         description="Crea la primera para que tu coach pueda asignarla a tus coachees."
       />
-      <ul
-        v-else
-        class="space-y-3"
-      >
-        <li
-          v-for="c in competencias"
-          :key="c.id"
-          class="rounded-xl border border-[var(--color-line)] p-4"
+      <template v-else>
+        <input
+          v-if="competencias.length > 5"
+          v-model="buscar"
+          type="search"
+          placeholder="Buscar una competencia…"
+          aria-label="Buscar una competencia"
+          class="field-input mb-3 w-full sm:w-80"
         >
-          <div class="mb-2 flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <p class="font-[family-name:var(--font-heading)] text-sm font-semibold">
-                {{ c.nombre }}
-              </p>
-              <p class="mt-1 text-sm text-[var(--color-muted)]">
-                {{ c.definicion }}
-              </p>
-            </div>
-            <div class="flex shrink-0 gap-2">
-              <AppButton
-                variant="secondary"
-                size="sm"
-                @click="abrirEditar(c)"
-              >
-                Editar
-              </AppButton>
-              <AppButton
-                variant="danger"
-                size="sm"
-                @click="eliminar(c)"
-              >
-                Eliminar
-              </AppButton>
-            </div>
-          </div>
-          <ul class="mt-3 space-y-1.5 border-t border-[var(--color-line)] pt-3 text-xs">
-            <li
-              v-for="n in [...c.niveles].sort((a, b) => a.nivel - b.nivel)"
-              :key="n.nivel"
-              class="flex gap-2"
-            >
-              <span class="shrink-0 cifra font-semibold text-[var(--color-muted)]">
-                Nivel {{ n.nivel }}
-              </span>
-              <span class="text-[var(--color-muted)]">{{ n.descripcion }}</span>
-            </li>
-          </ul>
-        </li>
-      </ul>
+        <p
+          v-if="visibles.length === 0"
+          class="text-sm text-[var(--color-muted)]"
+        >
+          Sin coincidencias para "{{ buscar }}".
+        </p>
+        <ul class="divide-y divide-[var(--color-line)] rounded-xl border border-[var(--color-line)]">
+          <li
+            v-for="c in visibles"
+            :key="c.id"
+          >
+            <details class="group">
+              <summary class="flex cursor-pointer list-none items-start justify-between gap-3 px-4 py-3 hover:bg-[var(--color-parchment)]/50 [&::-webkit-details-marker]:hidden">
+                <div class="min-w-0">
+                  <p class="font-[family-name:var(--font-heading)] text-sm font-semibold">
+                    {{ c.nombre }}
+                  </p>
+                  <p class="mt-0.5 line-clamp-1 text-sm text-[var(--color-muted)] group-open:line-clamp-none">
+                    {{ c.definicion }}
+                  </p>
+                </div>
+                <span class="mt-0.5 shrink-0 text-xs text-[var(--color-muted)]">
+                  <span class="group-open:hidden">{{ c.niveles.length }} niveles</span>
+                  <span class="hidden group-open:inline">Ocultar</span>
+                </span>
+              </summary>
+              <div class="px-4 pb-4">
+                <ul class="space-y-1.5 border-t border-[var(--color-line)] pt-3 text-xs">
+                  <li
+                    v-for="n in [...c.niveles].sort((a, b) => a.nivel - b.nivel)"
+                    :key="n.nivel"
+                    class="flex gap-2"
+                  >
+                    <span class="shrink-0 cifra font-semibold text-[var(--color-muted)]">
+                      Nivel {{ n.nivel }}
+                    </span>
+                    <span class="text-[var(--color-muted)]">{{ n.descripcion }}</span>
+                  </li>
+                </ul>
+                <div class="mt-3 flex gap-2">
+                  <AppButton
+                    variant="secondary"
+                    size="sm"
+                    @click="abrirEditar(c)"
+                  >
+                    Editar
+                  </AppButton>
+                  <AppButton
+                    variant="ghost"
+                    size="sm"
+                    class="text-[var(--color-danger)]"
+                    @click="eliminar(c)"
+                  >
+                    Eliminar
+                  </AppButton>
+                </div>
+              </div>
+            </details>
+          </li>
+        </ul>
+      </template>
     </SectionCard>
 
     <AppModal

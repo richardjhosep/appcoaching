@@ -379,6 +379,15 @@ describe('CoacheesView (empresa)', () => {
     expect(wrapper.text()).not.toContain('Sin sesión agendada')
   })
 
+  it('una persona sin ciclo, avance ni sesión muestra "Proceso por iniciar" en vez de guiones', async () => {
+    vi.mocked(listCoachees).mockResolvedValue([coacheeActivo])
+    vi.mocked(getCiclosDeCoachee).mockResolvedValue([])
+
+    const wrapper = await mountView()
+
+    expect(wrapper.text()).toContain('Proceso por iniciar')
+  })
+
   it('explica qué ve y qué no ve la empresa', async () => {
     vi.mocked(listCoachees).mockResolvedValue([coacheeActivo])
     vi.mocked(getCiclosDeCoachee).mockResolvedValue([cicloAbierto])
