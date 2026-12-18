@@ -347,7 +347,7 @@ function exportarExcel() {
         Horas contratadas vs. consumidas por empresa
       </h2>
       <div class="data-table-wrap">
-        <table class="data-table">
+        <table class="data-table data-table--cards">
           <thead>
             <tr>
               <th scope="col">
@@ -375,10 +375,16 @@ function exportarExcel() {
               v-for="e in resumen.porEmpresa"
               :key="e.empresaId"
             >
-              <td class="py-2">
+              <td
+                data-label="Empresa"
+                class="py-2"
+              >
                 {{ e.nombre }}
               </td>
-              <td class="py-2">
+              <td
+                data-label="Pagada"
+                class="py-2"
+              >
                 <input
                   type="checkbox"
                   class="print:hidden"
@@ -387,7 +393,10 @@ function exportarExcel() {
                 >
                 <span class="hidden print:inline">{{ e.pagada ? 'Sí' : 'No' }}</span>
               </td>
-              <td class="py-2">
+              <td
+                data-label="Contratadas"
+                class="py-2"
+              >
                 <!-- Editable aquí solo si la empresa tiene horas fijas; si no, se calculan solas
                      desde las sesiones de sus coachees (se cambia en Empresas). -->
                 <input
@@ -404,13 +413,22 @@ function exportarExcel() {
                   class="block text-xs text-[var(--color-muted)] print:hidden"
                 >según sesiones</span>
               </td>
-              <td class="py-2">
+              <td
+                data-label="Consumidas"
+                class="py-2"
+              >
                 {{ e.horasConsumidas }}
               </td>
-              <td class="py-2">
+              <td
+                data-label="Ingreso período"
+                class="py-2"
+              >
                 {{ monto(e.ingresoDelPeriodo) }}
               </td>
-              <td class="py-2">
+              <td
+                data-label="Proyectado"
+                class="py-2"
+              >
                 {{ monto(e.ingresoProyectado) }}
               </td>
             </tr>
@@ -443,7 +461,7 @@ function exportarExcel() {
         v-else
         class="data-table-wrap"
       >
-        <table class="data-table">
+        <table class="data-table data-table--cards">
           <thead>
             <tr>
               <th scope="col">
@@ -471,7 +489,10 @@ function exportarExcel() {
               v-for="c in resumen.carteraCoachees"
               :key="c.coacheeId"
             >
-              <td class="py-2">
+              <td
+                data-label="Coachee"
+                class="py-2"
+              >
                 <button
                   type="button"
                   class="transition-colors hover:text-[var(--color-sage)] hover:underline print:pointer-events-none"
@@ -480,7 +501,10 @@ function exportarExcel() {
                   {{ c.nombre }}
                 </button>
               </td>
-              <td class="py-2 text-[var(--color-ink)]/70">
+              <td
+                data-label="Empresa"
+                class="py-2 text-[var(--color-ink)]/70"
+              >
                 {{ c.empresaNombre ?? 'Independiente' }}
                 <StatusBadge
                   v-if="c.empresaPagada === false"
@@ -491,20 +515,35 @@ function exportarExcel() {
                   Pago pendiente
                 </StatusBadge>
               </td>
-              <td class="py-2 cifra text-xs">
+              <td
+                data-label="Sesiones"
+                class="py-2 cifra text-xs"
+              >
                 <span v-if="c.totalSesiones !== null">{{ c.sesionesRealizadas }}/{{ c.totalSesiones }}</span>
                 <span
                   v-else
                   class="font-[family-name:var(--font-body)] text-[var(--color-bronze)]"
                 >Sin ciclo</span>
               </td>
-              <td class="py-2">
+              <td
+                data-label="Horas mes"
+                class="py-2"
+                :class="c.horasDelPeriodo === 0 ? 'max-sm:hidden' : ''"
+              >
                 {{ c.horasDelPeriodo }}
               </td>
-              <td class="py-2">
+              <td
+                data-label="Agendado"
+                class="py-2"
+                :class="c.montoAgendadoDelPeriodo === 0 ? 'max-sm:hidden' : ''"
+              >
                 {{ monto(c.montoAgendadoDelPeriodo) }}
               </td>
-              <td class="py-2">
+              <td
+                data-label="Confirmado"
+                class="py-2"
+                :class="c.ingresoConfirmadoDelPeriodo === 0 ? 'max-sm:hidden' : ''"
+              >
                 {{ monto(c.ingresoConfirmadoDelPeriodo) }}
               </td>
             </tr>

@@ -2820,3 +2820,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Coach (2ª tanda): panorama con 8 coachees + 'Ver todos', agenda (disponibilidad en filas, lista móvil de próximas sesiones), auditoría paginada, intro de Legal plegada, acciones de Prospectos.
 - [x] Panorama del coach: bloque de bienvenida verde (PortadaCoach sobre PortadaShell compartido con el coachee), sin montos; tarjeta de horas duplicada retirada; 'Nueva sesión' abre el modal en la agenda.
 - [x] Coach: menú con Administración plegable, ficha con resumen vivo (próxima sesión/avance/para retomar), Panorama con 'Lo que va bien' y filtros por motivo.
+- [x] Coach: Negocio en móvil como tarjetas (sin scroll lateral, oculta ceros), KPI de agenda 'Por delante esta semana'.

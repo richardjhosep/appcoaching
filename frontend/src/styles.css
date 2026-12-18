@@ -190,6 +190,40 @@ button:not(:disabled),
   .data-table tbody tr:last-child {
     border-bottom: 0;
   }
+  /* Variante "tarjetas" para móvil: cada fila se apila (etiqueta a la izquierda, valor a la
+     derecha) en vez de obligar a desplazar la tabla. Cada <td> lleva data-label. */
+  @media (max-width: 640px) {
+    .data-table--cards thead {
+      display: none;
+    }
+    .data-table--cards tbody tr {
+      display: block;
+      padding: 0.5rem 0.75rem;
+    }
+    .data-table--cards td {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.25rem 0;
+      text-align: right;
+    }
+    .data-table--cards td::before {
+      content: attr(data-label);
+      font-size: 0.75rem;
+      color: var(--color-muted);
+      text-align: left;
+    }
+    .data-table--cards td:first-child {
+      position: static;
+      box-shadow: none;
+      font-weight: 600;
+      justify-content: flex-start;
+    }
+    .data-table--cards td:first-child::before {
+      content: none;
+    }
+  }
 }
 
 /* Foco visible global para botones y enlaces que no definen el suyo. */

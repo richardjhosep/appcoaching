@@ -312,7 +312,7 @@ async function crearNuevaSesion() {
       </div>
       <div class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
         <p class="text-xs text-[var(--color-muted)]">
-          Esta semana
+          Por delante esta semana
         </p>
         <p class="cifra text-2xl font-semibold">
           {{ sesionesEstaSemana.length }}
