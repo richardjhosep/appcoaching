@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import AppShell from '../../components/AppShell.vue'
 import SectionCard from '../../components/SectionCard.vue'
 import EmptyState from '../../components/EmptyState.vue'
 import AppModal from '../../components/AppModal.vue'
 import SkeletonBlock from '../../components/SkeletonBlock.vue'
 import ErrorState from '../../components/ErrorState.vue'
+import Pagination from '../../components/Pagination.vue'
 import AppButton from '../../components/AppButton.vue'
 import FormField from '../../components/FormField.vue'
 import { useCarga } from '../../lib/useCarga'
@@ -22,10 +23,19 @@ import { confirmDialog, notifyError, notifySuccess } from '../../lib/notify'
 
 const competencias = ref<Competencia[]>([])
 const buscar = ref('')
+const PAGE_SIZE = 8
+const page = ref(1)
 const sinTildes = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 const visibles = computed(() => {
   const q = sinTildes(buscar.value.trim())
   return q ? competencias.value.filter((c) => sinTildes(`${c.nombre} ${c.definicion}`).includes(q)) : competencias.value
+})
+const paginadas = computed(() => visibles.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE))
+// Al buscar, o si tras borrar queda una página vacía, se vuelve a una página válida.
+watch(buscar, () => { page.value = 1 })
+watch(() => visibles.value.length, (n) => {
+  const ultima = Math.max(1, Math.ceil(n / PAGE_SIZE))
+  if (page.value > ultima) page.value = ultima
 })
 
 const { loading, error: errorCarga, recargar } = useCarga(async () => {
@@ -183,7 +193,7 @@ async function eliminar(competencia: Competencia) {
         </p>
         <ul class="divide-y divide-[var(--color-line)] rounded-xl border border-[var(--color-line)]">
           <li
-            v-for="c in visibles"
+            v-for="c in paginadas"
             :key="c.id"
           >
             <details class="group">
@@ -235,6 +245,13 @@ async function eliminar(competencia: Competencia) {
             </details>
           </li>
         </ul>
+        <Pagination
+          v-if="visibles.length > PAGE_SIZE"
+          v-model:page="page"
+          class="mt-3"
+          :total-items="visibles.length"
+          :page-size="PAGE_SIZE"
+        />
       </template>
     </SectionCard>
 

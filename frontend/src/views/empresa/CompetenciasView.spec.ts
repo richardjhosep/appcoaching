@@ -90,6 +90,21 @@ describe('CompetenciasView (empresa)', () => {
     expect(wrapper.text()).not.toContain('Liderazgo')
   })
 
+  it('pagina de a 8: la página 1 no muestra las últimas y "Siguiente" las trae', async () => {
+    const muchas = Array.from({ length: 10 }, (_, i) => ({
+      ...seguridadIntegral, id: `p${i}`, nombre: `Competencia ${String(i + 1).padStart(2, '0')}`, definicion: 'x',
+    }))
+    vi.mocked(listMisCompetenciasEmpresa).mockResolvedValue(muchas as never)
+    wrapper = mount(CompetenciasView)
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Competencia 08')
+    expect(wrapper.text()).not.toContain('Competencia 09')
+    await wrapper.findAll('button').find((b) => b.text().includes('Siguiente'))!.trigger('click')
+    expect(wrapper.text()).toContain('Competencia 09')
+    expect(wrapper.text()).not.toContain('Competencia 01')
+  })
+
   it('shows an empty state when there are none yet', async () => {
     vi.mocked(listMisCompetenciasEmpresa).mockResolvedValue([])
 
