@@ -2835,3 +2835,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Ficha del coachee, pestaña Sesiones: calendario a todo el ancho (se cortaba el domingo), recomendación y logros junto al camino de crecimiento (se acabó la columna vacía).
 - [x] Calendario de la ficha (Sesiones) plegable: se puede retraer/extender (WeekCalendar plegable/inicialPlegado).
 - [x] Flujo de etapas del ciclo (CicloStepper): ancho completo con barra de avance, 'Siguiente paso' según etapa (voz coach/coachee), etapas navegables en la ficha, sin scroll lateral en móvil; spec nuevo.
+- [x] Ficha, Sesiones: 'Sesiones pasadas' plegable (se abre sola al llegar desde el calendario o una notificación; 'Registrar sesión ya realizada' siempre visible).

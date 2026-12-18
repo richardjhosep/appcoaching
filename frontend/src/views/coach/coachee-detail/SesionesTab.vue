@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch, type ComponentPublicInstance } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch, type ComponentPublicInstance } from 'vue'
 import ProgresoCamino from '../../../components/ProgresoCamino.vue'
 import WeekCalendar from '../../../components/WeekCalendar.vue'
+import NavIcon from '../../../components/NavIcon.vue'
 import AppModal from '../../../components/AppModal.vue'
 import ReagendarSesionModal from '../../../components/ReagendarSesionModal.vue'
 import MovimientosSesionPanel from '../../../components/MovimientosSesionPanel.vue'
@@ -209,7 +210,12 @@ function setSesionRef(id: string, el: Element | ComponentPublicInstance | null) 
   sesionRefs.value[id] = el as HTMLElement | null
 }
 
-function onSelectSesion(id: string) {
+// Las sesiones pasadas se pueden retraer; si llegan desde el calendario o una notificación, se abren.
+const pasadasAbiertas = ref(true)
+
+async function onSelectSesion(id: string) {
+  pasadasAbiertas.value = true
+  await nextTick()
   sesionRefs.value[id]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   highlightedId.value = id
   setTimeout(() => {
@@ -349,11 +355,23 @@ async function onSesionEliminada() {
       />
 
 
-      <div class="space-y-3 rounded-2xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
+      <div class="rounded-2xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-sm font-medium">
+          <button
+            type="button"
+            class="flex items-center gap-1.5 text-sm font-medium"
+            :aria-expanded="pasadasAbiertas"
+            @click="pasadasAbiertas = !pasadasAbiertas"
+          >
+            <NavIcon
+              :name="pasadasAbiertas ? 'flecha-abajo' : 'flecha-derecha'"
+              :size="14"
+            />
             Sesiones pasadas — registro de la sesión
-          </h2>
+            <span class="text-xs font-normal text-[var(--color-muted)]">
+              · {{ sesionesPasadas.length }} {{ sesionesPasadas.length === 1 ? 'sesión' : 'sesiones' }} · {{ pasadasAbiertas ? 'Ocultar' : 'Mostrar' }}
+            </span>
+          </button>
           <button
             type="button"
             class="rounded-lg border border-[var(--color-line)] px-3 py-1.5 text-xs hover:bg-[var(--color-parchment)]/50"
@@ -362,140 +380,145 @@ async function onSesionEliminada() {
             + Registrar sesión ya realizada
           </button>
         </div>
-        <p class="text-xs text-[var(--color-muted)]">
-          Todo lo de abajo es visible para el coachee, salvo las notas privadas.
-        </p>
-        <p
-          v-if="error"
-          class="text-sm text-[var(--color-danger)]"
+        <div
+          v-show="pasadasAbiertas"
+          class="mt-3 space-y-3"
         >
-          {{ error }}
-        </p>
-        <p
-          v-if="sesionesPasadas.length === 0"
-          class="text-sm text-[var(--color-muted)]"
-        >
-          Todavía no hay sesiones pasadas.
-        </p>
-        <ul
-          v-else
-          class="divide-y divide-[var(--color-line)] text-sm"
-        >
-          <li
-            v-for="(s, i) in sesionesPasadas"
-            :key="s.id"
-            :ref="(el) => setSesionRef(s.id, el)"
-            class="-mx-1 px-1 py-4 transition-shadow first:pt-0 last:pb-0"
-            :class="highlightedId === s.id ? 'rounded-xl ring-2 ring-[var(--color-sage)]' : ''"
+          <p class="text-xs text-[var(--color-muted)]">
+            Todo lo de abajo es visible para el coachee, salvo las notas privadas.
+          </p>
+          <p
+            v-if="error"
+            class="text-sm text-[var(--color-danger)]"
           >
-            <div class="mb-2 flex items-center justify-between gap-3">
-              <span class="cifra text-[var(--color-muted)]">
-                {{ new Date(s.fechaHora).toLocaleDateString('es-CL') }}
-              </span>
-              <select
-                :value="s.asistio === null || s.asistio === undefined ? '' : String(s.asistio)"
-                :disabled="guardandoAsistencia === s.id"
-                class="rounded border border-[var(--color-line)] px-2 py-1 text-xs focus:border-[var(--color-sage)] focus:outline-none focus:ring-2 focus:ring-[var(--color-sage)]/30"
-                @change="cambiarAsistencia(s, ($event.target as HTMLSelectElement).value)"
-              >
-                <option value="">
-                  Sin registrar
-                </option>
-                <option value="true">
-                  Asistió
-                </option>
-                <option value="false">
-                  No asistió
-                </option>
-              </select>
-            </div>
-            <!-- Registro plegado: solo la sesión más reciente (o la que viene de una notificación) va abierta. -->
-            <details
-              class="group"
-              :open="i === 0 || highlightedId === s.id"
+            {{ error }}
+          </p>
+          <p
+            v-if="sesionesPasadas.length === 0"
+            class="text-sm text-[var(--color-muted)]"
+          >
+            Todavía no hay sesiones pasadas.
+          </p>
+          <ul
+            v-else
+            class="divide-y divide-[var(--color-line)] text-sm"
+          >
+            <li
+              v-for="(s, i) in sesionesPasadas"
+              :key="s.id"
+              :ref="(el) => setSesionRef(s.id, el)"
+              class="-mx-1 px-1 py-4 transition-shadow first:pt-0 last:pb-0"
+              :class="highlightedId === s.id ? 'rounded-xl ring-2 ring-[var(--color-sage)]' : ''"
             >
-              <summary class="mb-2 w-fit cursor-pointer list-none text-xs font-medium text-[var(--color-saltup-ink)] hover:underline [&::-webkit-details-marker]:hidden">
-                <span class="group-open:hidden">Ver el registro de esta sesión</span>
-                <span class="hidden group-open:inline">Ocultar el registro</span>
-              </summary>
-              <p class="mb-2">
-                <a
-                  v-if="s.linkVideollamada"
-                  :href="s.linkVideollamada"
-                  target="_blank"
-                  rel="noopener"
-                  class="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-saltup)]/10 px-3 py-1 text-xs text-[var(--color-saltup-ink)] hover:bg-[var(--color-saltup)]/20"
+              <div class="mb-2 flex items-center justify-between gap-3">
+                <span class="cifra text-[var(--color-muted)]">
+                  {{ new Date(s.fechaHora).toLocaleDateString('es-CL') }}
+                </span>
+                <select
+                  :value="s.asistio === null || s.asistio === undefined ? '' : String(s.asistio)"
+                  :disabled="guardandoAsistencia === s.id"
+                  class="rounded border border-[var(--color-line)] px-2 py-1 text-xs focus:border-[var(--color-sage)] focus:outline-none focus:ring-2 focus:ring-[var(--color-sage)]/30"
+                  @change="cambiarAsistencia(s, ($event.target as HTMLSelectElement).value)"
                 >
-                  <svg
-                    width="11"
-                    height="11"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                  ><path d="M8 5v14l11-7z" /></svg>
-                  Ver grabación de la sesión
-                </a>
-                <span
-                  v-else
-                  class="inline-flex items-center rounded-full border border-[var(--color-danger)]/10 bg-[var(--color-danger)]/5 px-2.5 py-1 text-xs font-medium text-[var(--color-danger)]"
-                >Esta sesión no fue grabada.</span>
-              </p>
-              <div class="mb-2 grid gap-2 sm:grid-cols-2">
-                <label class="block text-xs">
-                  Resumen compartido
-                  <textarea
-                    v-model="registroEdit[s.id]!.resumenCompartido"
-                    rows="2"
-                    placeholder="Lo que el coachee puede ver de esta sesión…"
-                    class="mt-1 block w-full rounded-xl border border-[var(--color-line)] p-3 text-xs focus:border-[var(--color-saltup)] focus:outline-none focus:ring-2 focus:ring-[var(--color-saltup)]/30"
-                  />
-                </label>
-                <label class="block text-xs">
-                  Tema tratado
-                  <textarea
-                    v-model="registroEdit[s.id]!.temaTratado"
-                    rows="2"
-                    placeholder="Tema principal de la sesión…"
-                    class="mt-1 block w-full rounded-xl border border-[var(--color-line)] p-3 text-xs focus:border-[var(--color-saltup)] focus:outline-none focus:ring-2 focus:ring-[var(--color-saltup)]/30"
-                  />
-                </label>
-                <label class="block text-xs">
-                  Ejercicios/assessments aplicados
-                  <textarea
-                    v-model="registroEdit[s.id]!.ejerciciosAplicados"
-                    rows="2"
-                    placeholder="Ejercicios o assessments usados en la sesión…"
-                    class="mt-1 block w-full rounded-xl border border-[var(--color-line)] p-3 text-xs focus:border-[var(--color-saltup)] focus:outline-none focus:ring-2 focus:ring-[var(--color-saltup)]/30"
-                  />
-                </label>
-                <label class="block text-xs">
-                  Acuerdos
-                  <textarea
-                    v-model="registroEdit[s.id]!.acuerdos"
-                    rows="2"
-                    placeholder="Acuerdos alcanzados en la sesión…"
-                    class="mt-1 block w-full rounded-xl border border-[var(--color-line)] p-3 text-xs focus:border-[var(--color-saltup)] focus:outline-none focus:ring-2 focus:ring-[var(--color-saltup)]/30"
-                  />
-                </label>
-                <label class="block text-xs sm:col-span-2">
-                  Notas privadas <span class="text-[var(--color-muted)]">(nunca visibles para el coachee ni la empresa)</span>
-                  <textarea
-                    v-model="registroEdit[s.id]!.notasPrivadas"
-                    rows="2"
-                    placeholder="Notas privadas de esta sesión…"
-                    class="mt-1 block w-full rounded-xl border border-[var(--color-line)] p-3 text-xs focus:border-[var(--color-saltup)] focus:outline-none focus:ring-2 focus:ring-[var(--color-saltup)]/30"
-                  />
-                </label>
+                  <option value="">
+                    Sin registrar
+                  </option>
+                  <option value="true">
+                    Asistió
+                  </option>
+                  <option value="false">
+                    No asistió
+                  </option>
+                </select>
               </div>
-              <button
-                class="rounded-lg border border-[var(--color-line)] px-3 py-1.5 text-xs hover:bg-[var(--color-parchment)]/50 disabled:opacity-60"
-                :disabled="guardandoNotas === s.id"
-                @click="guardarRegistro(s)"
+              <!-- Registro plegado: solo la sesión más reciente (o la que viene de una notificación) va abierta. -->
+              <details
+                class="group"
+                :open="i === 0 || highlightedId === s.id"
               >
-                Guardar registro
-              </button>
-            </details>
-          </li>
-        </ul>
+                <summary class="mb-2 w-fit cursor-pointer list-none text-xs font-medium text-[var(--color-saltup-ink)] hover:underline [&::-webkit-details-marker]:hidden">
+                  <span class="group-open:hidden">Ver el registro de esta sesión</span>
+                  <span class="hidden group-open:inline">Ocultar el registro</span>
+                </summary>
+                <p class="mb-2">
+                  <a
+                    v-if="s.linkVideollamada"
+                    :href="s.linkVideollamada"
+                    target="_blank"
+                    rel="noopener"
+                    class="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-saltup)]/10 px-3 py-1 text-xs text-[var(--color-saltup-ink)] hover:bg-[var(--color-saltup)]/20"
+                  >
+                    <svg
+                      width="11"
+                      height="11"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                    ><path d="M8 5v14l11-7z" /></svg>
+                    Ver grabación de la sesión
+                  </a>
+                  <span
+                    v-else
+                    class="inline-flex items-center rounded-full border border-[var(--color-danger)]/10 bg-[var(--color-danger)]/5 px-2.5 py-1 text-xs font-medium text-[var(--color-danger)]"
+                  >Esta sesión no fue grabada.</span>
+                </p>
+                <div class="mb-2 grid gap-2 sm:grid-cols-2">
+                  <label class="block text-xs">
+                    Resumen compartido
+                    <textarea
+                      v-model="registroEdit[s.id]!.resumenCompartido"
+                      rows="2"
+                      placeholder="Lo que el coachee puede ver de esta sesión…"
+                      class="mt-1 block w-full rounded-xl border border-[var(--color-line)] p-3 text-xs focus:border-[var(--color-saltup)] focus:outline-none focus:ring-2 focus:ring-[var(--color-saltup)]/30"
+                    />
+                  </label>
+                  <label class="block text-xs">
+                    Tema tratado
+                    <textarea
+                      v-model="registroEdit[s.id]!.temaTratado"
+                      rows="2"
+                      placeholder="Tema principal de la sesión…"
+                      class="mt-1 block w-full rounded-xl border border-[var(--color-line)] p-3 text-xs focus:border-[var(--color-saltup)] focus:outline-none focus:ring-2 focus:ring-[var(--color-saltup)]/30"
+                    />
+                  </label>
+                  <label class="block text-xs">
+                    Ejercicios/assessments aplicados
+                    <textarea
+                      v-model="registroEdit[s.id]!.ejerciciosAplicados"
+                      rows="2"
+                      placeholder="Ejercicios o assessments usados en la sesión…"
+                      class="mt-1 block w-full rounded-xl border border-[var(--color-line)] p-3 text-xs focus:border-[var(--color-saltup)] focus:outline-none focus:ring-2 focus:ring-[var(--color-saltup)]/30"
+                    />
+                  </label>
+                  <label class="block text-xs">
+                    Acuerdos
+                    <textarea
+                      v-model="registroEdit[s.id]!.acuerdos"
+                      rows="2"
+                      placeholder="Acuerdos alcanzados en la sesión…"
+                      class="mt-1 block w-full rounded-xl border border-[var(--color-line)] p-3 text-xs focus:border-[var(--color-saltup)] focus:outline-none focus:ring-2 focus:ring-[var(--color-saltup)]/30"
+                    />
+                  </label>
+                  <label class="block text-xs sm:col-span-2">
+                    Notas privadas <span class="text-[var(--color-muted)]">(nunca visibles para el coachee ni la empresa)</span>
+                    <textarea
+                      v-model="registroEdit[s.id]!.notasPrivadas"
+                      rows="2"
+                      placeholder="Notas privadas de esta sesión…"
+                      class="mt-1 block w-full rounded-xl border border-[var(--color-line)] p-3 text-xs focus:border-[var(--color-saltup)] focus:outline-none focus:ring-2 focus:ring-[var(--color-saltup)]/30"
+                    />
+                  </label>
+                </div>
+                <button
+                  class="rounded-lg border border-[var(--color-line)] px-3 py-1.5 text-xs hover:bg-[var(--color-parchment)]/50 disabled:opacity-60"
+                  :disabled="guardandoNotas === s.id"
+                  @click="guardarRegistro(s)"
+                >
+                  Guardar registro
+                </button>
+              </details>
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
 

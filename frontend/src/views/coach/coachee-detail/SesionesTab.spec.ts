@@ -81,6 +81,25 @@ describe('SesionesTab — camino de crecimiento', () => {
 
     expect(wrapper.text()).toContain('se completan cuando el coachee publica un post-sesión')
   })
+
+  it('las sesiones pasadas se pueden retraer y extender, y el botón de registrar sigue visible', async () => {
+    vi.mocked(getLineaProgresoDeCoachee).mockResolvedValue([])
+    const wrapper = mount(SesionesTab, { props: { coacheeId: 'coachee-1' } })
+    await flushPromises()
+
+    const toggle = wrapper.findAll('button').find((b) => b.text().includes('Sesiones pasadas'))!
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+    const cuerpo = () => wrapper.find('[style*="display: none"]')
+    expect(cuerpo().exists()).toBe(false)
+
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('false')
+    expect(cuerpo().exists()).toBe(true)
+    expect(wrapper.text()).toContain('+ Registrar sesión ya realizada')
+
+    await toggle.trigger('click')
+    expect(toggle.attributes('aria-expanded')).toBe('true')
+  })
 })
 
 describe('SesionesTab — solicitudes de reagendamiento', () => {
