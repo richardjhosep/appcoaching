@@ -198,16 +198,6 @@ function formatFecha(fecha: string): string {
 
 <template>
   <AppShell>
-    <div class="mb-3 flex flex-wrap items-center justify-end gap-3">
-      <CoachSaludo />
-      <RouterLink
-        to="/coachee/resumen"
-        class="rounded-full border border-[var(--color-line)] px-3 py-1.5 text-xs hover:bg-[var(--color-parchment)]/60"
-      >
-        Imprimir resumen
-      </RouterLink>
-    </div>
-
     <BienvenidaCoachee
       v-if="mostrarBienvenida"
       :nombre="coachee?.nombre?.trim().split(/\s+/)[0]"
@@ -232,7 +222,19 @@ function formatFecha(fecha: string): string {
         :flashcards-para-hoy="resumen!.flashcards.paraHoy"
         :sesiones-realizadas="sesionesRealizadas"
         @ver="alVerDesdePortada"
-      />
+      >
+        <template #coach>
+          <CoachSaludo oscuro />
+        </template>
+        <template #extra>
+          <RouterLink
+            to="/coachee/resumen"
+            class="inline-flex rounded-full border border-white/30 px-3 py-1.5 text-xs text-white/90 transition hover:bg-white/10"
+          >
+            Imprimir resumen
+          </RouterLink>
+        </template>
+      </PortadaHero>
 
       <div class="mb-4 grid items-start gap-4 lg:grid-cols-2">
         <MisCompromisosCard

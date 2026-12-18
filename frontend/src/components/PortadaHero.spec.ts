@@ -21,4 +21,15 @@ describe('PortadaHero', () => {
     expect(w.text()).toContain('Tu próxima sesión es')
     expect(w.find('a[href="https://meet.example.com/x"]').text()).toContain('Ir a la videollamada')
   })
+  it('aloja los slots de coach e imprimir dentro del bloque, y no los dibuja si no se pasan', () => {
+    const sin = mount(PortadaHero, { props: base })
+    expect(sin.text()).not.toContain('Tu coach')
+
+    const con = mount(PortadaHero, {
+      props: base,
+      slots: { coach: '<span>Tu coach Fernando</span>', extra: '<a>Imprimir resumen</a>' },
+    })
+    expect(con.find('section').text()).toContain('Tu coach Fernando')
+    expect(con.find('section').text()).toContain('Imprimir resumen')
+  })
 })

@@ -6,6 +6,8 @@ import { iniciales } from '../lib/avatar'
 
 // Cara de "tu coach" junto al saludo del coachee. Es decorativo: si el perfil o la foto no
 // cargan, simplemente no se muestra (no cuenta como fallo de la pantalla).
+withDefaults(defineProps<{ oscuro?: boolean }>(), { oscuro: false })
+
 const perfil = ref<PerfilCoach | null>(null)
 const fotoUrl = ref<string | null>(null)
 
@@ -23,7 +25,10 @@ onMounted(async () => {
   <RouterLink
     v-if="perfil?.nombre"
     to="/coachee/mi-coach"
-    class="flex items-center gap-3 rounded-full border border-[var(--color-line)] bg-white py-1.5 pl-1.5 pr-4 hover:bg-[var(--color-parchment)]/60"
+    class="flex w-fit items-center gap-3 rounded-full border py-1.5 pl-1.5 pr-4"
+    :class="oscuro
+      ? 'border-white/30 bg-white/10 hover:bg-white/20'
+      : 'border-[var(--color-line)] bg-white hover:bg-[var(--color-parchment)]/60'"
   >
     <img
       v-if="fotoUrl"
@@ -37,8 +42,11 @@ onMounted(async () => {
       aria-hidden="true"
     >{{ iniciales(perfil.nombre) }}</span>
     <span class="min-w-0 text-xs leading-tight">
-      <span class="block text-[var(--color-muted)]">Tu coach</span>
-      <span class="block truncate text-sm font-medium text-[var(--color-ink)]">{{ perfil.nombre }}</span>
+      <span :class="oscuro ? 'block text-white/70' : 'block text-[var(--color-muted)]'">Tu coach</span>
+      <span
+        class="block truncate text-sm font-medium"
+        :class="oscuro ? 'text-white' : 'text-[var(--color-ink)]'"
+      >{{ perfil.nombre }}</span>
     </span>
   </RouterLink>
 </template>

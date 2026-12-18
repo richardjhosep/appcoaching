@@ -47,7 +47,7 @@ const fechaLarga = computed(() =>
     </svg>
 
     <div class="relative">
-      <h1 class="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">
+      <h1 class="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl lg:pr-64">
         {{ saludo }}
       </h1>
 
@@ -105,32 +105,48 @@ const fechaLarga = computed(() =>
         </button>
       </div>
 
-      <ul class="mt-6 grid grid-cols-3 gap-3 border-t border-white/15 pt-4 text-center sm:max-w-md">
-        <li>
-          <button
-            type="button"
-            class="w-full rounded-lg py-1 transition hover:bg-white/10"
-            @click="emit('ver', 'tareas')"
-          >
-            <span class="block text-xs text-white/65">Tareas pendientes</span>
-            <span class="cifra block text-2xl font-semibold">{{ tareasPendientes }}</span>
-          </button>
-        </li>
-        <li>
-          <button
-            type="button"
-            class="w-full rounded-lg py-1 transition hover:bg-white/10"
-            @click="emit('ver', 'flashcards')"
-          >
-            <span class="block text-xs text-white/65">Flashcards de hoy</span>
-            <span class="cifra block text-2xl font-semibold">{{ flashcardsParaHoy }}</span>
-          </button>
-        </li>
-        <li class="py-1">
-          <span class="block text-xs text-white/65">Sesiones hechas</span>
-          <span class="cifra block text-2xl font-semibold">{{ sesionesRealizadas }}</span>
-        </li>
-      </ul>
+      <!-- Tu coach: esquina superior derecha en pantallas anchas; en móvil baja a continuación de los botones. -->
+      <div
+        v-if="$slots.coach"
+        class="mt-4 lg:absolute lg:right-0 lg:top-0 lg:mt-0"
+      >
+        <slot name="coach" />
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-t border-white/15 pt-4">
+        <ul class="grid w-full grid-cols-3 gap-3 text-center sm:max-w-md">
+          <li>
+            <button
+              type="button"
+              class="w-full rounded-lg py-1 transition hover:bg-white/10"
+              @click="emit('ver', 'tareas')"
+            >
+              <span class="block text-xs text-white/65">Tareas pendientes</span>
+              <span class="cifra block text-2xl font-semibold">{{ tareasPendientes }}</span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="w-full rounded-lg py-1 transition hover:bg-white/10"
+              @click="emit('ver', 'flashcards')"
+            >
+              <span class="block text-xs text-white/65">Flashcards de hoy</span>
+              <span class="cifra block text-2xl font-semibold">{{ flashcardsParaHoy }}</span>
+            </button>
+          </li>
+          <li class="py-1">
+            <span class="block text-xs text-white/65">Sesiones hechas</span>
+            <span class="cifra block text-2xl font-semibold">{{ sesionesRealizadas }}</span>
+          </li>
+        </ul>
+        <div
+          v-if="$slots.extra"
+          class="shrink-0"
+        >
+          <slot name="extra" />
+        </div>
+      </div>
     </div>
   </section>
 </template>
