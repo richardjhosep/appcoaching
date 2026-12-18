@@ -190,6 +190,12 @@ function exportarExcel() {
           </span>
           vs. {{ monto(comparativo.ingresoMesAnterior) }} del mes anterior
         </p>
+        <p
+          v-else-if="comparativo"
+          class="mt-1 text-xs text-[var(--color-muted)]"
+        >
+          Sin ingresos cobrados el mes anterior, no hay con qué comparar.
+        </p>
       </div>
       <div class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
         <p class="text-xs text-[var(--color-muted)]">

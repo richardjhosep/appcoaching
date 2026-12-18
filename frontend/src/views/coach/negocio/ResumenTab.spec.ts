@@ -105,6 +105,16 @@ describe('ResumenTab', () => {
     expect(sinComparativo.text()).toContain('$120.000')
   })
 
+  it('avisa que no hay con qué comparar cuando el mes anterior no tuvo ingresos', async () => {
+    vi.mocked(getComparativo).mockResolvedValueOnce({
+      ingresoMesActual: 150000, ingresoMesAnterior: 0, variacionIngresoPct: null,
+      coachingsIniciadosMesActual: 2, coachingsIniciadosMesAnterior: 0, horasComprometidasSemana: 0, horasDisponiblesSemana: 0,
+    })
+    const wrapper = mount(ResumenTab)
+    await flushPromises()
+    expect(wrapper.text()).toContain('Sin ingresos cobrados el mes anterior')
+  })
+
   it('converts KPI amounts to UF when toggled, keeping the underlying totals in CLP', async () => {
     const wrapper = mount(ResumenTab)
     await flushPromises()
