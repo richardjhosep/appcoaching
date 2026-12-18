@@ -9,6 +9,7 @@ vi.mock('../../../api/negocio', async () => {
   return {
     ...actual,
     getResumenNegocio: vi.fn(),
+    getComparativo: vi.fn(),
     getAlertas: vi.fn(),
     getAvancePorArea: vi.fn(),
   }
@@ -28,7 +29,7 @@ vi.mock('xlsx', () => ({
   writeFile: (...args: unknown[]) => writeFile(...args),
 }))
 
-import { getResumenNegocio, getAlertas, getAvancePorArea } from '../../../api/negocio'
+import { getResumenNegocio, getAlertas, getAvancePorArea, getComparativo } from '../../../api/negocio'
 import { getUfHoy } from '../../../api/indicadores'
 
 const resumen: ResumenNegocio = {
@@ -74,6 +75,10 @@ describe('ResumenTab', () => {
     setActivePinia(createPinia())
     vi.mocked(getResumenNegocio).mockResolvedValue(resumen)
     vi.mocked(getAlertas).mockResolvedValue(alertas)
+    vi.mocked(getComparativo).mockResolvedValue({
+      ingresoMesActual: 150000, ingresoMesAnterior: 100000, variacionIngresoPct: 50,
+      coachingsIniciadosMesActual: 2, coachingsIniciadosMesAnterior: 1, horasComprometidasSemana: 0, horasDisponiblesSemana: 0,
+    })
     vi.mocked(getAvancePorArea).mockResolvedValue(avancePorArea)
     vi.mocked(getUfHoy).mockResolvedValue({ valorUf: 40000, fecha: '2026-09-12', fuente: 'cmf', desactualizado: false })
   })
@@ -85,6 +90,19 @@ describe('ResumenTab', () => {
     expect(wrapper.text()).toContain('4') // horas realizadas
     expect(wrapper.text()).toContain('$120.000')
     expect(wrapper.text()).toContain('4.5')
+  })
+
+  it('muestra la tendencia del ingreso contra el mes anterior, y nada si no hay comparativo', async () => {
+    const wrapper = mount(ResumenTab)
+    await flushPromises()
+    expect(wrapper.text()).toContain('↑ 50%')
+    expect(wrapper.text()).toContain('$100.000 del mes anterior')
+
+    vi.mocked(getComparativo).mockRejectedValueOnce(new Error('boom'))
+    const sinComparativo = mount(ResumenTab)
+    await flushPromises()
+    expect(sinComparativo.text()).not.toContain('del mes anterior')
+    expect(sinComparativo.text()).toContain('$120.000')
   })
 
   it('converts KPI amounts to UF when toggled, keeping the underlying totals in CLP', async () => {

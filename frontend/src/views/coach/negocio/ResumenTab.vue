@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import * as XLSX from 'xlsx'
-import { getResumenNegocio, getAlertas, getAvancePorArea, type ResumenNegocio, type Alertas, type AvancePorArea } from '../../../api/negocio'
+import { getResumenNegocio, getAlertas, getAvancePorArea, getComparativo, type ResumenNegocio, type Alertas, type AvancePorArea, type ComparativoYCapacidad } from '../../../api/negocio'
 import { updateEmpresa } from '../../../api/empresas'
 import { getUfHoy } from '../../../api/indicadores'
 import { ApiError } from '../../../api/client'
@@ -19,6 +19,8 @@ const resumen = ref<ResumenNegocio | null>(null)
 const alertas = ref<Alertas | null>(null)
 const avancePorArea = ref<AvancePorArea[]>([])
 const error = ref<string | null>(null)
+// Mes anterior: un extra para dar contexto a los números; si falla, simplemente no se muestra.
+const comparativo = ref<ComparativoYCapacidad | null>(null)
 
 // Todo lo que se muestra acá vive en CLP (el backend ya convirtió cualquier tarifa en
 // UF antes de sumar nada) — este selector es puramente de visualización.
@@ -35,7 +37,13 @@ const maxAvance = computed(() => Math.max(100, ...avancePorArea.value.map((a) =>
 
 async function load() {
   loading.value = true
-  const [r, a, avp] = await Promise.all([getResumenNegocio(), getAlertas(), getAvancePorArea()])
+  const [r, a, avp, cmp] = await Promise.all([
+    getResumenNegocio(),
+    getAlertas(),
+    getAvancePorArea(),
+    getComparativo().catch(() => null),
+  ])
+  comparativo.value = cmp
   resumen.value = r
   alertas.value = a
   avancePorArea.value = avp
@@ -169,6 +177,18 @@ function exportarExcel() {
         </p>
         <p class="cifra text-2xl text-[var(--color-sage)]">
           {{ monto(resumen.ingresoDelPeriodoTotal) }}
+        </p>
+        <p
+          v-if="comparativo && comparativo.ingresoMesAnterior > 0"
+          class="mt-1 text-xs text-[var(--color-muted)]"
+        >
+          <span
+            v-if="comparativo.variacionIngresoPct !== null"
+            :class="comparativo.variacionIngresoPct >= 0 ? 'text-[var(--color-sage)]' : 'text-[var(--color-bronze)]'"
+          >
+            {{ comparativo.variacionIngresoPct >= 0 ? '↑' : '↓' }} {{ Math.abs(comparativo.variacionIngresoPct) }}%
+          </span>
+          vs. {{ monto(comparativo.ingresoMesAnterior) }} del mes anterior
         </p>
       </div>
       <div class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
