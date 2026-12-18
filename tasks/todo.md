@@ -2829,3 +2829,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Móvil: Configuración con grupos plegados y tarjetas (5074→1270 px), tablas del coach (Usuarios, Prospectos, Coachees, Empresas) como tarjetas sin scroll lateral, empresa: filtros de Coachees, vacíos compactos, Tendencia y Finanzas más cortas.
 - [x] Móvil: Informe/Finanzas empresa (ROI vacío en una línea, resumen financiero compacto) y pestañas del Panorama del coach en varias filas.
 - [x] Negocio: la comparación contra el mes anterior ahora avisa cuando el mes anterior no tuvo ingresos (antes se ocultaba).
+- [x] Negocio/Resumen rediseñado: bloque verde con ingreso y cifras, alertas con tope de 5, avance por área top 5, por empresa y cartera en acordeón (cartera con búsqueda y paginación de 10), imprimir abre todo. Escritorio 1171 px, móvil 1672 px.

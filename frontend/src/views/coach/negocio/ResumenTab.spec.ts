@@ -202,6 +202,43 @@ describe('ResumenTab', () => {
     expect(writeFile).toHaveBeenCalledTimes(1)
   })
 
+  it('limita las alertas a 5 por columna y deja ver el resto', async () => {
+    vi.mocked(getAlertas).mockResolvedValueOnce({
+      ciclosPorVencer: [],
+      coacheesSinLogros: Array.from({ length: 8 }, (_, i) => ({ coacheeId: `x${i}`, nombre: `Persona ${i}` })),
+      coacheesSinProximaSesion: [],
+    })
+    const wrapper = mount(ResumenTab)
+    await flushPromises()
+    expect(wrapper.text()).toContain('Persona 4')
+    expect(wrapper.text()).not.toContain('Persona 5')
+    const ver = wrapper.findAll('button').find((b) => b.text() === 'Ver las 3 restantes')!
+    await ver.trigger('click')
+    expect(wrapper.text()).toContain('Persona 7')
+  })
+
+  it('muestra "Todo al día" cuando no hay alertas', async () => {
+    vi.mocked(getAlertas).mockResolvedValueOnce({ ciclosPorVencer: [], coacheesSinLogros: [], coacheesSinProximaSesion: [] })
+    const wrapper = mount(ResumenTab)
+    await flushPromises()
+    expect(wrapper.text()).toContain('Todo al día')
+  })
+
+  it('pagina y busca en la cartera cuando hay más de 10 coachees', async () => {
+    const muchos = Array.from({ length: 23 }, (_, i) => ({
+      coacheeId: `m${i}`, nombre: `Cartera ${String(i).padStart(2, '0')}`, empresaNombre: null, empresaPagada: null,
+      totalSesiones: 6, sesionesRealizadas: 1, horasDelPeriodo: 1, montoAgendadoDelPeriodo: 1000, ingresoConfirmadoDelPeriodo: 1000,
+    }))
+    vi.mocked(getResumenNegocio).mockResolvedValueOnce({ ...resumen, carteraCoachees: muchos })
+    const wrapper = mount(ResumenTab)
+    await flushPromises()
+    expect(wrapper.text()).toContain('Cartera 09')
+    expect(wrapper.text()).not.toContain('Cartera 10')
+    await wrapper.find('input[type="search"]').setValue('Cartera 21')
+    expect(wrapper.text()).toContain('Cartera 21')
+    expect(wrapper.text()).not.toContain('Cartera 09')
+  })
+
   it('renders the avance por área bar chart', async () => {
     const wrapper = mount(ResumenTab)
     await flushPromises()
