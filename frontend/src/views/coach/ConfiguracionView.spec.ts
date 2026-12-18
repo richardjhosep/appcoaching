@@ -61,7 +61,7 @@ describe('ConfiguracionView', () => {
     const wrapper = mount(ConfiguracionView)
     await flushPromises()
 
-    expect(wrapper.text()).toContain('RETROALIMENTACION_BLOQUES')
+    expect(wrapper.text()).toContain('Retroalimentacion bloques')
     expect(wrapper.text()).toContain('Evaluación del Proceso')
     expect(wrapper.text()).toContain('El objetivo fue definido con claridad.')
     expect(wrapper.text()).toContain('2 parámetro(s)')

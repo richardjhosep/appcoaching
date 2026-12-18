@@ -474,8 +474,10 @@ async function alternarPublica() {
             v-if="!carpetaActual"
             class="flex flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-[var(--color-line)] py-16 text-center text-sm text-[var(--color-muted)]"
           >
-            <p>Selecciona una carpeta para ver su contenido,</p>
-            <p>o crea la primera desde el panel de la izquierda.</p>
+            <p>Selecciona una carpeta para ver su contenido{{ carpetas.length === 0 ? ',' : '.' }}</p>
+            <p v-if="carpetas.length === 0">
+              o crea la primera desde el panel de la izquierda.
+            </p>
           </div>
 
           <template v-else>

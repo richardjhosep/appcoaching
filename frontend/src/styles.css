@@ -177,12 +177,12 @@ button:not(:disabled),
     color: var(--color-muted);
   }
   .data-table th {
-    padding: 0.75rem 1rem;
+    padding: 0.75rem 0.625rem;
     font-weight: 500;
     white-space: nowrap;
   }
   .data-table td {
-    padding: 0.75rem 1rem;
+    padding: 0.75rem 0.625rem;
   }
   .data-table tbody tr {
     border-bottom: 1px solid var(--color-line);

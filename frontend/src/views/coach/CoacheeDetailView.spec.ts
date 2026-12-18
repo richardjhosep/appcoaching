@@ -89,6 +89,19 @@ describe('CoacheeDetailView', () => {
     vi.mocked(getPlanByCoachee).mockResolvedValue(planBase)
   })
 
+  it('muestra el error con "Reintentar" en vez de quedarse cargando si el coachee no se puede cargar', async () => {
+    vi.mocked(getCoachee).mockRejectedValueOnce(new Error('Coachee no encontrado.'))
+    const wrapper = mount(CoacheeDetailView, { props: { coacheeId: 'c1' }, global: { plugins: [router], stubs } })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Coachee no encontrado.')
+    expect(wrapper.text()).not.toContain('Ana Reagenda')
+
+    await wrapper.findAll('button').find((b) => b.text().includes('Reintentar'))!.trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('Ana Reagenda')
+  })
+
   it('shows an identity summary at a glance: avatar initials, name, empresa, email and phone', async () => {
     const wrapper = mount(CoacheeDetailView, { props: { coacheeId: 'c1' }, global: { plugins: [router], stubs } })
     await flushPromises()

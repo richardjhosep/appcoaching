@@ -547,7 +547,10 @@ async function eliminar(coachee: CoacheeListItem) {
                 >{{ c.cargo }}</span>
               </td>
               <td class="text-[var(--color-muted)]">
-                {{ c.user?.email ?? '—' }}
+                <span
+                  class="block max-w-[12rem] truncate"
+                  :title="c.user?.email ?? undefined"
+                >{{ c.user?.email ?? '—' }}</span>
                 <StatusBadge
                   v-if="c.invitacionEnviadaEn === null"
                   tone="bronze"
@@ -575,7 +578,7 @@ async function eliminar(coachee: CoacheeListItem) {
                 {{ c.createdAt ? new Date(c.createdAt).toLocaleDateString('es-CL') : '—' }}
               </td>
               <td>
-                <div class="flex gap-2">
+                <div class="flex gap-1">
                   <IconButton
                     icon="ver"
                     title="Ver coachee"

@@ -543,90 +543,98 @@ async function eliminarExp(id: string) {
           Sin experiencia registrada todavía.
         </p>
 
-        <form
-          class="space-y-2 border-t border-[var(--color-line)] pt-3"
-          @submit.prevent="guardarExp"
+        <details
+          class="border-t border-[var(--color-line)] pt-3"
+          :open="editandoExpId !== null"
         >
-          <p
-            v-if="editandoExpId"
-            class="text-xs font-medium text-[var(--color-saltup-ink)]"
+          <summary class="mb-3 w-fit cursor-pointer list-none rounded-lg border border-[var(--color-line)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--color-parchment)]/50 [&::-webkit-details-marker]:hidden">
+            + Agregar o editar una experiencia
+          </summary>
+          <form
+            class="space-y-2"
+            @submit.prevent="guardarExp"
           >
-            Editando experiencia
-          </p>
-          <div class="grid gap-2 sm:grid-cols-2">
-            <label class="block text-xs">
-              Empresa
-              <input
-                v-model="nuevaExp.empresa"
-                type="text"
-                required
-                class="mt-0.5 w-full rounded-lg border border-[var(--color-line)] px-2 py-1.5 text-sm"
-              >
-            </label>
-            <label class="block text-xs">
-              Cargo
-              <input
-                v-model="nuevaExp.cargo"
-                type="text"
-                class="mt-0.5 w-full rounded-lg border border-[var(--color-line)] px-2 py-1.5 text-sm"
-              >
-            </label>
-          </div>
-          <div class="grid gap-2 sm:grid-cols-2">
-            <label class="block text-xs">
-              Fecha inicio
-              <input
-                v-model="nuevaExp.fechaInicio"
-                type="date"
-                required
-                class="mt-0.5 w-full rounded-lg border border-[var(--color-line)] px-2 py-1.5 text-sm"
-              >
-            </label>
-            <label class="block text-xs">
-              Fecha fin (vacío = actualidad)
-              <input
-                v-model="nuevaExp.fechaFin"
-                type="date"
-                class="mt-0.5 w-full rounded-lg border border-[var(--color-line)] px-2 py-1.5 text-sm"
-              >
-            </label>
-          </div>
-          <label class="block text-xs">
-            Descripción
-            <textarea
-              v-model="nuevaExp.descripcion"
-              rows="2"
-              class="mt-0.5 w-full rounded-lg border border-[var(--color-line)] px-2 py-1.5 text-sm"
-            />
-          </label>
-          <label class="block text-xs">
-            {{ editandoExpId ? 'Reemplazar logo (opcional)' : 'Logo de la empresa (opcional)' }}
-            <input
-              id="exp-logo-input"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              class="mt-0.5 block w-full text-xs file:mr-2 file:rounded-full file:border-0 file:bg-[var(--color-primary)] file:px-3 file:py-1 file:text-xs file:text-[var(--color-on-primary)]"
-              @change="onExpLogoChange"
-            >
-          </label>
-          <div class="flex items-center gap-3">
-            <button
-              type="submit"
-              class="rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs text-[var(--color-on-primary)] disabled:opacity-50"
-              :disabled="agregandoExp"
-            >
-              {{ agregandoExp ? 'Guardando…' : editandoExpId ? 'Guardar cambios' : '+ Agregar experiencia' }}
-            </button>
-            <button
+            <p
               v-if="editandoExpId"
-              type="button"
-              class="text-xs text-[var(--color-muted)] hover:underline"
-              @click="limpiarFormExp"
+              class="text-xs font-medium text-[var(--color-saltup-ink)]"
             >
-              Cancelar
-            </button>
-          </div>
-        </form>
+              Editando experiencia
+            </p>
+            <div class="grid gap-2 sm:grid-cols-2">
+              <label class="block text-xs">
+                Empresa
+                <input
+                  v-model="nuevaExp.empresa"
+                  type="text"
+                  required
+                  class="mt-0.5 w-full rounded-lg border border-[var(--color-line)] px-2 py-1.5 text-sm"
+                >
+              </label>
+              <label class="block text-xs">
+                Cargo
+                <input
+                  v-model="nuevaExp.cargo"
+                  type="text"
+                  class="mt-0.5 w-full rounded-lg border border-[var(--color-line)] px-2 py-1.5 text-sm"
+                >
+              </label>
+            </div>
+            <div class="grid gap-2 sm:grid-cols-2">
+              <label class="block text-xs">
+                Fecha inicio
+                <input
+                  v-model="nuevaExp.fechaInicio"
+                  type="date"
+                  required
+                  class="mt-0.5 w-full rounded-lg border border-[var(--color-line)] px-2 py-1.5 text-sm"
+                >
+              </label>
+              <label class="block text-xs">
+                Fecha fin (vacío = actualidad)
+                <input
+                  v-model="nuevaExp.fechaFin"
+                  type="date"
+                  class="mt-0.5 w-full rounded-lg border border-[var(--color-line)] px-2 py-1.5 text-sm"
+                >
+              </label>
+            </div>
+            <label class="block text-xs">
+              Descripción
+              <textarea
+                v-model="nuevaExp.descripcion"
+                rows="2"
+                class="mt-0.5 w-full rounded-lg border border-[var(--color-line)] px-2 py-1.5 text-sm"
+              />
+            </label>
+            <label class="block text-xs">
+              {{ editandoExpId ? 'Reemplazar logo (opcional)' : 'Logo de la empresa (opcional)' }}
+              <input
+                id="exp-logo-input"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                class="mt-0.5 block w-full text-xs file:mr-2 file:rounded-full file:border-0 file:bg-[var(--color-primary)] file:px-3 file:py-1 file:text-xs file:text-[var(--color-on-primary)]"
+                @change="onExpLogoChange"
+              >
+            </label>
+            <div class="flex items-center gap-3">
+              <button
+                type="submit"
+                class="rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs text-[var(--color-on-primary)] disabled:opacity-50"
+                :disabled="agregandoExp"
+              >
+                {{ agregandoExp ? 'Guardando…' : editandoExpId ? 'Guardar cambios' : '+ Agregar experiencia' }}
+              </button>
+              <button
+                v-if="editandoExpId"
+                type="button"
+                class="text-xs text-[var(--color-muted)] hover:underline"
+                @click="limpiarFormExp"
+              >
+                Cancelar
+              </button>
+            </div>
+          </form>
+        </details>
       </SectionCard>
 
       <SectionCard
@@ -686,73 +694,81 @@ async function eliminarExp(id: string) {
           Sin certificaciones registradas todavía.
         </p>
 
-        <form
-          class="space-y-2 border-t border-[var(--color-line)] pt-3"
-          @submit.prevent="guardarCert"
+        <details
+          class="border-t border-[var(--color-line)] pt-3"
+          :open="editandoCertId !== null"
         >
-          <p
-            v-if="editandoCertId"
-            class="text-xs font-medium text-[var(--color-saltup-ink)]"
+          <summary class="mb-3 w-fit cursor-pointer list-none rounded-lg border border-[var(--color-line)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--color-parchment)]/50 [&::-webkit-details-marker]:hidden">
+            + Agregar o editar una certificación
+          </summary>
+          <form
+            class="space-y-2"
+            @submit.prevent="guardarCert"
           >
-            Editando certificación
-          </p>
-          <div class="grid gap-2 sm:grid-cols-2">
-            <label class="block text-xs">
-              Nombre de la certificación
-              <input
-                v-model="nuevaCert.nombre"
-                type="text"
-                required
-                class="mt-0.5 w-full rounded-lg border border-[var(--color-line)] px-2 py-1.5 text-sm"
-              >
-            </label>
-            <label class="block text-xs">
-              Entidad emisora
-              <input
-                v-model="nuevaCert.entidadEmisora"
-                type="text"
-                class="mt-0.5 w-full rounded-lg border border-[var(--color-line)] px-2 py-1.5 text-sm"
-              >
-            </label>
-          </div>
-          <div class="grid gap-2 sm:grid-cols-2">
-            <label class="block text-xs">
-              Fecha
-              <input
-                v-model="nuevaCert.fecha"
-                type="date"
-                class="mt-0.5 w-full rounded-lg border border-[var(--color-line)] px-2 py-1.5 text-sm"
-              >
-            </label>
-            <label class="block text-xs">
-              {{ editandoCertId ? 'Reemplazar diploma (opcional)' : 'Diploma / respaldo (PDF o imagen)' }}
-              <input
-                id="cert-archivo-input"
-                type="file"
-                accept="application/pdf,image/jpeg,image/png,image/webp"
-                class="mt-0.5 block w-full text-xs file:mr-2 file:rounded-full file:border-0 file:bg-[var(--color-primary)] file:px-3 file:py-1 file:text-xs file:text-[var(--color-on-primary)]"
-                @change="onCertArchivoChange"
-              >
-            </label>
-          </div>
-          <div class="flex items-center gap-3">
-            <button
-              type="submit"
-              class="rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs text-[var(--color-on-primary)] disabled:opacity-50"
-              :disabled="agregandoCert"
-            >
-              {{ agregandoCert ? 'Guardando…' : editandoCertId ? 'Guardar cambios' : '+ Agregar certificación' }}
-            </button>
-            <button
+            <p
               v-if="editandoCertId"
-              type="button"
-              class="text-xs text-[var(--color-muted)] hover:underline"
-              @click="limpiarFormCert"
+              class="text-xs font-medium text-[var(--color-saltup-ink)]"
             >
-              Cancelar
-            </button>
-          </div>
-        </form>
+              Editando certificación
+            </p>
+            <div class="grid gap-2 sm:grid-cols-2">
+              <label class="block text-xs">
+                Nombre de la certificación
+                <input
+                  v-model="nuevaCert.nombre"
+                  type="text"
+                  required
+                  class="mt-0.5 w-full rounded-lg border border-[var(--color-line)] px-2 py-1.5 text-sm"
+                >
+              </label>
+              <label class="block text-xs">
+                Entidad emisora
+                <input
+                  v-model="nuevaCert.entidadEmisora"
+                  type="text"
+                  class="mt-0.5 w-full rounded-lg border border-[var(--color-line)] px-2 py-1.5 text-sm"
+                >
+              </label>
+            </div>
+            <div class="grid gap-2 sm:grid-cols-2">
+              <label class="block text-xs">
+                Fecha
+                <input
+                  v-model="nuevaCert.fecha"
+                  type="date"
+                  class="mt-0.5 w-full rounded-lg border border-[var(--color-line)] px-2 py-1.5 text-sm"
+                >
+              </label>
+              <label class="block text-xs">
+                {{ editandoCertId ? 'Reemplazar diploma (opcional)' : 'Diploma / respaldo (PDF o imagen)' }}
+                <input
+                  id="cert-archivo-input"
+                  type="file"
+                  accept="application/pdf,image/jpeg,image/png,image/webp"
+                  class="mt-0.5 block w-full text-xs file:mr-2 file:rounded-full file:border-0 file:bg-[var(--color-primary)] file:px-3 file:py-1 file:text-xs file:text-[var(--color-on-primary)]"
+                  @change="onCertArchivoChange"
+                >
+              </label>
+            </div>
+            <div class="flex items-center gap-3">
+              <button
+                type="submit"
+                class="rounded-lg bg-[var(--color-primary)] px-3 py-1.5 text-xs text-[var(--color-on-primary)] disabled:opacity-50"
+                :disabled="agregandoCert"
+              >
+                {{ agregandoCert ? 'Guardando…' : editandoCertId ? 'Guardar cambios' : '+ Agregar certificación' }}
+              </button>
+              <button
+                v-if="editandoCertId"
+                type="button"
+                class="text-xs text-[var(--color-muted)] hover:underline"
+                @click="limpiarFormCert"
+              >
+                Cancelar
+              </button>
+            </div>
+          </form>
+        </details>
       </SectionCard>
     </div>
   </AppShell>

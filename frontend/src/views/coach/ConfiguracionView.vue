@@ -56,6 +56,13 @@ async function cambiarAviso(aviso: ParametroConfiguracion) {
   }
 }
 
+// Los códigos de grupo en MAYÚSCULAS_CON_GUION se muestran como texto legible; el valor guardado no cambia.
+function etiquetaGrupo(g: string): string {
+  if (!/^[A-Z0-9_]+$/.test(g)) return g
+  const t = g.replace(/_/g, ' ').toLowerCase()
+  return t.charAt(0).toUpperCase() + t.slice(1)
+}
+
 const grupos = computed(() => [...new Set(catalogo.value.map((p) => p.grupo))])
 
 const filtrados = computed(() =>
@@ -232,7 +239,7 @@ async function eliminar(parametro: ParametroConfiguracion) {
             :key="g"
             :value="g"
           >
-            {{ g }}
+            {{ etiquetaGrupo(g) }}
           </option>
         </select>
         <span class="ml-auto text-xs text-[var(--color-muted)]">{{ filtrados.length }} parámetro(s)</span>
@@ -241,7 +248,7 @@ async function eliminar(parametro: ParametroConfiguracion) {
       <SectionCard
         v-for="[grupo, filas] in agrupados"
         :key="grupo"
-        :title="grupo"
+        :title="etiquetaGrupo(grupo)"
         icon="configuracion"
       >
         <div class="data-table-wrap">

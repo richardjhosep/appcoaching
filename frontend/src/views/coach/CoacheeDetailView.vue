@@ -6,6 +6,7 @@ import BackLink from '../../components/BackLink.vue'
 import CicloStepper from '../../components/CicloStepper.vue'
 import NavIcon from '../../components/NavIcon.vue'
 import SkeletonBlock from '../../components/SkeletonBlock.vue'
+import ErrorState from '../../components/ErrorState.vue'
 import TabBar from '../../components/TabBar.vue'
 import PerfilTab from './coachee-detail/PerfilTab.vue'
 import DescriptorCargoEditor from '../../components/DescriptorCargoEditor.vue'
@@ -19,6 +20,7 @@ import { ApiError } from '../../api/client'
 import { iniciales } from '../../lib/avatar'
 import { useAuthStore } from '../../stores/auth'
 import { notifyError } from '../../lib/notify'
+import { useCarga } from '../../lib/useCarga'
 
 const props = defineProps<{ coacheeId: string }>()
 
@@ -44,7 +46,6 @@ async function verComo(userId: string) {
 const coachee = ref<Coachee | null>(null)
 const cicloActual = ref<Ciclo | null>(null)
 const plan = ref<PlanDesarrollo | null>(null)
-const loading = ref(true)
 
 type TabKey = 'perfil' | 'plan' | 'cargo' | 'sesiones' | 'ciclo'
 const tabs: Array<{ key: TabKey; label: string; icon: string }> = [
@@ -76,8 +77,9 @@ async function loadPlan() {
   }
 }
 
-async function load() {
-  loading.value = true
+// Si el coachee no existe (enlace viejo, eliminado) o la red falla, se muestra el error con
+// "Reintentar" en vez de dejar el spinner girando para siempre.
+const { loading, error, recargar: load } = useCarga(async () => {
   const [c, ciclo] = await Promise.all([
     getCoachee(props.coacheeId),
     getCicloActualDeCoachee(props.coacheeId),
@@ -85,8 +87,7 @@ async function load() {
   ])
   coachee.value = c
   cicloActual.value = ciclo
-  loading.value = false
-}
+})
 
 onMounted(load)
 watch(() => props.coacheeId, load)
@@ -115,6 +116,11 @@ const planEstadoClase: Record<EstadoPlan, string> = {
     </div>
 
     <SkeletonBlock v-if="loading" />
+    <ErrorState
+      v-else-if="error"
+      :description="error"
+      @retry="load"
+    />
     <template v-else-if="coachee">
       <div class="mb-6 rounded-2xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
         <div class="flex flex-wrap items-start justify-between gap-4">
@@ -199,12 +205,29 @@ const planEstadoClase: Record<EstadoPlan, string> = {
              plan) que trae su propia tarjeta blanca con borde — se despoja de ese estilo acá
              vía selector de hijo directo para que se vea como una sola tarjeta con el bloque
              de identidad de arriba, sin tocar CicloStepper.vue (evita duplicar borde/sombra). -->
-        <div class="mt-4 border-t border-[var(--color-line)] pt-4 [&>div]:rounded-none [&>div]:border-0 [&>div]:bg-transparent [&>div]:p-0 [&>div]:shadow-none">
+        <div
+          v-if="cicloActual"
+          class="mt-4 border-t border-[var(--color-line)] pt-4 [&>div]:rounded-none [&>div]:border-0 [&>div]:bg-transparent [&>div]:p-0 [&>div]:shadow-none"
+        >
           <CicloStepper
             :ciclo="cicloActual"
             :plan="plan"
           />
         </div>
+        <!-- Sin ciclo abierto: una línea para el coach (el texto del stepper habla al coachee). -->
+        <p
+          v-else
+          class="mt-4 flex flex-wrap items-center gap-x-2 border-t border-[var(--color-line)] pt-3 text-sm text-[var(--color-muted)]"
+        >
+          Sin ciclo abierto.
+          <button
+            type="button"
+            class="font-medium text-[var(--color-saltup-ink)] hover:underline"
+            @click="irATab('ciclo')"
+          >
+            Ir a Ciclo e informes
+          </button>
+        </p>
       </div>
 
       <TabBar

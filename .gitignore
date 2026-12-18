@@ -10,3 +10,6 @@ e2e/test-results/
 e2e/playwright-report/
 e2e/package-lock.json
 backend/uploads/
+
+# Copias duplicadas de Finder/iCloud ("archivo 2.ext"): nunca versionar.
+* 2.*
