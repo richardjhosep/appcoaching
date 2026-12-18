@@ -439,6 +439,13 @@ async function guardarMisCompromisos(sesion: Sesion) {
           <h2 class="text-sm font-semibold">
             Próximas sesiones
           </h2>
+          <AppButton
+            variant="secondary"
+            size="sm"
+            @click="activeTab = 'solicitar'"
+          >
+            Solicitar sesión
+          </AppButton>
         </div>
         <div
           v-if="cicloActual"
@@ -531,13 +538,6 @@ async function guardarMisCompromisos(sesion: Sesion) {
           No tienes sesiones agendadas a futuro.
         </p>
         <div class="mt-3 flex flex-wrap gap-2">
-          <AppButton
-            variant="secondary"
-            size="sm"
-            @click="activeTab = 'solicitar'"
-          >
-            Solicitar sesión
-          </AppButton>
           <AppButton
             v-if="proximasSesiones.length > MAX_PROXIMAS"
             variant="ghost"
@@ -658,7 +658,7 @@ async function guardarMisCompromisos(sesion: Sesion) {
           >
             <div
               v-if="sesion.resumenCompartido || sesion.temaTratado || sesion.ejerciciosAplicados || sesion.acuerdos"
-              class="mb-3 space-y-1 text-sm text-[var(--color-ink)]/80"
+              class="mb-3 space-y-1 whitespace-pre-line text-sm text-[var(--color-ink)]/80"
             >
               <p v-if="sesion.resumenCompartido">
                 <strong>Resumen del coach:</strong> {{ sesion.resumenCompartido }}
