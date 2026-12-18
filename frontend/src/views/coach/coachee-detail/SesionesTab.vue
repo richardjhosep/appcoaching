@@ -242,259 +242,259 @@ async function onSesionEliminada() {
 <template>
   <SkeletonBlock v-if="loading" />
   <div v-else>
-    <div class="items-start mt-6 lg:grid lg:grid-cols-12 lg:gap-6">
-      <!-- Columna principal: operativa y progreso -->
-      <div class="space-y-6 lg:col-span-8">
-        <div class="rounded-2xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
-          <h2 class="mb-3 text-sm font-medium">
-            Camino de crecimiento
-          </h2>
-          <ProgresoCamino
-            :puntos="puntos"
-            audiencia="coachee"
-          />
-        </div>
-
-        <div
-          v-if="ultimaPostSesionPublicada"
-          class="rounded-2xl border border-[var(--color-line)] bg-white p-4 text-sm shadow-sm"
-        >
-          <h2 class="mb-2 text-sm font-medium">
-            Recomendación y temas de la última sesión
-          </h2>
-          <p v-if="ultimaPostSesionPublicada.recomendacion">
-            <strong>Recomendación del coachee:</strong> {{ ultimaPostSesionPublicada.recomendacion }}
-          </p>
-          <p v-if="ultimaPostSesionPublicada.temasProximaSesion">
-            <strong>Tema a tratar:</strong> {{ ultimaPostSesionPublicada.temasProximaSesion }}
-          </p>
-        </div>
-
-        <WeekCalendar
-          :sesiones="sesiones"
-          puede-agendar
-          puede-editar
-          @select="onSelectSesion"
-          @nueva-sesion="abrirModalAgendar()"
-          @crear-en="(f) => abrirModalAgendar(f)"
-          @reagendar="abrirReagendar"
-          @reagendada="onReagendada"
-          @eliminada="onSesionEliminada"
-        />
-
-        <div class="space-y-3 rounded-2xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-medium">
-              Sesiones pasadas — registro de la sesión
+    <div class="mt-6 space-y-6">
+      <div class="items-start lg:grid lg:grid-cols-12 lg:gap-6">
+        <div class="lg:col-span-8">
+          <div class="rounded-2xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
+            <h2 class="mb-3 text-sm font-medium">
+              Camino de crecimiento
             </h2>
-            <button
-              type="button"
-              class="rounded-lg border border-[var(--color-line)] px-3 py-1.5 text-xs hover:bg-[var(--color-parchment)]/50"
-              @click="abrirModalAgendar(undefined, true)"
-            >
-              + Registrar sesión ya realizada
-            </button>
+            <ProgresoCamino
+              :puntos="puntos"
+              audiencia="coachee"
+            />
           </div>
-          <p class="text-xs text-[var(--color-muted)]">
-            Todo lo de abajo es visible para el coachee, salvo las notas privadas.
-          </p>
-          <p
-            v-if="error"
-            class="text-sm text-[var(--color-danger)]"
+        </div>
+        <div class="mt-6 space-y-6 lg:col-span-4 lg:mt-0">
+          <div
+            v-if="solicitudesReagendamiento.length"
+            class="rounded-2xl border border-[var(--color-bronze)]/20 bg-[var(--color-bronze)]/5 p-5"
           >
-            {{ error }}
-          </p>
-          <p
-            v-if="sesionesPasadas.length === 0"
-            class="text-sm text-[var(--color-muted)]"
-          >
-            Todavía no hay sesiones pasadas.
-          </p>
-          <ul
-            v-else
-            class="divide-y divide-[var(--color-line)] text-sm"
-          >
-            <li
-              v-for="(s, i) in sesionesPasadas"
-              :key="s.id"
-              :ref="(el) => setSesionRef(s.id, el)"
-              class="-mx-1 px-1 py-4 transition-shadow first:pt-0 last:pb-0"
-              :class="highlightedId === s.id ? 'rounded-xl ring-2 ring-[var(--color-sage)]' : ''"
-            >
-              <div class="mb-2 flex items-center justify-between gap-3">
-                <span class="cifra text-[var(--color-muted)]">
-                  {{ new Date(s.fechaHora).toLocaleDateString('es-CL') }}
-                </span>
-                <select
-                  :value="s.asistio === null || s.asistio === undefined ? '' : String(s.asistio)"
-                  :disabled="guardandoAsistencia === s.id"
-                  class="rounded border border-[var(--color-line)] px-2 py-1 text-xs focus:border-[var(--color-sage)] focus:outline-none focus:ring-2 focus:ring-[var(--color-sage)]/30"
-                  @change="cambiarAsistencia(s, ($event.target as HTMLSelectElement).value)"
-                >
-                  <option value="">
-                    Sin registrar
-                  </option>
-                  <option value="true">
-                    Asistió
-                  </option>
-                  <option value="false">
-                    No asistió
-                  </option>
-                </select>
-              </div>
-              <!-- Registro plegado: solo la sesión más reciente (o la que viene de una notificación) va abierta. -->
-              <details
-                class="group"
-                :open="i === 0 || highlightedId === s.id"
+            <h2 class="mb-3 text-sm font-medium">
+              Solicitudes de reagendamiento ({{ solicitudesReagendamiento.length }})
+            </h2>
+            <ul class="space-y-2 text-sm">
+              <li
+                v-for="s in solicitudesReagendamiento"
+                :key="s.id"
+                class="rounded-xl border border-[var(--color-line)] bg-white p-3"
               >
-                <summary class="mb-2 w-fit cursor-pointer list-none text-xs font-medium text-[var(--color-saltup-ink)] hover:underline [&::-webkit-details-marker]:hidden">
-                  <span class="group-open:hidden">Ver el registro de esta sesión</span>
-                  <span class="hidden group-open:inline">Ocultar el registro</span>
-                </summary>
-                <p class="mb-2">
-                  <a
-                    v-if="s.linkVideollamada"
-                    :href="s.linkVideollamada"
-                    target="_blank"
-                    rel="noopener"
-                    class="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-saltup)]/10 px-3 py-1 text-xs text-[var(--color-saltup-ink)] hover:bg-[var(--color-saltup)]/20"
-                  >
-                    <svg
-                      width="11"
-                      height="11"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                    ><path d="M8 5v14l11-7z" /></svg>
-                    Ver grabación de la sesión
-                  </a>
-                  <span
-                    v-else
-                    class="inline-flex items-center rounded-full border border-[var(--color-danger)]/10 bg-[var(--color-danger)]/5 px-2.5 py-1 text-xs font-medium text-[var(--color-danger)]"
-                  >Esta sesión no fue grabada.</span>
+                <p class="font-medium">
+                  Sesión del {{ s.sesion ? new Date(s.sesion.fechaHora).toLocaleString('es-CL') : '—' }}
                 </p>
-                <div class="mb-2 grid gap-2 sm:grid-cols-2">
-                  <label class="block text-xs">
-                    Resumen compartido
-                    <textarea
-                      v-model="registroEdit[s.id]!.resumenCompartido"
-                      rows="2"
-                      placeholder="Lo que el coachee puede ver de esta sesión…"
-                      class="mt-1 block w-full rounded-xl border border-[var(--color-line)] p-3 text-xs focus:border-[var(--color-saltup)] focus:outline-none focus:ring-2 focus:ring-[var(--color-saltup)]/30"
-                    />
-                  </label>
-                  <label class="block text-xs">
-                    Tema tratado
-                    <textarea
-                      v-model="registroEdit[s.id]!.temaTratado"
-                      rows="2"
-                      placeholder="Tema principal de la sesión…"
-                      class="mt-1 block w-full rounded-xl border border-[var(--color-line)] p-3 text-xs focus:border-[var(--color-saltup)] focus:outline-none focus:ring-2 focus:ring-[var(--color-saltup)]/30"
-                    />
-                  </label>
-                  <label class="block text-xs">
-                    Ejercicios/assessments aplicados
-                    <textarea
-                      v-model="registroEdit[s.id]!.ejerciciosAplicados"
-                      rows="2"
-                      placeholder="Ejercicios o assessments usados en la sesión…"
-                      class="mt-1 block w-full rounded-xl border border-[var(--color-line)] p-3 text-xs focus:border-[var(--color-saltup)] focus:outline-none focus:ring-2 focus:ring-[var(--color-saltup)]/30"
-                    />
-                  </label>
-                  <label class="block text-xs">
-                    Acuerdos
-                    <textarea
-                      v-model="registroEdit[s.id]!.acuerdos"
-                      rows="2"
-                      placeholder="Acuerdos alcanzados en la sesión…"
-                      class="mt-1 block w-full rounded-xl border border-[var(--color-line)] p-3 text-xs focus:border-[var(--color-saltup)] focus:outline-none focus:ring-2 focus:ring-[var(--color-saltup)]/30"
-                    />
-                  </label>
-                  <label class="block text-xs sm:col-span-2">
-                    Notas privadas <span class="text-[var(--color-muted)]">(nunca visibles para el coachee ni la empresa)</span>
-                    <textarea
-                      v-model="registroEdit[s.id]!.notasPrivadas"
-                      rows="2"
-                      placeholder="Notas privadas de esta sesión…"
-                      class="mt-1 block w-full rounded-xl border border-[var(--color-line)] p-3 text-xs focus:border-[var(--color-saltup)] focus:outline-none focus:ring-2 focus:ring-[var(--color-saltup)]/30"
-                    />
-                  </label>
-                </div>
-                <button
-                  class="rounded-lg border border-[var(--color-line)] px-3 py-1.5 text-xs hover:bg-[var(--color-parchment)]/50 disabled:opacity-60"
-                  :disabled="guardandoNotas === s.id"
-                  @click="guardarRegistro(s)"
+                <p
+                  v-if="s.motivo"
+                  class="text-[var(--color-muted)]"
                 >
-                  Guardar registro
+                  {{ s.motivo }}
+                </p>
+                <button
+                  class="mt-2 w-full rounded-lg bg-[var(--color-primary)] px-3 py-2 text-xs text-[var(--color-on-primary)]"
+                  @click="abrirResponder(s)"
+                >
+                  Responder
                 </button>
-              </details>
-            </li>
-          </ul>
+              </li>
+            </ul>
+          </div>
+
+          <div
+            v-if="ultimaPostSesionPublicada"
+            class="rounded-2xl border border-[var(--color-line)] bg-white p-4 text-sm shadow-sm"
+          >
+            <h2 class="mb-2 text-sm font-medium">
+              Recomendación y temas de la última sesión
+            </h2>
+            <p v-if="ultimaPostSesionPublicada.recomendacion">
+              <strong>Recomendación del coachee:</strong> {{ ultimaPostSesionPublicada.recomendacion }}
+            </p>
+            <p v-if="ultimaPostSesionPublicada.temasProximaSesion">
+              <strong>Tema a tratar:</strong> {{ ultimaPostSesionPublicada.temasProximaSesion }}
+            </p>
+          </div>
+
+          <div class="rounded-2xl border border-[var(--color-line)] bg-white p-5 shadow-sm">
+            <h2 class="mb-3 text-sm font-medium">
+              Logros
+            </h2>
+            <ul
+              v-if="logros.length"
+              class="space-y-1 text-sm"
+            >
+              <li
+                v-for="logro in logros"
+                :key="logro.id"
+              >
+                <span class="cifra text-[var(--color-muted)]">{{ logro.fecha }}</span>
+                — {{ logro.descripcion }}
+                <span
+                  v-if="logro.situacion"
+                  class="block text-xs text-[var(--color-muted)]"
+                >
+                  Situación: {{ logro.situacion }}
+                </span>
+              </li>
+            </ul>
+            <p
+              v-else
+              class="text-sm text-[var(--color-muted)]"
+            >
+              Sin logros registrados todavía.
+            </p>
+          </div>
         </div>
       </div>
 
-      <!-- Columna lateral: alertas y contexto -->
-      <div class="mt-6 space-y-6 lg:col-span-4 lg:mt-0">
-        <div
-          v-if="solicitudesReagendamiento.length"
-          class="rounded-2xl border border-[var(--color-bronze)]/20 bg-[var(--color-bronze)]/5 p-5"
-        >
-          <h2 class="mb-3 text-sm font-medium">
-            Solicitudes de reagendamiento ({{ solicitudesReagendamiento.length }})
-          </h2>
-          <ul class="space-y-2 text-sm">
-            <li
-              v-for="s in solicitudesReagendamiento"
-              :key="s.id"
-              class="rounded-xl border border-[var(--color-line)] bg-white p-3"
-            >
-              <p class="font-medium">
-                Sesión del {{ s.sesion ? new Date(s.sesion.fechaHora).toLocaleString('es-CL') : '—' }}
-              </p>
-              <p
-                v-if="s.motivo"
-                class="text-[var(--color-muted)]"
-              >
-                {{ s.motivo }}
-              </p>
-              <button
-                class="mt-2 w-full rounded-lg bg-[var(--color-primary)] px-3 py-2 text-xs text-[var(--color-on-primary)]"
-                @click="abrirResponder(s)"
-              >
-                Responder
-              </button>
-            </li>
-          </ul>
-        </div>
+      <WeekCalendar
+        :sesiones="sesiones"
+        puede-agendar
+        puede-editar
+        @select="onSelectSesion"
+        @nueva-sesion="abrirModalAgendar()"
+        @crear-en="(f) => abrirModalAgendar(f)"
+        @reagendar="abrirReagendar"
+        @reagendada="onReagendada"
+        @eliminada="onSesionEliminada"
+      />
 
-        <div class="rounded-2xl border border-[var(--color-line)] bg-white p-5 shadow-sm">
-          <h2 class="mb-3 text-sm font-medium">
-            Logros
+
+      <div class="space-y-3 rounded-2xl border border-[var(--color-line)] bg-white p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-medium">
+            Sesiones pasadas — registro de la sesión
           </h2>
-          <ul
-            v-if="logros.length"
-            class="space-y-1 text-sm"
+          <button
+            type="button"
+            class="rounded-lg border border-[var(--color-line)] px-3 py-1.5 text-xs hover:bg-[var(--color-parchment)]/50"
+            @click="abrirModalAgendar(undefined, true)"
           >
-            <li
-              v-for="logro in logros"
-              :key="logro.id"
-            >
-              <span class="cifra text-[var(--color-muted)]">{{ logro.fecha }}</span>
-              — {{ logro.descripcion }}
-              <span
-                v-if="logro.situacion"
-                class="block text-xs text-[var(--color-muted)]"
-              >
-                Situación: {{ logro.situacion }}
-              </span>
-            </li>
-          </ul>
-          <p
-            v-else
-            class="text-sm text-[var(--color-muted)]"
-          >
-            Sin logros registrados todavía.
-          </p>
+            + Registrar sesión ya realizada
+          </button>
         </div>
+        <p class="text-xs text-[var(--color-muted)]">
+          Todo lo de abajo es visible para el coachee, salvo las notas privadas.
+        </p>
+        <p
+          v-if="error"
+          class="text-sm text-[var(--color-danger)]"
+        >
+          {{ error }}
+        </p>
+        <p
+          v-if="sesionesPasadas.length === 0"
+          class="text-sm text-[var(--color-muted)]"
+        >
+          Todavía no hay sesiones pasadas.
+        </p>
+        <ul
+          v-else
+          class="divide-y divide-[var(--color-line)] text-sm"
+        >
+          <li
+            v-for="(s, i) in sesionesPasadas"
+            :key="s.id"
+            :ref="(el) => setSesionRef(s.id, el)"
+            class="-mx-1 px-1 py-4 transition-shadow first:pt-0 last:pb-0"
+            :class="highlightedId === s.id ? 'rounded-xl ring-2 ring-[var(--color-sage)]' : ''"
+          >
+            <div class="mb-2 flex items-center justify-between gap-3">
+              <span class="cifra text-[var(--color-muted)]">
+                {{ new Date(s.fechaHora).toLocaleDateString('es-CL') }}
+              </span>
+              <select
+                :value="s.asistio === null || s.asistio === undefined ? '' : String(s.asistio)"
+                :disabled="guardandoAsistencia === s.id"
+                class="rounded border border-[var(--color-line)] px-2 py-1 text-xs focus:border-[var(--color-sage)] focus:outline-none focus:ring-2 focus:ring-[var(--color-sage)]/30"
+                @change="cambiarAsistencia(s, ($event.target as HTMLSelectElement).value)"
+              >
+                <option value="">
+                  Sin registrar
+                </option>
+                <option value="true">
+                  Asistió
+                </option>
+                <option value="false">
+                  No asistió
+                </option>
+              </select>
+            </div>
+            <!-- Registro plegado: solo la sesión más reciente (o la que viene de una notificación) va abierta. -->
+            <details
+              class="group"
+              :open="i === 0 || highlightedId === s.id"
+            >
+              <summary class="mb-2 w-fit cursor-pointer list-none text-xs font-medium text-[var(--color-saltup-ink)] hover:underline [&::-webkit-details-marker]:hidden">
+                <span class="group-open:hidden">Ver el registro de esta sesión</span>
+                <span class="hidden group-open:inline">Ocultar el registro</span>
+              </summary>
+              <p class="mb-2">
+                <a
+                  v-if="s.linkVideollamada"
+                  :href="s.linkVideollamada"
+                  target="_blank"
+                  rel="noopener"
+                  class="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-saltup)]/10 px-3 py-1 text-xs text-[var(--color-saltup-ink)] hover:bg-[var(--color-saltup)]/20"
+                >
+                  <svg
+                    width="11"
+                    height="11"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                  ><path d="M8 5v14l11-7z" /></svg>
+                  Ver grabación de la sesión
+                </a>
+                <span
+                  v-else
+                  class="inline-flex items-center rounded-full border border-[var(--color-danger)]/10 bg-[var(--color-danger)]/5 px-2.5 py-1 text-xs font-medium text-[var(--color-danger)]"
+                >Esta sesión no fue grabada.</span>
+              </p>
+              <div class="mb-2 grid gap-2 sm:grid-cols-2">
+                <label class="block text-xs">
+                  Resumen compartido
+                  <textarea
+                    v-model="registroEdit[s.id]!.resumenCompartido"
+                    rows="2"
+                    placeholder="Lo que el coachee puede ver de esta sesión…"
+                    class="mt-1 block w-full rounded-xl border border-[var(--color-line)] p-3 text-xs focus:border-[var(--color-saltup)] focus:outline-none focus:ring-2 focus:ring-[var(--color-saltup)]/30"
+                  />
+                </label>
+                <label class="block text-xs">
+                  Tema tratado
+                  <textarea
+                    v-model="registroEdit[s.id]!.temaTratado"
+                    rows="2"
+                    placeholder="Tema principal de la sesión…"
+                    class="mt-1 block w-full rounded-xl border border-[var(--color-line)] p-3 text-xs focus:border-[var(--color-saltup)] focus:outline-none focus:ring-2 focus:ring-[var(--color-saltup)]/30"
+                  />
+                </label>
+                <label class="block text-xs">
+                  Ejercicios/assessments aplicados
+                  <textarea
+                    v-model="registroEdit[s.id]!.ejerciciosAplicados"
+                    rows="2"
+                    placeholder="Ejercicios o assessments usados en la sesión…"
+                    class="mt-1 block w-full rounded-xl border border-[var(--color-line)] p-3 text-xs focus:border-[var(--color-saltup)] focus:outline-none focus:ring-2 focus:ring-[var(--color-saltup)]/30"
+                  />
+                </label>
+                <label class="block text-xs">
+                  Acuerdos
+                  <textarea
+                    v-model="registroEdit[s.id]!.acuerdos"
+                    rows="2"
+                    placeholder="Acuerdos alcanzados en la sesión…"
+                    class="mt-1 block w-full rounded-xl border border-[var(--color-line)] p-3 text-xs focus:border-[var(--color-saltup)] focus:outline-none focus:ring-2 focus:ring-[var(--color-saltup)]/30"
+                  />
+                </label>
+                <label class="block text-xs sm:col-span-2">
+                  Notas privadas <span class="text-[var(--color-muted)]">(nunca visibles para el coachee ni la empresa)</span>
+                  <textarea
+                    v-model="registroEdit[s.id]!.notasPrivadas"
+                    rows="2"
+                    placeholder="Notas privadas de esta sesión…"
+                    class="mt-1 block w-full rounded-xl border border-[var(--color-line)] p-3 text-xs focus:border-[var(--color-saltup)] focus:outline-none focus:ring-2 focus:ring-[var(--color-saltup)]/30"
+                  />
+                </label>
+              </div>
+              <button
+                class="rounded-lg border border-[var(--color-line)] px-3 py-1.5 text-xs hover:bg-[var(--color-parchment)]/50 disabled:opacity-60"
+                :disabled="guardandoNotas === s.id"
+                @click="guardarRegistro(s)"
+              >
+                Guardar registro
+              </button>
+            </details>
+          </li>
+        </ul>
       </div>
     </div>
 
