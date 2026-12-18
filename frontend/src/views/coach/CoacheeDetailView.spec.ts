@@ -14,6 +14,10 @@ vi.mock('../../api/ciclos', async () => {
   const actual = await vi.importActual<typeof import('../../api/ciclos')>('../../api/ciclos')
   return { ...actual, getCicloActualDeCoachee: vi.fn() }
 })
+vi.mock('../../api/sesiones', async () => {
+  const actual = await vi.importActual<typeof import('../../api/sesiones')>('../../api/sesiones')
+  return { ...actual, getSesionesDeCoachee: vi.fn().mockResolvedValue([]) }
+})
 vi.mock('../../api/planesDesarrollo', async () => {
   const actual = await vi.importActual<typeof import('../../api/planesDesarrollo')>('../../api/planesDesarrollo')
   return { ...actual, getPlanByCoachee: vi.fn() }

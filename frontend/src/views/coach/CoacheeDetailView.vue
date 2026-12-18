@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppShell from '../../components/AppShell.vue'
 import BackLink from '../../components/BackLink.vue'
+import CoacheeResumenVivo from '../../components/CoacheeResumenVivo.vue'
 import CicloStepper from '../../components/CicloStepper.vue'
 import NavIcon from '../../components/NavIcon.vue'
 import SkeletonBlock from '../../components/SkeletonBlock.vue'
@@ -14,6 +15,7 @@ import PlanTab from './coachee-detail/PlanTab.vue'
 import SesionesTab from './coachee-detail/SesionesTab.vue'
 import CicloTab from './coachee-detail/CicloTab.vue'
 import { getCoachee, type Coachee } from '../../api/coachees'
+import { getSesionesDeCoachee, type Sesion } from '../../api/sesiones'
 import { getCicloActualDeCoachee, type Ciclo } from '../../api/ciclos'
 import { getPlanByCoachee, type EstadoPlan, type PlanDesarrollo } from '../../api/planesDesarrollo'
 import { ApiError } from '../../api/client'
@@ -46,6 +48,7 @@ async function verComo(userId: string) {
 const coachee = ref<Coachee | null>(null)
 const cicloActual = ref<Ciclo | null>(null)
 const plan = ref<PlanDesarrollo | null>(null)
+const sesiones = ref<Sesion[]>([])
 
 type TabKey = 'perfil' | 'plan' | 'cargo' | 'sesiones' | 'ciclo'
 const tabs: Array<{ key: TabKey; label: string; icon: string }> = [
@@ -80,13 +83,16 @@ async function loadPlan() {
 // Si el coachee no existe (enlace viejo, eliminado) o la red falla, se muestra el error con
 // "Reintentar" en vez de dejar el spinner girando para siempre.
 const { loading, error, recargar: load } = useCarga(async () => {
-  const [c, ciclo] = await Promise.all([
+  const [c, ciclo, ses] = await Promise.all([
     getCoachee(props.coacheeId),
     getCicloActualDeCoachee(props.coacheeId),
+    // El resumen de arriba es un extra: si las sesiones no cargan, la ficha sigue funcionando.
+    getSesionesDeCoachee(props.coacheeId).catch(() => [] as Sesion[]),
     loadPlan(),
   ])
   coachee.value = c
   cicloActual.value = ciclo
+  sesiones.value = ses
 })
 
 onMounted(load)
@@ -229,6 +235,13 @@ const planEstadoClase: Record<EstadoPlan, string> = {
           </button>
         </p>
       </div>
+
+      <CoacheeResumenVivo
+        class="mb-4"
+        :sesiones="sesiones"
+        :ciclo="cicloActual"
+        @preparar="irATab('sesiones')"
+      />
 
       <TabBar
         class="mb-4"

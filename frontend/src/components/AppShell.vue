@@ -19,6 +19,9 @@ import PasswordStrengthMeter from './PasswordStrengthMeter.vue'
 
 const auth = useAuthStore()
 const router = useRouter()
+// Grupos plegables abiertos (por etiqueta). Entrar a una de sus pantallas lo abre solo.
+const gruposAbiertos = reactive<Record<string, boolean>>({})
+
 
 const SIDEBAR_KEY = 'coaching.sidebarOpen'
 function initialSidebarOpen(): boolean {
@@ -69,6 +72,8 @@ interface NavGroup {
   // Sin label = va pegado al grupo anterior, sin separador ni título (para que el
   // primer grupo — Panorama solo — no lleve una línea encima de la nada).
   label?: string
+  // Grupo que se pliega: lo de uso esporádico (administración) no compite con lo diario.
+  plegable?: boolean
   items: NavItem[]
 }
 
@@ -115,10 +120,10 @@ const coachNavGroups: NavGroup[] = [
   {
     label: 'Coaching',
     items: [
-      { to: '/coach/prospectos', label: 'Prospectos', icon: 'prospectos' },
       { to: '/coach/coachees', label: 'Coachees', icon: 'coachees' },
-      { to: '/coach/empresas', label: 'Empresas', icon: 'empresas' },
       { to: '/coach/agenda', label: 'Mi agenda', icon: 'sesiones' },
+      { to: '/coach/prospectos', label: 'Prospectos', icon: 'prospectos' },
+      { to: '/coach/empresas', label: 'Empresas', icon: 'empresas' },
     ],
   },
   {
@@ -137,14 +142,15 @@ const coachNavGroups: NavGroup[] = [
   },
   {
     label: 'Administración',
+    plegable: true,
     items: [
       { to: '/coach/negocio', label: 'Negocio', icon: 'negocio' },
       { to: '/coach/legal', label: 'Legal y auditoría', icon: 'legal' },
       { to: '/coach/usuarios', label: 'Usuarios', icon: 'usuarios' },
       { to: '/coach/configuracion', label: 'Configuración', icon: 'configuracion' },
-      { to: '/coach/perfil', label: 'Mi perfil', icon: 'contacto' },
     ],
   },
+  { items: [{ to: '/coach/perfil', label: 'Mi perfil', icon: 'contacto' }] },
 ]
 
 const empresaNavGroups: NavGroup[] = [
@@ -177,6 +183,14 @@ const navGroups = computed<NavGroup[]>(() => {
   if (auth.user?.role === 'empresa') return empresaNavGroups
   return []
 })
+
+// Abierto si el coach lo abrió a mano o si está parado en una de sus pantallas.
+function grupoAbierto(g: NavGroup): boolean {
+  if (!g.label) return true
+  if (g.label in gruposAbiertos) return gruposAbiertos[g.label]!
+  const ruta = router.currentRoute.value.path
+  return g.items.some((i) => ruta === i.to || ruta.startsWith(`${i.to}/`))
+}
 
 function onShellKeydown(e: KeyboardEvent) {
   if (e.key !== 'Escape') return
@@ -304,13 +318,30 @@ async function guardarPassword() {
           :key="i"
           :class="i > 0 ? 'mt-3 border-t border-white/10 pt-3' : ''"
         >
+          <button
+            v-if="group.label && group.plegable"
+            type="button"
+            class="mb-1 flex w-full items-center justify-between rounded px-3 text-xs font-medium uppercase tracking-wide text-[var(--color-parchment)]/60 hover:text-[var(--color-parchment)]"
+            :aria-expanded="grupoAbierto(group)"
+            @click="gruposAbiertos[group.label] = !grupoAbierto(group)"
+          >
+            {{ group.label }}
+            <NavIcon
+              name="flecha-abajo"
+              :size="14"
+              :class="grupoAbierto(group) ? 'rotate-180' : ''"
+            />
+          </button>
           <p
-            v-if="group.label"
+            v-else-if="group.label"
             class="mb-1 px-3 text-xs font-medium uppercase tracking-wide text-[var(--color-parchment)]/60"
           >
             {{ group.label }}
           </p>
-          <div class="space-y-0.5">
+          <div
+            v-show="!group.plegable || grupoAbierto(group)"
+            class="space-y-0.5"
+          >
             <RouterLink
               v-for="item in group.items"
               :key="item.to"

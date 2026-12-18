@@ -505,8 +505,47 @@ const filasAtencion = computed<FilaAtencion[]>(() =>
 // Lista larga (15+ coachees): se muestran los más urgentes y el resto se despliega.
 const FILAS_VISIBLES = 8
 const verTodosCoachees = ref(false)
+
+// Filtros por motivo: con 15 coachees y "Plan sin enviar" repetido en casi todos, el coach
+// necesita ver "los 10 que tienen el plan sin enviar" de un golpe, no leer fila por fila.
+type MotivoAtencion = 'planSinEnviar' | 'sinProximaSesion' | 'sinLogros' | 'cicloPorVencer' | 'legalPendiente'
+const MOTIVOS: Array<{ key: MotivoAtencion; label: string }> = [
+  { key: 'planSinEnviar', label: 'Plan sin enviar' },
+  { key: 'sinProximaSesion', label: 'Sin próxima sesión' },
+  { key: 'sinLogros', label: 'Sin logros' },
+  { key: 'cicloPorVencer', label: 'Ciclo por vencer' },
+  { key: 'legalPendiente', label: 'Legal pendiente' },
+]
+const filtroMotivo = ref<MotivoAtencion | null>(null)
+const tieneMotivo = (c: CoacheeAtencion, m: MotivoAtencion) => (m === 'cicloPorVencer' ? c.cicloPorVencer !== null : c[m])
+const motivosConConteo = computed(() =>
+  MOTIVOS.map((m) => ({ ...m, n: coacheesAtencion.value.filter((c) => tieneMotivo(c, m.key)).length })).filter((m) => m.n > 0),
+)
+function alternarMotivo(m: MotivoAtencion) {
+  filtroMotivo.value = filtroMotivo.value === m ? null : m
+  verTodosCoachees.value = false
+}
+const filasFiltradas = computed(() =>
+  filtroMotivo.value ? filasAtencion.value.filter((f) => tieneMotivo(f.coachee, filtroMotivo.value!)) : filasAtencion.value,
+)
+
+// "Lo que va bien": el panorama solo mostraba pendientes. Todo se deriva de datos ya cargados.
+const loQueVaBien = computed(() => {
+  const r = resumen.value
+  if (!r) return []
+  const activos = r.coacheesActivos
+  const items: Array<{ cifra: string; texto: string }> = []
+  const sesionesMes = comercialMes.value?.horasRealizadas ?? 0
+  if (sesionesMes > 0) items.push({ cifra: String(sesionesMes), texto: sesionesMes === 1 ? 'hora de coaching realizada este mes' : 'horas de coaching realizadas este mes' })
+  const conLogros = alertas.value ? Math.max(0, activos - alertas.value.coacheesSinLogros.length) : 0
+  if (conLogros > 0) items.push({ cifra: String(conLogros), texto: conLogros === 1 ? 'coachee con logros recientes' : 'coachees con logros recientes' })
+  const alDia = Math.max(0, activos - coacheesAtencion.value.length)
+  if (alDia > 0) items.push({ cifra: String(alDia), texto: alDia === 1 ? 'coachee al día, sin pendientes' : 'coachees al día, sin pendientes' })
+  if (r.satisfaccionPromedio !== null) items.push({ cifra: r.satisfaccionPromedio.toFixed(1), texto: 'satisfacción promedio de tus coachees' })
+  return items
+})
 const filasVisibles = computed(() =>
-  verTodosCoachees.value ? filasAtencion.value : filasAtencion.value.slice(0, FILAS_VISIBLES),
+  verTodosCoachees.value ? filasFiltradas.value : filasFiltradas.value.slice(0, FILAS_VISIBLES),
 )
 
 const tabsAtencion = computed(() => [
@@ -961,6 +1000,27 @@ function verDesdePortada(destino: 'agenda' | 'nueva' | 'atencion') {
           </div>
         </div>
 
+        <!-- Lo que va bien: refuerzo positivo, no solo pendientes. -->
+        <section
+          v-if="loQueVaBien.length > 0"
+          class="rounded-2xl border border-[var(--color-sage)]/30 bg-[var(--color-sage)]/5 p-4"
+          aria-label="Lo que va bien"
+        >
+          <h2 class="mb-2 text-sm font-medium">
+            Lo que va bien
+          </h2>
+          <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <li
+              v-for="b in loQueVaBien"
+              :key="b.texto"
+              class="flex items-baseline gap-2"
+            >
+              <span class="cifra text-2xl font-semibold text-[var(--color-sage)]">{{ b.cifra }}</span>
+              <span class="text-xs text-[var(--color-ink)]/70">{{ b.texto }}</span>
+            </li>
+          </ul>
+        </section>
+
         <!-- Esta semana -->
         <div class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
           <div class="mb-3 flex items-center justify-between">
@@ -1112,6 +1172,26 @@ function verDesdePortada(destino: 'agenda' | 'nueva' | 'atencion') {
           </div>
 
           <div v-if="tab === 'coachees'">
+            <div
+              v-if="motivosConConteo.length > 1"
+              class="mb-3 flex flex-wrap gap-1.5"
+              role="group"
+              aria-label="Filtrar por motivo"
+            >
+              <button
+                v-for="m in motivosConConteo"
+                :key="m.key"
+                type="button"
+                class="rounded-full border px-3 py-1 text-xs transition-colors"
+                :class="filtroMotivo === m.key
+                  ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-on-primary)]'
+                  : 'border-[var(--color-line)] text-[var(--color-ink)]/70 hover:bg-[var(--color-parchment)]/60'"
+                :aria-pressed="filtroMotivo === m.key"
+                @click="alternarMotivo(m.key)"
+              >
+                {{ m.label }} · {{ m.n }}
+              </button>
+            </div>
             <p
               v-if="coacheesAtencion.length === 0"
               class="text-sm text-[var(--color-sage)]"
@@ -1208,12 +1288,12 @@ function verDesdePortada(destino: 'agenda' | 'nueva' | 'atencion') {
               </li>
             </ul>
             <button
-              v-if="filasAtencion.length > FILAS_VISIBLES"
+              v-if="filasFiltradas.length > FILAS_VISIBLES"
               type="button"
               class="mt-3 text-xs font-medium text-[var(--color-sage)] hover:underline"
               @click="verTodosCoachees = !verTodosCoachees"
             >
-              {{ verTodosCoachees ? 'Ver menos' : `Ver todos (${filasAtencion.length})` }}
+              {{ verTodosCoachees ? 'Ver menos' : `Ver todos (${filasFiltradas.length})` }}
             </button>
           </div>
 

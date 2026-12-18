@@ -497,6 +497,38 @@ describe('DashboardView', () => {
     })
   })
 
+  describe('Filtros por motivo y logros', () => {
+    it('filtra la lista por motivo con chips y cuenta cuántos hay de cada uno', async () => {
+      vi.mocked(getAlertas).mockResolvedValue({
+        ciclosPorVencer: [],
+        coacheesSinLogros: [{ coacheeId: 'c1', nombre: 'Ana Uno' }, { coacheeId: 'c2', nombre: 'Beto Dos' }],
+        coacheesSinProximaSesion: [{ coacheeId: 'c2', nombre: 'Beto Dos' }],
+      })
+
+      const wrapper = mount(DashboardView, { global: { plugins: [router] } })
+      await flushPromises()
+
+      const chips = wrapper.findAll('[aria-label="Filtrar por motivo"] button')
+      expect(chips.map((c) => c.text())).toEqual(['Sin próxima sesión · 1', 'Sin logros · 2'])
+      await chips[0]!.trigger('click')
+      const lista = () => wrapper.find('#coachees-atencion ul').text()
+      expect(lista()).toContain('Beto Dos')
+      expect(lista()).not.toContain('Ana Uno')
+      await chips[0]!.trigger('click')
+      expect(lista()).toContain('Ana Uno')
+    })
+
+    it('muestra "Lo que va bien" con la satisfacción y los coachees al día', async () => {
+      const wrapper = mount(DashboardView, { global: { plugins: [router] } })
+      await flushPromises()
+
+      const bloque = wrapper.find('[aria-label="Lo que va bien"]')
+      expect(bloque.exists()).toBe(true)
+      expect(bloque.text()).toContain('4.5')
+      expect(bloque.text()).toContain('satisfacción')
+    })
+  })
+
   describe('KPI de horas', () => {
     it('shows horas comprometidas/disponibles from el comparativo', async () => {
       vi.mocked(getComparativo).mockResolvedValue({ ...comparativoBase, horasComprometidasSemana: 6, horasDisponiblesSemana: 20 })
