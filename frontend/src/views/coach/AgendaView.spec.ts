@@ -261,6 +261,23 @@ describe('AgendaView', () => {
     expect(movil.text()).not.toContain('Beto Pasado')
   })
 
+  it('abre con el bloque "Tu agenda": próxima sesión con quién y cuándo, y enlace a la videollamada', async () => {
+    const base = { coacheeId: 'c1', resumenCompartido: null, confirmada: true, postSesion: null }
+    vi.mocked(getTodasLasSesiones).mockResolvedValue([
+      { ...base, id: 's2', fechaHora: new Date(Date.now() + 5 * 86_400_000).toISOString(), linkVideollamada: null, coachee: { id: 'c1', nombre: 'Luego Tarde' } },
+      { ...base, id: 's1', fechaHora: new Date(Date.now() + 3_600_000).toISOString(), linkVideollamada: 'https://meet.example.com/a', coachee: { id: 'c1', nombre: 'Ana Primera' } },
+    ] as Sesion[])
+
+    const wrapper = mount(AgendaView)
+    await flushPromises()
+
+    const bloque = wrapper.find('[aria-label="Resumen de tu agenda"]')
+    expect(bloque.text()).toContain('Tu agenda')
+    expect(bloque.text()).toContain('Ana Primera')
+    expect(bloque.text()).not.toContain('Luego Tarde')
+    expect(bloque.find('a[href="https://meet.example.com/a"]').exists()).toBe(true)
+  })
+
   describe('KPIs de la cabecera', () => {
     it('cuenta sesiones agendadas (futuras), las de esta semana y los clientes únicos', async () => {
       // Relativo a "ahora" real (Date.now()), no a una hora fija del día — a diferencia de

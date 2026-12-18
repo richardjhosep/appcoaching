@@ -3,6 +3,8 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppShell from '../../components/AppShell.vue'
 import SectionCard from '../../components/SectionCard.vue'
+import PortadaShell from '../../components/PortadaShell.vue'
+import { cuandoEsSesion } from '../../lib/proximaSesion'
 import WeekCalendar from '../../components/WeekCalendar.vue'
 import EmptyState from '../../components/EmptyState.vue'
 import SkeletonBlock from '../../components/SkeletonBlock.vue'
@@ -59,6 +61,8 @@ const sesionesFuturas = computed(() => sesiones.value.filter((s) => new Date(s.f
 
 // Vista móvil: la grilla de 7 días no cabe en 390 px (se ven 2 días y medio), así que en pantallas
 // chicas se muestran las próximas sesiones agrupadas por día.
+const proximaSesion = computed(() => [...sesionesFuturas.value].sort((a, b) => a.fechaHora.localeCompare(b.fechaHora))[0] ?? null)
+
 const proximasPorDia = computed(() => {
   const grupos = new Map<string, Sesion[]>()
   const ordenadas = [...sesionesFuturas.value].sort((a, b) => a.fechaHora.localeCompare(b.fechaHora))
@@ -294,39 +298,79 @@ async function crearNuevaSesion() {
 
 <template>
   <AppShell>
-    <h1 class="mb-4 font-[family-name:var(--font-heading)] text-xl font-semibold">
+    <h1
+      v-if="loading"
+      class="mb-4 font-[family-name:var(--font-heading)] text-xl font-semibold"
+    >
       Mi agenda
     </h1>
 
-    <div
-      v-if="!loading"
-      class="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3"
+    <PortadaShell
+      v-else
+      class="mb-4"
+      etiqueta="Resumen de tu agenda"
     >
-      <div class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
-        <p class="text-xs text-[var(--color-muted)]">
-          Sesiones agendadas
-        </p>
-        <p class="cifra text-2xl font-semibold">
-          {{ sesionesFuturas.length }}
-        </p>
+      <h1 class="font-[family-name:var(--font-display)] text-3xl font-medium sm:text-4xl">
+        Tu agenda
+      </h1>
+      <p
+        v-if="proximaSesion"
+        class="mt-3 text-base text-white/80"
+      >
+        Tu próxima sesión es
+        <strong class="font-semibold text-[var(--color-amber)]">{{ cuandoEsSesion(proximaSesion.fechaHora) }}</strong>
+        <template v-if="proximaSesion.coachee?.nombre">
+          con <strong class="font-semibold text-white">{{ proximaSesion.coachee.nombre }}</strong>
+        </template>
+        <span class="mt-0.5 block text-sm text-white/65 first-letter:uppercase">
+          {{ new Date(proximaSesion.fechaHora).toLocaleString('es-CL', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) }}
+        </span>
+      </p>
+      <p
+        v-else
+        class="mt-3 text-base text-white/80"
+      >
+        No tienes sesiones agendadas por delante.
+      </p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <a
+          v-if="proximaSesion?.linkVideollamada"
+          :href="proximaSesion.linkVideollamada"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center rounded-full bg-[var(--color-amber)] px-5 py-2 text-sm font-semibold text-[var(--color-ink)] transition hover:brightness-105 active:scale-[0.98]"
+        >
+          Ir a la videollamada
+        </a>
+        <button
+          type="button"
+          class="inline-flex items-center rounded-full border border-white/30 px-5 py-2 text-sm font-medium text-white transition hover:bg-white/10"
+          @click="abrirNuevaSesion()"
+        >
+          + Nueva sesión
+        </button>
       </div>
-      <div class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
-        <p class="text-xs text-[var(--color-muted)]">
-          Por delante esta semana
-        </p>
-        <p class="cifra text-2xl font-semibold">
-          {{ sesionesEstaSemana.length }}
-        </p>
-      </div>
-      <div class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
-        <p class="text-xs text-[var(--color-muted)]">
-          Clientes con sesión agendada
-        </p>
-        <p class="cifra text-2xl font-semibold">
-          {{ clientesConSesionAgendada }}
-        </p>
-      </div>
-    </div>
+      <ul class="mt-5 grid max-w-xl grid-cols-3 gap-3 border-t border-white/15 pt-4 text-center">
+        <li>
+          <span class="block text-xs text-white/65">Sesiones agendadas</span>
+          <p class="cifra text-2xl font-semibold">
+            {{ sesionesFuturas.length }}
+          </p>
+        </li>
+        <li>
+          <span class="block text-xs text-white/65">Por delante esta semana</span>
+          <p class="cifra text-2xl font-semibold">
+            {{ sesionesEstaSemana.length }}
+          </p>
+        </li>
+        <li>
+          <span class="block text-xs text-white/65">Clientes con sesión</span>
+          <p class="cifra text-2xl font-semibold">
+            {{ clientesConSesionAgendada }}
+          </p>
+        </li>
+      </ul>
+    </PortadaShell>
 
     <SkeletonBlock
       v-if="loading"
