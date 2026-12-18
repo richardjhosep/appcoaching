@@ -10,6 +10,7 @@ import NavIcon from '../../../components/NavIcon.vue'
 import StatusBadge from '../../../components/StatusBadge.vue'
 import SkeletonBlock from '../../../components/SkeletonBlock.vue'
 import MonedaToggle from '../../../components/MonedaToggle.vue'
+import NegocioAcciones from '../../../components/NegocioAcciones.vue'
 import PortadaShell from '../../../components/PortadaShell.vue'
 import Pagination from '../../../components/Pagination.vue'
 import { formatMonto, type Moneda } from '../../../lib/moneda'
@@ -17,7 +18,6 @@ import { formatMonto, type Moneda } from '../../../lib/moneda'
 const router = useRouter()
 
 const loading = ref(true)
-const hayDestinoAcciones = ref(false)
 const resumen = ref<ResumenNegocio | null>(null)
 const alertas = ref<Alertas | null>(null)
 const avancePorArea = ref<AvancePorArea[]>([])
@@ -121,7 +121,6 @@ async function load() {
 }
 
 onMounted(async () => {
-  hayDestinoAcciones.value = document.getElementById('negocio-acciones') !== null
   await load()
   await getUfHoy()
     .then((v) => {
@@ -202,28 +201,10 @@ function exportarExcel() {
 </script>
 
 <template>
-  <!-- Los botones viven en la fila de las pestañas (#negocio-acciones, en NegocioView). Si ese
-       destino no existe, se quedan aquí mismo. -->
-  <Teleport
-    to="#negocio-acciones"
-    defer
-    :disabled="!hayDestinoAcciones"
-  >
-    <div class="flex items-center gap-2 print:hidden">
-      <button
-        class="rounded-lg border border-[var(--color-line)] px-3 py-2 text-xs hover:bg-[var(--color-parchment)]/50"
-        @click="exportarExcel"
-      >
-        Exportar Excel
-      </button>
-      <button
-        class="rounded-lg bg-[var(--color-primary)] px-3 py-2 text-xs text-[var(--color-on-primary)]"
-        @click="imprimir"
-      >
-        Imprimir / PDF
-      </button>
-    </div>
-  </Teleport>
+  <NegocioAcciones
+    @exportar="exportarExcel"
+    @imprimir="imprimir"
+  />
 
   <MonedaToggle
     v-if="!errorUf"
@@ -246,7 +227,10 @@ function exportarExcel() {
       {{ error }}
     </p>
 
-    <PortadaShell etiqueta="Resumen del negocio">
+    <PortadaShell
+      etiqueta="Resumen del negocio"
+      class="portada-negocio"
+    >
       <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p class="text-sm text-white/75">
@@ -605,7 +589,7 @@ function exportarExcel() {
                 >
                   <button
                     type="button"
-                    class="transition-colors hover:text-[var(--color-sage)] hover:underline print:pointer-events-none"
+                    class="text-left transition-colors hover:text-[var(--color-sage)] hover:underline print:pointer-events-none"
                     @click="verCoachee(c.coacheeId)"
                   >
                     {{ c.nombre }}

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import * as XLSX from 'xlsx'
 import { getFacturacionMensual, type FacturacionMensual } from '../../../api/negocio'
 import { useCarga } from '../../../lib/useCarga'
+import NegocioAcciones from '../../../components/NegocioAcciones.vue'
 import AppButton from '../../../components/AppButton.vue'
 import EmptyState from '../../../components/EmptyState.vue'
 import ErrorState from '../../../components/ErrorState.vue'
@@ -59,16 +61,60 @@ function sumar(coachees: FacturacionMensual['coachees']) {
   )
 }
 const total = computed(() => sumar(facturacion.value?.coachees ?? []))
+
+function imprimir() {
+  window.print()
+}
+
+function exportarExcel() {
+  if (!facturacion.value || grupos.value.length === 0) return
+  const filas = grupos.value.flatMap((g) => [
+    ...g.coachees.map((c) => ({
+      Empresa: g.nombre,
+      Coachee: c.nombre,
+      Agendadas: c.sesionesAgendadas,
+      Realizadas: c.sesionesRealizadas,
+      'Monto realizado': c.montoRealizado,
+      'Por realizar': c.montoPorRealizar,
+      'Total del mes': c.montoRealizado + c.montoPorRealizar,
+    })),
+    {
+      Empresa: g.nombre,
+      Coachee: `Subtotal ${g.nombre}`,
+      Agendadas: g.total.agendadas,
+      Realizadas: g.total.realizadas,
+      'Monto realizado': g.total.montoRealizado,
+      'Por realizar': g.total.montoPorRealizar,
+      'Total del mes': g.total.montoRealizado + g.total.montoPorRealizar,
+    },
+  ])
+  filas.push({
+    Empresa: '',
+    Coachee: 'Total',
+    Agendadas: total.value.agendadas,
+    Realizadas: total.value.realizadas,
+    'Monto realizado': total.value.montoRealizado,
+    'Por realizar': total.value.montoPorRealizar,
+    'Total del mes': total.value.montoRealizado + total.value.montoPorRealizar,
+  })
+  const libro = XLSX.utils.book_new()
+  XLSX.utils.book_append_sheet(libro, XLSX.utils.json_to_sheet(filas), 'Facturación')
+  XLSX.writeFile(libro, `facturacion-${mes.value}.xlsx`)
+}
 </script>
 
 <template>
+  <NegocioAcciones
+    @exportar="exportarExcel"
+    @imprimir="imprimir"
+  />
   <div class="space-y-4">
     <div class="rounded-2xl border border-[var(--color-line)] bg-white p-4">
       <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-sm font-medium">
           Facturación de {{ mesLabel }}
         </h2>
-        <div class="flex gap-2">
+        <div class="flex gap-2 print:hidden">
           <AppButton
             variant="secondary"
             size="sm"
@@ -133,7 +179,7 @@ const total = computed(() => sumar(facturacion.value?.coachees ?? []))
                 v-for="c in g.coachees"
                 :key="c.coacheeId"
               >
-                <td class="py-2">
+                <td class="py-2 pl-4">
                   {{ c.nombre }}
                 </td>
                 <td class="cifra py-2">
@@ -160,7 +206,7 @@ const total = computed(() => sumar(facturacion.value?.coachees ?? []))
                   scope="row"
                   class="py-2 text-left"
                 >
-                  {{ g.nombre }}
+                  Total {{ g.nombre }}
                 </th>
                 <td class="cifra py-2">
                   {{ g.total.agendadas }}
@@ -188,7 +234,7 @@ const total = computed(() => sumar(facturacion.value?.coachees ?? []))
                   scope="row"
                   class="py-2 text-left"
                 >
-                  Total
+                  Total general
                 </th>
                 <td class="cifra py-2">
                   {{ total.agendadas }}

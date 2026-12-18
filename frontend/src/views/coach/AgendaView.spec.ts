@@ -5,6 +5,10 @@ import AgendaView from './AgendaView.vue'
 import type { Sesion } from '../../api/sesiones'
 import type { CoacheeListItem } from '../../api/coachees'
 
+import { createRouter, createMemoryHistory } from 'vue-router'
+
+const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/', component: { template: '<div />' } }] })
+
 vi.mock('../../api/sesiones', async () => {
   const actual = await vi.importActual<typeof import('../../api/sesiones')>('../../api/sesiones')
   return {
@@ -89,7 +93,7 @@ describe('AgendaView', () => {
     const actualizada = { ...sesionHoy, fechaHora: new Date(hoy.getTime() + 3_600_000).toISOString() }
     vi.mocked(reagendarSesion).mockResolvedValue(actualizada)
 
-    wrapper = mount(AgendaView)
+    wrapper = mount(AgendaView, { global: { plugins: [router] } })
     await flushPromises()
 
     // Antes de esta funcionalidad, hacer clic en una sesión de la agenda general no hacía
@@ -123,7 +127,7 @@ describe('AgendaView', () => {
     }
     vi.mocked(agendarSesion).mockResolvedValue(nueva)
 
-    wrapper = mount(AgendaView)
+    wrapper = mount(AgendaView, { global: { plugins: [router] } })
     await flushPromises()
 
     const nuevaBtn = wrapper.findAll('button').find((b) => b.text() === '+ Nueva sesión')
@@ -150,7 +154,7 @@ describe('AgendaView', () => {
   })
 
   it('abre el modal de nueva sesión pre-llenado al hacer clic sobre un slot vacío del calendario', async () => {
-    wrapper = mount(AgendaView)
+    wrapper = mount(AgendaView, { global: { plugins: [router] } })
     await flushPromises()
 
     // Clic simple (mousedown+mouseup en el mismo punto) sobre la grilla, sin sesión debajo.
@@ -181,7 +185,7 @@ describe('AgendaView', () => {
     }))
     vi.mocked(agendarSerieSesiones).mockResolvedValue(serie)
 
-    wrapper = mount(AgendaView)
+    wrapper = mount(AgendaView, { global: { plugins: [router] } })
     await flushPromises()
 
     const nuevaBtn = wrapper.findAll('button').find((b) => b.text() === '+ Nueva sesión')
@@ -211,7 +215,7 @@ describe('AgendaView', () => {
 
   it('creates a serie with a custom periodicity (cada N semanas)', async () => {
     vi.mocked(agendarSerieSesiones).mockResolvedValue([])
-    wrapper = mount(AgendaView)
+    wrapper = mount(AgendaView, { global: { plugins: [router] } })
     await flushPromises()
 
     const nuevaBtn = wrapper.findAll('button').find((b) => b.text() === '+ Nueva sesión')
@@ -251,7 +255,7 @@ describe('AgendaView', () => {
       { ...base, id: 'p1', coacheeId: 'c2', fechaHora: ayer.toISOString(), coachee: { id: 'c2', nombre: 'Beto Pasado' } },
     ] as Sesion[])
 
-    const wrapper = mount(AgendaView)
+    const wrapper = mount(AgendaView, { global: { plugins: [router] } })
     await flushPromises()
 
     const movil = wrapper.findAll('.sm\\:hidden').find((e) => e.text().includes('Próximas sesiones'))!
@@ -268,7 +272,7 @@ describe('AgendaView', () => {
       { ...base, id: 's1', fechaHora: new Date(Date.now() + 3_600_000).toISOString(), linkVideollamada: 'https://meet.example.com/a', coachee: { id: 'c1', nombre: 'Ana Primera' } },
     ] as Sesion[])
 
-    const wrapper = mount(AgendaView)
+    const wrapper = mount(AgendaView, { global: { plugins: [router] } })
     await flushPromises()
 
     const bloque = wrapper.find('[aria-label="Resumen de tu agenda"]')
@@ -301,7 +305,7 @@ describe('AgendaView', () => {
       ]
       vi.mocked(getTodasLasSesiones).mockResolvedValue(sesionesMock)
 
-      wrapper = mount(AgendaView)
+      wrapper = mount(AgendaView, { global: { plugins: [router] } })
       await flushPromises()
 
       expect(wrapper.text()).toContain('Sesiones agendadas')
@@ -326,7 +330,7 @@ describe('AgendaView', () => {
       // diaSemana=1 → martes (0=domingo..6=sábado, misma codificación que el backend).
       vi.mocked(listBloquesDisponibilidad).mockResolvedValue([bloque('b1', 2, '18:00', '20:00')])
 
-      wrapper = mount(AgendaView)
+      wrapper = mount(AgendaView, { global: { plugins: [router] } })
       await flushPromises()
 
       const titulos = wrapper.findAll('h4').map((h) => h.text())
@@ -340,7 +344,7 @@ describe('AgendaView', () => {
       vi.mocked(listBloquesDisponibilidad).mockResolvedValue([bloque('b1', 2, '18:00', '20:00')])
       vi.mocked(eliminarBloqueDisponibilidad).mockResolvedValue(undefined)
 
-      wrapper = mount(AgendaView)
+      wrapper = mount(AgendaView, { global: { plugins: [router] } })
       await flushPromises()
 
       expect(wrapper.text()).toContain('18:00–20:00')
@@ -355,7 +359,7 @@ describe('AgendaView', () => {
 
   it('muestra ErrorState con Reintentar si falla la carga crítica', async () => {
     vi.mocked(getTodasLasSesiones).mockRejectedValueOnce(new Error('boom'))
-    wrapper = mount(AgendaView)
+    wrapper = mount(AgendaView, { global: { plugins: [router] } })
     await flushPromises()
     expect(wrapper.find('[role="alert"]').exists()).toBe(true)
 
@@ -367,7 +371,7 @@ describe('AgendaView', () => {
 
   it('tolera que fallen las solicitudes pendientes y avisa', async () => {
     vi.mocked(getSolicitudesSesionPendientes).mockRejectedValue(new Error('boom'))
-    wrapper = mount(AgendaView)
+    wrapper = mount(AgendaView, { global: { plugins: [router] } })
     await flushPromises()
     expect(wrapper.text()).toContain('la agenda puede estar incompleta')
     expect(wrapper.text()).toContain('Disponibilidad semanal')
@@ -397,7 +401,7 @@ describe('AgendaView', () => {
     })
 
     it('envía el enlace de la videollamada al aprobar', async () => {
-      wrapper = mount(AgendaView)
+      wrapper = mount(AgendaView, { global: { plugins: [router] } })
       await flushPromises()
 
       await wrapper.find('input[aria-label="Enlace de la videollamada"]').setValue('https://meet.example.com/abc')
@@ -412,7 +416,7 @@ describe('AgendaView', () => {
     })
 
     it('propone otra hora: abre el selector y envía la contrapropuesta', async () => {
-      wrapper = mount(AgendaView)
+      wrapper = mount(AgendaView, { global: { plugins: [router] } })
       await flushPromises()
 
       await wrapper.findAll('button').find((b) => b.text() === 'Proponer otra hora')!.trigger('click')

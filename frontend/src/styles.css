@@ -307,6 +307,48 @@ button:not(:disabled),
   h3 {
     break-after: avoid;
   }
+  /* Los acordeones abiertos pueden seguir en la página siguiente (si no, dejan hojas casi vacías). */
+  details[data-imprimible] {
+    break-inside: auto;
+  }
+  /* Tablas: sin scroll horizontal, ajustadas al ancho de la hoja y algo más compactas. */
+  .data-table-wrap {
+    overflow: visible !important;
+  }
+  .data-table {
+    width: 100%;
+    min-width: 0 !important;
+    font-size: 0.8rem;
+  }
+  .data-table th,
+  .data-table td {
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+  /* Hoja blanca de borde a borde: sin el fondo marfil de la app ni alturas mínimas de pantalla. */
+  html,
+  body,
+  #app,
+  #app > div {
+    background: #fff !important;
+    min-height: 0 !important;
+  }
+  /* Bloque verde de cabecera: en papel va claro (borde y texto oscuro) para no gastar tinta. */
+  .portada-negocio {
+    background: #fff !important;
+    border: 1px solid var(--color-line);
+    box-shadow: none !important;
+    color: var(--color-ink) !important;
+  }
+  .portada-negocio *:not(svg):not(path) {
+    color: var(--color-ink) !important;
+  }
+  .portada-negocio svg {
+    display: none;
+  }
+  .portada-negocio dl {
+    border-color: var(--color-line) !important;
+  }
 }
 
 /* Cifras (KPIs, montos, fechas): Inter con dígitos de ancho fijo para que alineen en columnas. */

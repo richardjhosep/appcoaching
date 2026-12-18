@@ -2831,3 +2831,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Negocio: la comparación contra el mes anterior ahora avisa cuando el mes anterior no tuvo ingresos (antes se ocultaba).
 - [x] Negocio/Resumen rediseñado: bloque verde con ingreso y cifras, alertas con tope de 5, avance por área top 5, por empresa y cartera en acordeón (cartera con búsqueda y paginación de 10), imprimir abre todo. Escritorio 1171 px, móvil 1672 px.
 - [x] Negocio: botones Exportar Excel / Imprimir a la altura de las pestañas (Teleport a #negocio-acciones).
+- [x] Negocio: Excel y botón Imprimir también en Facturación (componente NegocioAcciones); PDF de impresión limpio (hoja blanca, sin pestañas, encabezado con fecha, tablas sin scroll, cabecera clara); spec de Agenda con router (14 errores ocultos).

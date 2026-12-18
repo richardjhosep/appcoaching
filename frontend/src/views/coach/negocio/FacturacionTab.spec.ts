@@ -2,6 +2,17 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import FacturacionTab from './FacturacionTab.vue'
 
+const jsonToSheet = vi.fn().mockReturnValue({})
+const writeFile = vi.fn()
+vi.mock('xlsx', () => ({
+  utils: {
+    json_to_sheet: (...args: unknown[]) => jsonToSheet(...args),
+    book_new: () => ({}),
+    book_append_sheet: vi.fn(),
+  },
+  writeFile: (...args: unknown[]) => writeFile(...args),
+}))
+
 vi.mock('../../../api/negocio', async () => {
   const actual = await vi.importActual<typeof import('../../../api/negocio')>('../../../api/negocio')
   return { ...actual, getFacturacionMensual: vi.fn() }
@@ -75,5 +86,25 @@ describe('FacturacionTab', () => {
     await flushPromises()
 
     expect(wrapper.find('[role="alert"]').text()).toContain('sin conexión')
+  })
+
+  it('exporta a Excel cada coachee, el subtotal por empresa y el total', async () => {
+    vi.mocked(getFacturacionMensual).mockResolvedValue({
+      mes: '2026-12',
+      valorUf: null,
+      coachees: [
+        fila({ coacheeId: 'a', nombre: 'Ana', empresaNombre: 'Ferronor', montoRealizado: 100, montoPorRealizar: 50 }),
+        fila({ coacheeId: 'b', nombre: 'Beto', empresaNombre: null, montoRealizado: 10, montoPorRealizar: 0 }),
+      ],
+    } as never)
+    const wrapper = mount(FacturacionTab)
+    await flushPromises()
+
+    await wrapper.findAll('button').find((b) => b.text() === 'Exportar Excel')!.trigger('click')
+
+    const filas = jsonToSheet.mock.calls.at(-1)![0] as Record<string, unknown>[]
+    expect(filas.map((f) => f.Coachee)).toEqual(['Ana', 'Subtotal Ferronor', 'Beto', 'Subtotal Independientes', 'Total'])
+    expect(filas.at(-1)).toEqual(expect.objectContaining({ 'Monto realizado': 110, 'Por realizar': 50, 'Total del mes': 160 }))
+    expect(writeFile).toHaveBeenCalledWith(expect.anything(), expect.stringMatching(/^facturacion-\d{4}-\d{2}\.xlsx$/))
   })
 })

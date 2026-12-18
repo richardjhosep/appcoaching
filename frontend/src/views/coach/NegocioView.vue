@@ -22,6 +22,8 @@ const activeTab = computed<TabKey>(() => {
   return tabs.some((t) => t.key === q) ? (q as TabKey) : 'resumen'
 })
 
+const emitido = new Date().toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })
+
 function irATab(tab: TabKey) {
   void router.replace({ query: { ...route.query, tab } })
 }
@@ -32,8 +34,11 @@ function irATab(tab: TabKey) {
     <h1 class="mb-4 font-[family-name:var(--font-heading)] text-xl font-semibold">
       Negocio
     </h1>
+    <p class="mb-4 hidden text-sm text-[var(--color-muted)] print:block">
+      CoachNexus · {{ tabs.find((t) => t.key === activeTab)?.label }} · Emitido el {{ emitido }}
+    </p>
 
-    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
       <TabBar
         :tabs="tabs"
         :model-value="activeTab"
