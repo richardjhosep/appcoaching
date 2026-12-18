@@ -15,18 +15,15 @@ import { getMyEmpresa, getMisCompetenciasContratadas, type Empresa, type Empresa
 import {
   getMiResumenFinanciero,
   getMiResumenAcumulado,
+  getSeguimientoEquipo,
   type ResumenFinanzasEmpresa,
   type ResumenAcumuladoEmpresa,
 } from '../../api/negocio'
 import { listCoachees, type CoacheeListItem } from '../../api/coachees'
-import { getPlanByCoachee } from '../../api/planesDesarrollo'
-import { getCiclosDeCoachee, type Ciclo } from '../../api/ciclos'
-import { getAvanceDeCoachee } from '../../api/seguimiento'
-import { getProximaSesionDeCoachee } from '../../api/sesiones'
-import { resumirCoachee, type ResumenCoacheeEmpresa } from '../../lib/resumenCoacheeEmpresa'
+import type { Ciclo } from '../../api/ciclos'
+import { filaDesdeSeguimiento, type ResumenCoacheeEmpresa } from '../../lib/resumenCoacheeEmpresa'
 import { distribucionPorArea, competenciasTrabajadas } from '../../lib/distribucionEquipo'
 import { ultimosImpactos } from '../../lib/ultimosImpactos'
-import { sin404 } from '../../lib/cargaPorCoachee'
 import { useCarga } from '../../lib/useCarga'
 import { iniciales } from '../../lib/avatar'
 import { colorCategoria } from '../../lib/echartsTheme'
@@ -58,6 +55,20 @@ const formatoFecha = (fecha: string) =>
 
 const conAlerta = computed(() =>
   filas.value.filter((f) => f.resumen.alertaPorVencer || f.resumen.sinProximaSesion),
+)
+// Con equipos grandes la lista de alertas no debe crecer sin límite: se muestran las más
+// urgentes (sin sesión agendada primero, luego ciclo por vencer) y el resto se despliega.
+const ALERTAS_VISIBLES = 5
+const verTodasLasAlertas = ref(false)
+const alertasOrdenadas = computed(() =>
+  [...conAlerta.value].sort(
+    (a, b) =>
+      Number(b.resumen.sinProximaSesion) - Number(a.resumen.sinProximaSesion) ||
+      Number(b.resumen.alertaPorVencer) - Number(a.resumen.alertaPorVencer),
+  ),
+)
+const alertasVisibles = computed(() =>
+  verTodasLasAlertas.value ? alertasOrdenadas.value : alertasOrdenadas.value.slice(0, ALERTAS_VISIBLES),
 )
 const incompletos = computed(() => filas.value.filter((f) => f.incompleto))
 // Los incompletos que además tienen una alerta conocida ya salen en `conAlerta`.
@@ -122,35 +133,15 @@ const { loading, error, recargar, tolerar } = useCarga(async () => {
     ...(cc === undefined ? ['competencias contratadas'] : []),
   ]
 
-  filas.value = await Promise.all(
-    coachees.map(async (coachee) => ({ coachee, ...(await resumenDe(coachee)) })),
-  )
-})
-
-async function resumenDe(coachee: CoacheeListItem): Promise<{ resumen: ResumenCoacheeEmpresa; ciclos: Ciclo[]; incompleto: boolean }> {
-  // Cada llamada se tolera por separado: un error puntual en una no tumba todo el Resumen ni
-  // el de los demás coachees. `undefined` = falló de verdad (un 404 de "sin plan" se resuelve
-  // a null en sin404 y no cuenta como fallo; null/[] = "no hay").
-  const [plan, ciclos, avanceRes, proximaSesion] = await Promise.all([
-    tolerar(getPlanByCoachee(coachee.id).then((v) => v ?? null, sin404(null))),
-    tolerar(getCiclosDeCoachee(coachee.id).then((v) => v ?? [])),
-    tolerar(getAvanceDeCoachee(coachee.id).then((v) => v ?? { avance: null })),
-    tolerar(getProximaSesionDeCoachee(coachee.id).then((v) => v ?? null)),
-  ])
-  const incompleto = [plan, ciclos, avanceRes, proximaSesion].some((v) => v === undefined)
-  const ciclosOk = ciclos ?? []
-  const cicloActual: Ciclo | null = ciclosOk.find((c) => !c.fechaCierre) ?? null
-  const resumen = resumirCoachee({
-    plan: plan ?? null,
-    cicloActual,
-    ciclos: ciclosOk,
-    avance: avanceRes?.avance ?? null,
-    proximaSesion: proximaSesion ?? null,
+  // Todo el equipo en UNA llamada (antes eran 4 por persona). Si falla entera, todas quedan
+  // como "datos incompletos" en vez de afirmar que no hay alertas.
+  const seguimiento = await tolerar(getSeguimientoEquipo())
+  const porCoachee = new Map((seguimiento ?? []).map((s) => [s.coacheeId, s]))
+  filas.value = coachees.map((coachee) => {
+    const { resumen, ciclos, incompleto } = filaDesdeSeguimiento(porCoachee.get(coachee.id))
+    return { coachee, resumen, ciclos, incompleto }
   })
-  // Si no pudimos consultar la próxima sesión, "sin sesión agendada" sería un falso positivo.
-  if (proximaSesion === undefined) resumen.sinProximaSesion = false
-  return { resumen, ciclos: ciclosOk, incompleto }
-}
+})
 
 onMounted(recargar)
 
@@ -258,7 +249,7 @@ function motivoAlerta(fila: FilaDashboard): string {
           class="space-y-2"
         >
           <li
-            v-for="fila in conAlerta"
+            v-for="fila in alertasVisibles"
             :key="fila.coachee.id"
           >
             <RouterLink
@@ -302,6 +293,16 @@ function motivoAlerta(fila: FilaDashboard): string {
                 />
               </span>
             </RouterLink>
+          </li>
+          <li v-if="alertasOrdenadas.length > ALERTAS_VISIBLES">
+            <button
+              type="button"
+              class="text-xs font-medium text-[var(--color-saltup-ink)] hover:underline"
+              :aria-expanded="verTodasLasAlertas"
+              @click="verTodasLasAlertas = !verTodasLasAlertas"
+            >
+              {{ verTodasLasAlertas ? 'Ver menos' : `Ver las ${alertasOrdenadas.length - ALERTAS_VISIBLES} restantes` }}
+            </button>
           </li>
           <li
             v-for="fila in soloIncompletos"

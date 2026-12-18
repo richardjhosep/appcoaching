@@ -2825,3 +2825,4 @@ Revisión: backend 714 tests, frontend 801, `vue-tsc -p tsconfig.app.json`. Veri
 - [x] Mi agenda: bloque de bienvenida 'Tu agenda' (prueba del lenguaje visual del coachee).
 - [x] Empresa: Resumen con bloque de bienvenida (PortadaEmpresa), 'Cómo leer este portal' plegado, vacíos compactos; Competencias como acordeón con buscador; Mis coachees con 'Proceso por iniciar'.
 - [x] Empresa > Competencias: paginación de a 8 (componente Pagination compartido).
+- [x] Empresa: alertas del Resumen limitadas a 5 con 'Ver las N restantes'; nuevo endpoint GET /negocio/empresa/seguimiento (plan, ciclos, avance, próxima sesión y retroalimentación de todo el equipo en 1 llamada, lotes de 8) usado por Resumen, Coachees y Satisfacción.

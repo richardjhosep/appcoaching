@@ -24,6 +24,10 @@ vi.mock('../../api/coachees', async () => {
   const actual = await vi.importActual<typeof import('../../api/coachees')>('../../api/coachees')
   return { ...actual, listCoachees: vi.fn() }
 })
+vi.mock('../../api/negocio', async () => {
+  const actual = await vi.importActual<typeof import('../../api/negocio')>('../../api/negocio')
+  return { ...actual, getSeguimientoEquipo: vi.fn() }
+})
 vi.mock('../../api/ciclos', async () => {
   const actual = await vi.importActual<typeof import('../../api/ciclos')>('../../api/ciclos')
   return { ...actual, getCiclosDeCoachee: vi.fn() }
@@ -32,6 +36,8 @@ vi.mock('../../api/ciclos', async () => {
 import { getMisEncuestas, getMisSolicitudes, crearEncuesta } from '../../api/satisfaccion'
 import { getCategoriasSatisfaccion } from '../../api/configuracion'
 import { listCoachees } from '../../api/coachees'
+import { getSeguimientoEquipo } from '../../api/negocio'
+import { simularSeguimiento } from '../../test/seguimientoEquipo'
 import { getCiclosDeCoachee } from '../../api/ciclos'
 
 const encuestaConCiclo: Encuesta = {
@@ -82,6 +88,13 @@ async function mountView() {
   vi.mocked(getCategoriasSatisfaccion).mockResolvedValue(['Comunicación', 'Cumplimiento'])
   vi.mocked(listCoachees).mockResolvedValue([coachee])
   vi.mocked(getCiclosDeCoachee).mockResolvedValue([cicloYaEncuestado, cicloPendiente])
+  vi.mocked(getSeguimientoEquipo).mockImplementation(
+    simularSeguimiento({
+      listCoachees: () => listCoachees(),
+      plan: async () => null,
+      ciclos: (id) => getCiclosDeCoachee(id),
+    }),
+  )
 
   const wrapper = mount(SatisfaccionView)
   await flushPromises()

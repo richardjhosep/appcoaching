@@ -21,7 +21,8 @@ import {
 } from '../../api/satisfaccion'
 import { getCategoriasSatisfaccion } from '../../api/configuracion'
 import { listCoachees, type CoacheeListItem } from '../../api/coachees'
-import { getCiclosDeCoachee, type Ciclo } from '../../api/ciclos'
+import type { Ciclo } from '../../api/ciclos'
+import { getSeguimientoEquipo } from '../../api/negocio'
 import { ApiError } from '../../api/client'
 
 interface CicloPendiente {
@@ -52,7 +53,13 @@ const { loading, error, recargar, tolerar } = useCarga(async () => {
   ])
   // Los ciclos de cada persona se toleran por separado: si uno falla se avisa en vez de
   // tumbar la pantalla, pero tampoco se afirma que "no hay nada pendiente" para esa persona.
-  const ciclosPorCoachee = await Promise.all(coachees.map((c) => tolerar(getCiclosDeCoachee(c.id))))
+  const seguimiento = await tolerar(getSeguimientoEquipo())
+  const porCoachee = new Map((seguimiento ?? []).map((s) => [s.coacheeId, s]))
+  // Sin fila (o con datos incompletos) no se puede afirmar que no haya nada pendiente.
+  const ciclosPorCoachee = coachees.map((c) => {
+    const s = porCoachee.get(c.id)
+    return s && !s.incompleto ? s.ciclos : undefined
+  })
   personasSinRevisar.value = ciclosPorCoachee.filter((c) => c === undefined).length
   const cicloIdsConEncuesta = new Set(enc.map((e) => e.cicloId).filter((id): id is string => !!id))
 

@@ -17,15 +17,12 @@ import ImpactoNegocioCallout from '../../components/ImpactoNegocioCallout.vue'
 import NavIcon from '../../components/NavIcon.vue'
 import DocumentosCoacheePanel from '../../components/DocumentosCoacheePanel.vue'
 import { listCoachees, type CoacheeListItem } from '../../api/coachees'
-import { getPlanByCoachee } from '../../api/planesDesarrollo'
-import { getCiclosDeCoachee, type Ciclo } from '../../api/ciclos'
-import { getAvanceDeCoachee } from '../../api/seguimiento'
-import { getProximaSesionDeCoachee } from '../../api/sesiones'
-import { getRetroalimentacionesDeCoachee, type RetroalimentacionCierre } from '../../api/retroalimentacion'
-import { resumirCoachee, type ResumenCoacheeEmpresa } from '../../lib/resumenCoacheeEmpresa'
+import { getSeguimientoEquipo } from '../../api/negocio'
+import type { Ciclo } from '../../api/ciclos'
+import type { RetroalimentacionCierre } from '../../api/retroalimentacion'
+import { filaDesdeSeguimiento, type ResumenCoacheeEmpresa } from '../../lib/resumenCoacheeEmpresa'
 import { nivelProgreso, coloresNivel } from '../../lib/nivelProgreso'
 import { resultadoLabel, resultadoTono } from '../../lib/resultadoCiclo'
-import { sin404 } from '../../lib/cargaPorCoachee'
 import { useCarga } from '../../lib/useCarga'
 import { promedioPorBloque, promedioGeneral } from '../../lib/retroalimentacionResumen'
 import { iniciales } from '../../lib/avatar'
@@ -59,42 +56,13 @@ const modalDocumentos = ref<FilaCoachee | null>(null)
 const formatoFecha = (fecha: string) =>
   new Date(fecha).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' })
 
-async function cargarFila(coachee: CoacheeListItem): Promise<FilaCoachee> {
-  // Cada llamada se tolera por separado: un error puntual en una no tumba la lista. `undefined`
-  // = falló de verdad (un 404 de "sin plan" se resuelve a null y no cuenta como fallo).
-  const [plan, ciclos, avanceRes, proximaSesion, retroalimentaciones] = await Promise.all([
-    tolerar(getPlanByCoachee(coachee.id).then((v) => v ?? null, sin404(null))),
-    tolerar(getCiclosDeCoachee(coachee.id).then((v) => v ?? [])),
-    tolerar(getAvanceDeCoachee(coachee.id).then((v) => v ?? { avance: null })),
-    tolerar(getProximaSesionDeCoachee(coachee.id).then((v) => v ?? null)),
-    tolerar(getRetroalimentacionesDeCoachee(coachee.id).then((v) => v ?? [])),
-  ])
-  const incompleto = [plan, ciclos, avanceRes, proximaSesion, retroalimentaciones].some((v) => v === undefined)
-  const ciclosOk = ciclos ?? []
-  const cicloActual = ciclosOk.find((c) => !c.fechaCierre) ?? null
-  const resumen = resumirCoachee({
-    plan: plan ?? null,
-    cicloActual,
-    ciclos: ciclosOk,
-    avance: avanceRes?.avance ?? null,
-    proximaSesion: proximaSesion ?? null,
-  })
-  // Sin poder consultar la próxima sesión, "sin sesión agendada" sería un falso positivo.
-  if (proximaSesion === undefined) resumen.sinProximaSesion = false
-  return {
-    coachee,
-    resumen,
-    objetivoGeneral: plan?.objetivoGeneral ?? null,
-    ciclos: ciclosOk,
-    cicloActual,
-    retroalimentaciones: retroalimentaciones ?? [],
-    incompleto,
-  }
-}
-
 const { loading, error, recargar, tolerar } = useCarga(async () => {
   const coachees = await listCoachees()
-  filas.value = await Promise.all(coachees.map(cargarFila))
+  // Todo el equipo en UNA llamada (antes eran 5 por persona). Si falla entera, todas quedan
+  // como "datos incompletos".
+  const seguimiento = await tolerar(getSeguimientoEquipo())
+  const porCoachee = new Map((seguimiento ?? []).map((s) => [s.coacheeId, s]))
+  filas.value = coachees.map((coachee) => ({ coachee, ...filaDesdeSeguimiento(porCoachee.get(coachee.id)) }))
 })
 
 const sinMetricas = (f: { cicloActual: unknown; resumen: { avance: number | null; proximaSesionFecha: string | null } }) =>

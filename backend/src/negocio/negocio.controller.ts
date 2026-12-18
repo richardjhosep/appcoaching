@@ -1,5 +1,6 @@
 import { Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { NegocioService, type PeriodoComercial } from './negocio.service';
+import { SeguimientoEquipoService } from './seguimiento-equipo.service';
 import { FacturacionQueryDto } from './dto/facturacion-query.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -11,7 +12,10 @@ import type { AuthenticatedUser } from '../auth/auth.types';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('negocio')
 export class NegocioController {
-  constructor(private readonly negocio: NegocioService) {}
+  constructor(
+    private readonly negocio: NegocioService,
+    private readonly seguimientoEquipo: SeguimientoEquipoService,
+  ) {}
 
   @Roles(Role.COACH)
   @Get('resumen')
@@ -23,6 +27,14 @@ export class NegocioController {
   @Get('empresa/resumen')
   resumenEmpresa(@CurrentUser() actor: AuthenticatedUser) {
     return this.negocio.resumenParaEmpresa(actor.empresaId ?? '');
+  }
+
+  // Plan, ciclos, avance y próxima sesión de TODO el equipo en una sola llamada (el Resumen
+  // y Coachees del portal pedían 4 por persona).
+  @Roles(Role.EMPRESA)
+  @Get('empresa/seguimiento')
+  seguimientoEmpresa(@CurrentUser() actor: AuthenticatedUser) {
+    return this.seguimientoEquipo.deEmpresa(actor);
   }
 
   @Roles(Role.EMPRESA)

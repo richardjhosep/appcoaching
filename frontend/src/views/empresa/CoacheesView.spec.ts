@@ -11,6 +11,10 @@ vi.mock('../../api/coachees', async () => {
   const actual = await vi.importActual<typeof import('../../api/coachees')>('../../api/coachees')
   return { ...actual, listCoachees: vi.fn() }
 })
+vi.mock('../../api/negocio', async () => {
+  const actual = await vi.importActual<typeof import('../../api/negocio')>('../../api/negocio')
+  return { ...actual, getSeguimientoEquipo: vi.fn() }
+})
 vi.mock('../../api/planesDesarrollo', async () => {
   const actual = await vi.importActual<typeof import('../../api/planesDesarrollo')>('../../api/planesDesarrollo')
   return { ...actual, getPlanByCoachee: vi.fn() }
@@ -33,6 +37,8 @@ vi.mock('../../api/retroalimentacion', async () => {
 })
 
 import { listCoachees } from '../../api/coachees'
+import { getSeguimientoEquipo } from '../../api/negocio'
+import { simularSeguimiento } from '../../test/seguimientoEquipo'
 import { getPlanByCoachee } from '../../api/planesDesarrollo'
 import { getCiclosDeCoachee } from '../../api/ciclos'
 import { getAvanceDeCoachee } from '../../api/seguimiento'
@@ -120,6 +126,16 @@ async function mountView(router = makeRouter()) {
 describe('CoacheesView (empresa)', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
+    vi.mocked(getSeguimientoEquipo).mockImplementation(
+      simularSeguimiento({
+        listCoachees: () => listCoachees(),
+        plan: (id) => getPlanByCoachee(id),
+        ciclos: (id) => getCiclosDeCoachee(id),
+        avance: (id) => getAvanceDeCoachee(id),
+        proxima: (id) => getProximaSesionDeCoachee(id),
+        retro: (id) => getRetroalimentacionesDeCoachee(id),
+      }),
+    )
     vi.mocked(getPlanByCoachee).mockResolvedValue(plan)
     vi.mocked(getAvanceDeCoachee).mockResolvedValue({ avance: null })
     vi.mocked(getProximaSesionDeCoachee).mockResolvedValue(null)

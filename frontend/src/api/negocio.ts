@@ -1,5 +1,8 @@
 import { apiRequest } from './client'
-import type { ResultadoCiclo } from './ciclos'
+import type { Ciclo, ResultadoCiclo } from './ciclos'
+import type { PlanDesarrollo } from './planesDesarrollo'
+import type { Sesion } from './sesiones'
+import type { RetroalimentacionCierre } from './retroalimentacion'
 
 export interface EmpresaCobro {
   empresaId: string
@@ -332,4 +335,21 @@ export function enviarRecordatorioLogro(coacheeId: string): Promise<{ success: b
   return apiRequest<{ success: boolean }>(`/negocio/coachees/${coacheeId}/recordatorio-logro`, {
     method: 'POST',
   })
+}
+
+// Seguimiento de todo el equipo de la empresa en UNA llamada (antes eran 4-5 por persona).
+// `incompleto` = alguna de las consultas de esa persona falló en el servidor: sus alertas no
+// son confiables y el portal no debe afirmar que "está al día".
+export interface SeguimientoPersona {
+  coacheeId: string
+  plan: PlanDesarrollo | null
+  ciclos: Ciclo[]
+  avance: number | null
+  proximaSesion: Sesion | null
+  retroalimentaciones: RetroalimentacionCierre[]
+  incompleto: boolean
+}
+
+export function getSeguimientoEquipo(): Promise<SeguimientoPersona[]> {
+  return apiRequest<SeguimientoPersona[]>('/negocio/empresa/seguimiento')
 }

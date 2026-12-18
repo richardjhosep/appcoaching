@@ -39,13 +39,15 @@ vi.mock('../../api/sesiones', async () => {
 })
 vi.mock('../../api/negocio', async () => {
   const actual = await vi.importActual<typeof import('../../api/negocio')>('../../api/negocio')
-  return { ...actual, getMiResumenFinanciero: vi.fn(), getMiResumenAcumulado: vi.fn() }
+  return { ...actual, getMiResumenFinanciero: vi.fn(), getMiResumenAcumulado: vi.fn(), getSeguimientoEquipo: vi.fn() }
 })
 
 import { getMisKpis, getMiTendencia } from '../../api/satisfaccion'
 import type { PuntoTendencia } from '../../api/satisfaccion'
 import { getMyEmpresa, getMisCompetenciasContratadas } from '../../api/empresas'
 import { listCoachees } from '../../api/coachees'
+import { getSeguimientoEquipo } from '../../api/negocio'
+import { simularSeguimiento } from '../../test/seguimientoEquipo'
 import { getPlanByCoachee } from '../../api/planesDesarrollo'
 import { getCiclosDeCoachee } from '../../api/ciclos'
 import { getAvanceDeCoachee } from '../../api/seguimiento'
@@ -156,6 +158,15 @@ async function mountView() {
 describe('DashboardView (empresa)', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
+    vi.mocked(getSeguimientoEquipo).mockImplementation(
+      simularSeguimiento({
+        listCoachees: () => listCoachees(),
+        plan: (id) => getPlanByCoachee(id),
+        ciclos: (id) => getCiclosDeCoachee(id),
+        avance: (id) => getAvanceDeCoachee(id),
+        proxima: (id) => getProximaSesionDeCoachee(id),
+      }),
+    )
     vi.mocked(getMisKpis).mockResolvedValue(kpis)
     vi.mocked(getMyEmpresa).mockResolvedValue(empresa)
     vi.mocked(getPlanByCoachee).mockResolvedValue(null as never)
@@ -186,6 +197,24 @@ describe('DashboardView (empresa)', () => {
     const wrapper = await mountView()
 
     expect(wrapper.text()).toContain('31 dic 2026')
+  })
+
+  it('con muchas alertas muestra las 5 más urgentes y despliega el resto; el seguimiento se pide en una sola llamada', async () => {
+    vi.mocked(listCoachees).mockResolvedValue(
+      Array.from({ length: 8 }, (_, i) => ({ ...coachee, id: `p${i}`, nombre: `Persona ${i}` })),
+    )
+    vi.mocked(getCiclosDeCoachee).mockResolvedValue([cicloPorVencer])
+    vi.mocked(getProximaSesionDeCoachee).mockResolvedValue({ fechaHora: '2099-01-01T10:00:00Z' } as never)
+    vi.mocked(getSeguimientoEquipo).mockClear()
+
+    const wrapper = await mountView()
+
+    expect(getSeguimientoEquipo).toHaveBeenCalledTimes(1)
+    const enlaces = () => wrapper.findAll('a[href*="coacheeId"]')
+    expect(enlaces()).toHaveLength(5)
+    const boton = wrapper.findAll('button').find((b) => b.text().includes('Ver las 3 restantes'))!
+    await boton.trigger('click')
+    expect(enlaces()).toHaveLength(8)
   })
 
   it('shows an empty state when nothing needs attention', async () => {

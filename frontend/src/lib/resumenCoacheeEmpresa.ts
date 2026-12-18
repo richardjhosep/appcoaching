@@ -1,6 +1,7 @@
 import type { PlanDesarrollo } from '../api/planesDesarrollo'
 import type { Ciclo } from '../api/ciclos'
 import type { Sesion } from '../api/sesiones'
+import type { SeguimientoPersona } from '../api/negocio'
 
 export type EstadoCoacheeEmpresa = 'sin_iniciar' | 'en_curso' | 'completado'
 
@@ -46,5 +47,33 @@ export function resumirCoachee(fuentes: FuentesResumenCoachee): ResumenCoacheeEm
     alertaPorVencer: cicloActual?.alertaPorVencer ?? false,
     proximaSesionFecha: proximaSesion?.fechaHora ?? null,
     sinProximaSesion: !!cicloActual && cicloActual.sesionesRestantes > 0 && !proximaSesion,
+  }
+}
+
+/**
+ * Arma lo que muestra el portal de empresa para una persona a partir de su fila del
+ * seguimiento del equipo. Si la fila no llegó (la llamada falló o la persona es nueva), se
+ * trata como incompleta: no se afirma ni "al día" ni "sin sesión agendada".
+ */
+export function filaDesdeSeguimiento(s: SeguimientoPersona | undefined) {
+  const ciclos = s?.ciclos ?? []
+  const cicloActual = ciclos.find((c) => !c.fechaCierre) ?? null
+  const incompleto = !s || s.incompleto
+  const resumen = resumirCoachee({
+    plan: s?.plan ?? null,
+    cicloActual,
+    ciclos,
+    avance: s?.avance ?? null,
+    proximaSesion: s?.proximaSesion ?? null,
+  })
+  // Sin poder confirmar la próxima sesión, "sin sesión agendada" sería un falso positivo.
+  if (incompleto) resumen.sinProximaSesion = false
+  return {
+    resumen,
+    ciclos,
+    cicloActual,
+    objetivoGeneral: s?.plan?.objetivoGeneral ?? null,
+    retroalimentaciones: s?.retroalimentaciones ?? [],
+    incompleto,
   }
 }
